@@ -14,50 +14,46 @@ const verb = bus(), dly = bus();
 const inBreath = (t) => t >= ev.breath[0] && t < ev.breath[1];
 const sad = (t) => t >= T(7) && t < T(8); // la mañana del "visto": sin batería
 
-// ---------- batería: nada de noche, ligera en el chat 2, llena en la cita y en el CTA ----------
-const K = I.kick({ tail: 0.26 }), CL = I.clap(), SN = I.snare(), HC = [I.hat(false, 11), I.hat(false, 12)], HO = I.hat(true, 14), CR = I.crash(18);
-const SH = [I.shaker(1, 15), I.shaker(0.6, 16)];
+// ---------- batería: empuja desde el primer golpe ----------
+const K = I.kick({ tail: 0.22, punch: 1.2 }), CL = I.clap(), SN = I.snare(), HC = [I.hat(false, 11), I.hat(false, 12)], HO = I.hat(true, 14), CR = I.crash(18);
 const kicks = [];
-clock.eachStep(4, 12, 16, (t, b, s) => {
-  if (inBreath(t) || sad(t)) return;
-  const full = b === 6 || b >= 10;
-  const frase = b === 8 || b === 9;
-  if (frase) { if (s % 4 === 0) { drums.addMono(K, t, 0.85); kicks.push(t); } return; }
-  if (full ? s % 4 === 0 : s % 8 === 0) { drums.addMono(K, t, full ? 0.9 : 0.6); kicks.push(t); }
-  if (s % 8 === 4) { drums.addMono(CL, t, full ? 0.55 : 0.35); verb.addMono(CL, t, 0.2); if (full) drums.addMono(SN, t, 0.2); }
-  if (full) { drums.addMono(HC[s % 2], t, s % 2 ? 0.2 : 0.11, -0.3); if (s % 4 === 2) drums.addMono(HO, t, 0.11, 0.3); }
-  else if (s % 2 === 0) drums.addMono(SH[s % 4 === 0 ? 1 : 0], t, 0.13, 0.35);
+clock.eachStep(0, 12, 16, (t, b, s) => {
+  if (inBreath(t)) return;
+  if (sad(t)) { if (s === 0) { drums.addMono(K, t, 0.7); kicks.push(t); } if (s === 8) drums.addMono(CL, t, 0.35); return; } // medio tiempo en el "visto"
+  const full = b === 6 || b >= 10, frase = b === 8 || b === 9;
+  const kick = full || frase ? s % 4 === 0 : (s % 8 === 0 || s === 14 || s === 10);
+  if (kick) { drums.addMono(K, t, full ? 0.95 : 0.85); kicks.push(t); }
+  if (s % 8 === 4) { drums.addMono(CL, t, full ? 0.6 : 0.5); drums.addMono(SN, t, 0.25); verb.addMono(CL, t, 0.15); }
+  drums.addMono(HC[s % 2], t, s % 4 === 2 ? 0.2 : 0.1, -0.3); // semicorcheas: el reloj que corre
+  if (full && s % 4 === 2) drums.addMono(HO, t, 0.12, 0.3);
 });
-for (let i = 0; i < 6; i++) drums.addMono(SN, T(5, 2) + i * BEAT / 4, 0.12 + i * 0.03, 0.05); // redoble hacia la respiración
-drums.addMono(CR, ev.cita, 0.45, -0.2);
-drums.addMono(CR, ev.cta, 0.35, 0.2);
+for (let i = 0; i < 8; i++) drums.addMono(SN, T(5, 2) + i * BEAT / 4, 0.12 + i * 0.03, 0.05); // redoble hacia la respiración
+for (const tt of [ev.hook, ev.cita, ev.cta]) drums.addMono(CR, tt, 0.45, -0.2);
 
-// ---------- el reloj: tic-tac de noche (cada pulso) ----------
-clock.eachStep(0, 4, 4, (t, b, s) => { drums.addMono(I.woodTick(s % 2 ? 1.3 : 1.0), t, b >= 2 ? 0.22 : 0.12, 0.2); });
-
-// ---------- bajo ----------
-clock.eachStep(2, 12, 8, (t, b, s) => {
-  if (inBreath(t) || sad(t)) return;
+// ---------- bajo: corcheas que no paran ----------
+clock.eachStep(0, 12, 8, (t, b, s) => {
+  if (inBreath(t)) return;
   const c = sc.chordAt(t); if (!c) return;
   const R = c.bass + 12;
-  if (b === 6 || b >= 10) bass.addMono(I.bass(s % 2 ? R + 12 : R, BEAT / 2 * 0.8, { sub: 0.8 }), t, 0.55);
-  else if (b >= 8) { if (s % 2 === 0) bass.addMono(I.bass(R, BEAT * 0.9, { sub: 1 }), t, 0.55); }
-  else if (s === 0 || s === 3 || s === 6) bass.addMono(I.bass(R, BEAT / 2 * (s === 0 ? 1.5 : 0.8)), t, 0.45);
+  if (sad(t)) { if (s === 0 || s === 4) bass.addMono(I.bass(R, BEAT * 1.6, { sub: 1 }), t, 0.5); return; }
+  bass.addMono(I.bass(s % 2 && (b === 6 || b >= 10) ? R + 12 : R, BEAT / 2 * 0.75, { sub: 0.9, bright: 0.5 }), t, 0.55);
 });
 bass.addMono(I.bass(m('C2'), 1.6, { bright: 0.3, sub: 1 }), T(12), 0.5);
 
 // ---------- pads ----------
 for (const c of sc.chords) {
   const t1 = c.t0 < ev.breath[0] && c.t1 > ev.breath[0] ? ev.breath[0] : c.t1;
-  const bright = c.t0 >= ev.cita && !(c.t0 >= T(7) && c.t0 < T(8));
-  const opts = bright ? { cutoff: 2400, attack: 0.05 } : { cutoff: 1000, attack: 0.4, release: 1.4 };
+  const opts = c.t0 >= ev.cita ? { cutoff: 2600, attack: 0.05 } : { cutoff: 1800, attack: 0.1, release: 0.8 };
   for (const n of c.notes) { const { L, R } = I.padNote(n, t1 - c.t0 + (c.t0 >= T(12) ? 1 : 0), opts); pad.addStereo(L, R, c.t0, 0.085); }
 }
 
-// ---------- NOCHE: caja de música triste + vibración del teléfono ----------
-for (const n of sc.hookNotes) { const mb = I.musicBox(n.midi); keys.addMono(mb, n.t, 0.2, 0.15); verb.addMono(mb, n.t, 0.2); dly.addMono(mb, n.t, 0.07); }
-for (let i = 0; i < 4; i++) fx.addMono(I.noiseSweep(0.18, 140, 120, { q: 4 }), T(0, i), 0.25, -0.1); // bzzz
-fx.addMono(I.paperFwip(1.0, 7), ev.hook, 0.15);
+// ---------- GANCHO: dos impactos, la notificación y un arpegio que empuja ----------
+for (const [k, tt] of [ev.hook, ev.hook2].entries()) { fx.addMono(I.subBoom(0.9), tt, 0.6); fx.addMono(I.thud(80 - k * 10, 0.08), tt, 0.7); fx.addMono(I.thwack(), tt, 0.25); }
+fx.addMono(I.noiseSweep(0.22, 8000, 400, { q: 0.8 }), ev.hook, 0.3);
+for (const [i, f] of ['E6', 'A6'].entries()) keys.addMono(I.bell(mtof(m(f)), 0.5, 1.4, 3.5), ev.notif + i * 0.08, 0.1, 0.3); // ding de notificación
+for (let i = 0; i < 2; i++) fx.addMono(I.noiseSweep(0.16, 150, 120, { q: 4 }), ev.notif + i * 0.2, 0.3, -0.1); // bzz bzz
+fx.addMono(I.thud(120, 0.05), ev.hook3, 0.3);
+for (const n of sc.hookNotes) { if (inBreath(n.t)) continue; const p = I.pluck(n.midi, { decay: 0.16, cutoff: n.acc ? 4200 : 2600 }); lead.addMono(p, n.t, n.acc ? 0.16 : 0.11, 0.2); dly.addMono(p, n.t, 0.03); }
 
 // ---------- chats: paciente = e-piano, clínica = guitarra ----------
 const nota = (c) => {
@@ -87,7 +83,6 @@ for (const n of sc.hookDrop) {
 
 // ---------- 9 a. m.: visto (desinflado) ----------
 fx.addMono(I.bwomp(), ev.visto, 0.4);
-for (const [i, f] of ['E4', 'D4', 'C4', 'A3'].entries()) keys.addMono(I.epiano(m(f), 0.5), T(7, 2.5) + i * 0.15 + 0.3, 0.16, -0.1);
 
 // ---------- frases: un golpe de metales por palabra ----------
 for (const [k, w] of [...sc.frase1, ...sc.frase2].entries()) {
@@ -106,7 +101,7 @@ for (const [i, f] of ['C6', 'E6', 'G6', 'C7'].entries()) keys.addMono(I.bell(mto
 for (const f of ['C4', 'E4', 'G4', 'C5']) { const a = I.brassNote(m(f), 1.2); brass.addStereo(a.L, a.R, T(12), 0.12); }
 
 // ---------- mezcla ----------
-MIX.sidechain([pad, bass], kicks.filter((t) => t >= ev.cita));
+MIX.sidechain([pad, bass], kicks);
 const stems = {
   drums, bass, pad, keys, lead, brass, fx,
   verb: reverb(verb, { room: 0.82, damp: 0.35 }),

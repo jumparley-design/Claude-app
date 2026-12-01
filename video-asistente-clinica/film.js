@@ -136,11 +136,47 @@
     ctx.restore();
   }
 
+  // golpe de texto: entra grande (x2.4) y aterriza en 0.14 s con un temblor
+  function slam(ctx, str, x, y, t, t0, { size = 100, color = '#FFFFFF', bg = null, fg = null, rot = 0 } = {}) {
+    if (t < t0) return;
+    const u = clamp((t - t0) / 0.14), k = lerp(2.4, 1, ease.outCubic(u)) * (1 + 0.06 * Math.exp(-(t - t0 - 0.14) * 14) * (u >= 1 ? 1 : 0));
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ctx.globalAlpha = clamp(u * 3);
+    const w = UI.measure(ctx, str, size, 900);
+    if (bg) { ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(-w / 2 - 26, -size * 0.86, w + 52, size * 1.16, 20); ctx.fill(); }
+    UI.text(ctx, str, 0, 0, { size, weight: 900, color: fg || color, align: 'center', maxW: SAFE.w + 40 });
+    ctx.restore();
+  }
   function shotNoche(ctx, t) {
+    // cámara: entra con zoom rápido y se sacude en cada golpe
+    const hits = [ev.hook, ev.hook2, ev.notif, ev.hook3];
+    const sh = hits.reduce((a, h) => a + (t >= h ? Math.exp(-(t - h) * 12) : 0), 0);
+    const z = lerp(1.45, 1.08, ease.outCubic(clamp((t - ev.hook) / 0.5))) + 0.03 * clamp((t - ev.hook2) / BAR);
+    ctx.save();
+    ctx.translate(W / 2 + Math.sin(t * 83) * 18 * sh, 1000 + Math.cos(t * 71) * 14 * sh); ctx.scale(z, z); ctx.translate(-W / 2, -1000);
     dormitorio(ctx, t);
-    titulo(ctx, 'Este paciente te escribió a las 11 pm', SAFE.y + 110, t, ev.hook, { size: 76 });
-    const v = pulse(t, T(0, Math.floor(clamp((t - T(0)) / BEAT, 0, 3))), 10);
-    UI.text(ctx, '23:04', 800 + Math.sin(t * 90) * 5 * v, 1080, { size: 64, weight: 800, color: C.luna, align: 'center' });
+    // notificación que vibra junto a la paciente
+    const np = UI.pop(t, ev.notif, 0.22, 2.6);
+    if (np > 0) {
+      ctx.save(); ctx.translate(640 + Math.sin(t * 95) * 8 * Math.exp(-(t - ev.notif) * 5), 1010); ctx.scale(np, np);
+      UI.card(ctx, -190, -60, 380, 120, 26, { fill: '#FFFFFF' });
+      ctx.fillStyle = '#1F8A5B'; ctx.beginPath(); ctx.arc(-130, 0, 34, 0, Math.PI * 2); ctx.fill();
+      UI.text(ctx, '1', -130, 12, { size: 34, weight: 900, color: '#FFFFFF', align: 'center' });
+      UI.text(ctx, 'Mensaje nuevo', -80, -6, { size: 32, weight: 800, color: UI.theme.ink });
+      UI.text(ctx, '23:04 · sin leer', -80, 32, { size: 26, weight: 600, color: C.rojo });
+      ctx.restore();
+    }
+    ctx.restore();
+    // oscurece la parte de arriba para que el texto golpee
+    const gr = ctx.createLinearGradient(0, 0, 0, 900); gr.addColorStop(0, 'rgba(8,12,24,0.85)'); gr.addColorStop(1, 'rgba(8,12,24,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, 900);
+    const cx = SAFE.x + SAFE.w / 2;
+    slam(ctx, 'Perdiste este', cx, SAFE.y + 120, t, ev.hook, { size: 104 });
+    slam(ctx, 'paciente', cx, SAFE.y + 240, t, ev.hook, { size: 104 });
+    slam(ctx, 'a las 11:04 p. m.', cx, SAFE.y + 380, t, ev.hook2, { size: 92, bg: C.rojo, rot: -0.03 });
+    slam(ctx, 'mientras tu clínica dormía', cx, SAFE.y + 505, t, ev.hook3, { size: 58, bg: '#0A1124', fg: C.lima, rot: 0.02 });
+    // destello en cada impacto
+    const fl = [ev.hook, ev.hook2].reduce((a, h) => a + (t >= h ? 0.7 * Math.exp(-(t - h) * 16) : 0), 0);
+    if (fl > 0.01) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, fl)})`; ctx.fillRect(0, 0, W, H); }
   }
   function shotTelefono(ctx, t, pantalla, { fondo = C.noche, titulo: tit, t0, oscuro = false } = {}) {
     if (typeof fondo === 'function') fondo(ctx, t); else { ctx.fillStyle = fondo; ctx.fillRect(0, 0, W, H); }

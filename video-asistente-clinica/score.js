@@ -10,9 +10,9 @@
   const FORMAT = '9:16';
   const [W, H] = U.formatSize(FORMAT);
   const SAFE = U.safeArea(W, H);
-  const clock = makeClock({ bpm: 100, offset: 0.3 });
-  const { T, BEAT, BAR } = clock; // BEAT 0.6s, BAR 2.4s
-  const DURATION = T(12) + 1.2; // ≈ 30.3s
+  const clock = makeClock({ bpm: 118, offset: 0.04 });
+  const { T, BEAT, BAR } = clock; // BEAT ≈0.51s, BAR ≈2.03s
+  const DURATION = T(12) + 1.2; // ≈ 25.7s
 
   // escenas, una por compás
   const S = {
@@ -36,7 +36,10 @@
   ]);
 
   const ev = {
-    hook: 0.25, // el titular aparece ya en el primer cuarto de segundo
+    hook: T(0, 0), // GOLPE 1: "Perdiste este paciente"
+    hook2: T(0, 1), // GOLPE 2: "a las 11:04 p. m."
+    notif: T(0, 2), // notificación del mensaje
+    hook3: T(0, 3), // "mientras tu clínica dormía"
     envio1: T(1, 1), // "¿cuánto cuesta…?" a tu clínica
     cerrado: T(2, 0), // corte a la clínica cerrada
     envio2: T(4, 0.5), // el mismo mensaje a la competencia
@@ -60,7 +63,7 @@
   const chat1 = [{ t: ev.envio1, who: 'me', text: PREGUNTA, midi: m('E5') }];
   const chat2 = [
     { t: ev.envio2, who: 'me', text: PREGUNTA, midi: m('E5') },
-    { t: ev.resp, who: 'them', text: '¡Hola! La valoración es gratis y ahí te damos el precio exacto. ¿Mañana 10:00 a. m. o 4:00 p. m.?', midi: m('G5') },
+    { t: ev.resp, who: 'them', text: '¡Hola! La valoración es gratis. ¿Mañana 10 a. m. o 4 p. m.?', midi: m('G5') },
     { t: ev.elige, who: 'me', text: '10 a. m. porfa', midi: m('C5') },
   ];
   const chatManana = [
@@ -74,10 +77,13 @@
   // ASISTENTE se teclea letra por letra en corcheas
   const tecleo = 'ASISTENTE'.split('').map((c, i) => ({ c, t: T(10, 1 + i * 0.5), midi: m(['C5', 'D5', 'E5', 'G5', 'E5', 'G5', 'A5', 'G5', 'C6'][i]) }));
 
-  const hookNotes = [
-    ...placeBar(clock, [['E5', 0, 2], ['C5', 2, 2], ['A4', 4, 4]], 0),
-    ...placeBar(clock, [['F5', 0, 2], ['C5', 2, 2], ['A4', 4, 4]], 1),
-  ];
+  // arpegio en semicorcheas que empuja (compases 0–5), sigue el acorde
+  const ARP = { Am: ['A4', 'C5', 'E5', 'A5'], F: ['A4', 'C5', 'F5', 'A5'], Esus: ['B4', 'E5', 'A5', 'B5'], G: ['B4', 'D5', 'G5', 'B5'] };
+  const hookNotes = [];
+  for (let b = 0; b < 6; b++) for (let k = 0; k < 16; k++) {
+    const t = T(b, k / 4); const c = chordAt(t); const a = ARP[c && c.name] || ARP.Am;
+    hookNotes.push({ t, dur: BEAT / 4, midi: m(a[[0, 1, 2, 3, 2, 1][k % 6]]), acc: k % 4 === 0 });
+  }
   const hookDrop = [
     ...placeBar(clock, [['E5', 0, 1], ['G5', 1, 1], ['C6', 2, 2], ['G5', 4, 1], ['E5', 5, 1], ['D5', 6, 2]], 6),
     ...placeBar(clock, [['E5', 0, 1], ['G5', 1, 1], ['C6', 2, 2], ['D6', 4, 2], ['E6', 6, 2]], 10),
@@ -89,8 +95,9 @@
 
   const markers = {
     envio1: ev.envio1,
-    cerrado: { t: ev.cerrado, sync: 'av' },
-    resp: { t: ev.resp, sync: 'a' },
+    hook: { t: ev.hook, sync: 'av' },
+    cerrado: { t: ev.cerrado, sync: 'v' },
+    resp: ev.resp,
     breath: ev.breath[0],
     cita: { t: ev.cita, sync: 'av' },
     visto: ev.visto,

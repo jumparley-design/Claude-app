@@ -601,7 +601,7 @@
       ctx.restore();
       // impact flashes so every hit reads in the picture too
       let flash = 0;
-      for (const h of [ev.doorOpen, ev.snipRent, ...ev.snipBills, ev.coin, ev.wink]) if (t >= h) flash = Math.max(flash, 0.55 * Math.exp(-(t - h) * 14));
+      for (const h of [ev.doorOpen, ev.payday, ev.snipRent, ...ev.snipBills, ev.coin, ev.wink]) if (t >= h) flash = Math.max(flash, 0.55 * Math.exp(-(t - h) * 14));
       if (flash > 0.01) { ctx.fillStyle = `rgba(255,252,240,${flash})`; ctx.fillRect(0, 0, W, H); }
     },
     post: { paper: 0.35, vignette: 0.2, grain: 0.04 },

@@ -90,13 +90,13 @@
       ctx.restore();
     },
   });
-  const pantallaManana = chatScreen('Paciente', 'últ. vez hoy a las 7:40 a. m.', S.chatManana.map((c, i) => ({ ...c, hora: ['23:04', '9:02'][i] })), {
+  const pantallaManana = chatScreen('Paciente', 'últ. vez hoy a las 9:05 a. m.', S.chatManana.map((c, i) => ({ ...c, hora: ['23:04', '9:02'][i] })), {
     leido: (t) => t > ev.visto,
     extra: (ctx, w, h, t, y) => {
       const p = UI.pop(t, ev.visto, 0.3, 2);
       if (p <= 0) return;
       ctx.save(); ctx.globalAlpha = clamp(p);
-      UI.text(ctx, 'Visto 7:41 a. m.', w - 18, y + 10, { size: 22, weight: 700, color: '#6B7A85', align: 'right' });
+      UI.text(ctx, 'Visto 9:05 a. m.', w - 18, y + 10, { size: 22, weight: 700, color: '#6B7A85', align: 'right' });
       ctx.restore();
     },
   });

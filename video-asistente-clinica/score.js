@@ -88,12 +88,12 @@
   { const r = U.mulberry32(3); for (let i = 0; i < 40; i++) estrellas.push({ x: r(), y: r() * 0.55, r: 2 + r() * 4, ph: r() * 6 }); }
 
   const markers = {
-    envio1: { t: ev.envio1, sync: 'a' },
+    envio1: ev.envio1,
     cerrado: { t: ev.cerrado, sync: 'av' },
     resp: { t: ev.resp, sync: 'a' },
     breath: ev.breath[0],
     cita: { t: ev.cita, sync: 'av' },
-    visto: { t: ev.visto, sync: 'a' },
+    visto: ev.visto,
     precio: { t: ev.precio, sync: 'av' },
     horario: { t: ev.horario, sync: 'av' },
     cta: { t: ev.cta, sync: 'av' },

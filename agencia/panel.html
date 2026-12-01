@@ -1,0 +1,218 @@
+<title>Sala de agencia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a newsroom desk where agents file and the editor (the user) approves
+   IDEA an editor's assignment board: the day's shifts on a clock rail, filings below, the editor's notes archive beside
+   PICTURE the 24-hour rail with five shift stations, done/next/pending, filings counted at each
+   COLOUR white ground, ink #101418, warm yellow #ffd84a for "por revisar", pig pink for Plata con Patas, steel blue for Vortice
+   TYPE Manrope 800 display + Manrope text
+   LAYOUT laptop: title+figures row, rail full width, feed 2/3 + archive 1/3; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6470,#9aa3ad);--line:light-dark(#e3e6ea,#262c33);--panel:light-dark(#f6f7f9,#171c22);--hi:#ffd84a;--pcp:light-dark(#d94f78,#f28dab);--pcpbg:light-dark(#fde7ee,#3a1f29);--vor:light-dark(#2b5c8a,#7fb0dd);--vorbg:light-dark(#e3edf6,#1b2a38);--ok:light-dark(#1f7a45,#5fd093);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.sub{color:var(--mute);margin:8px 0 0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(7.5em,1fr));gap:10px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.fig b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig.hi{background:var(--hi);border-color:var(--hi);color:#101418}
+.fig span{font-size:13px}
+.rail{position:relative;margin-top:26px;height:150px}
+.rail .track{position:absolute;left:0;right:0;top:64px;height:6px;border-radius:3px;background:var(--line)}
+.rail .done{position:absolute;left:0;top:64px;height:6px;border-radius:3px;background:var(--ink)}
+.rail .now{position:absolute;top:44px;width:2px;height:46px;background:var(--bad)}
+.rail .now i{position:absolute;top:-20px;left:-18px;font-style:normal;font-size:13px;color:var(--bad);font-weight:700;white-space:nowrap}
+.st{position:absolute;top:50px;transform:translateX(-50%);text-align:center;width:9.5em}
+.st .dot{width:34px;height:34px;border-radius:50%;margin:0 auto;border:3px solid var(--ink);background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px}
+.st.ok .dot{background:var(--ink);color:var(--bg)}
+.st.next .dot{background:var(--hi);color:#101418;border-color:#101418}
+.st b{display:block;font-size:14px;margin-top:6px;white-space:nowrap}
+.st small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.hours{position:absolute;left:0;right:0;top:20px;font-size:13px;color:var(--mute)}
+.hours span{position:absolute;transform:translateX(-50%)}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font:600 14px Manrope,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;background:var(--bg)}
+.card.nuevo{border-left:6px solid var(--hi)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mute)}
+.tag{font-weight:700;font-size:13px;padding:2px 9px;border-radius:999px}
+.tag.pcp{background:var(--pcpbg);color:var(--pcp)}.tag.vortice{background:var(--vorbg);color:var(--vor)}.tag.agencia{background:var(--panel);color:var(--ink)}
+.card h3{font-size:19px;line-height:1.25;margin:8px 0 6px}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px}
+details summary{cursor:pointer;color:var(--vor);font-weight:600;font-size:14px;margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:700 14px Manrope,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 13px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink)}.btn.on{background:var(--ink);color:var(--bg)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fb{display:none;margin-top:10px;gap:8px}.fb.open{display:grid}
+textarea,select{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.side{position:sticky;top:12px}
+.note{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.note .meta{margin-bottom:3px}
+.v-bien{color:var(--ok);font-weight:700}.v-mal{color:var(--bad);font-weight:700}.v-nota{color:var(--vor);font-weight:700}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--mute)}
+.status{font-size:13px;color:var(--mute);min-height:20px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rail{height:auto;overflow-x:auto}.rail .inner{min-width:640px;position:relative;height:150px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Sala de agencia</h1>
+      <p class="sub" id="sub">Plata con Patas y Vortice · los agentes entregan aquí cada turno; tú apruebas y dejas feedback.</p>
+    </div>
+    <div class="figs">
+      <div class="fig hi"><b id="fNew">0</b><span>por revisar</span></div>
+      <div class="fig"><b id="fToday">0</b><span>entregas hoy</span></div>
+      <div class="fig"><b id="fFb">0</b><span>notas de feedback</span></div>
+    </div>
+  </div>
+  <div class="rail"><div class="inner" id="rail"></div></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap cols">
+  <main>
+    <div class="bar" id="brandBar"></div>
+    <div class="bar" id="kindBar"></div>
+    <div id="feed"><div class="empty">Cargando entregas…</div></div>
+  </main>
+  <aside class="side">
+    <h2>Archivo de retroalimentación</h2>
+    <form id="gform" class="card" style="display:grid;gap:8px">
+      <label for="gbrand" style="font-weight:700;font-size:14px">Nota general para los agentes</label>
+      <select id="gbrand"><option value="agencia">Para toda la agencia</option><option value="pcp">Plata con Patas</option><option value="vortice">Vortice</option></select>
+      <textarea id="gtext" placeholder="Ej.: más humor colombiano, menos texto en pantalla, enfocarse en panaderías de Medellín…"></textarea>
+      <button class="btn pri" type="submit">Guardar nota</button>
+      <div class="status" id="gstatus"></div>
+    </form>
+    <div id="notes"></div>
+  </aside>
+</div></div>
+
+<script>
+{
+const SHIFTS = [
+  { id: 'manana', h: 7.28, name: 'Tendencias', what: 'Noticias, tendencias y plan del día' },
+  { id: 'pcp', h: 12.38, name: 'Pancho', what: 'Contenido Plata con Patas' },
+  { id: 'vortice', h: 14.62, name: 'Vortice', what: 'Contenido y ventas Vortice' },
+  { id: 'analisis', h: 17.22, name: 'Análisis', what: 'Análisis, ideas y calendario' },
+  { id: 'cierre', h: 20.72, name: 'Reporte', what: 'Resumen del día + correo' },
+];
+const BRANDS = { todo: 'Todo', pcp: 'Plata con Patas', vortice: 'Vortice', agencia: 'Agencia' };
+const KINDS = { todo: 'Todo', reporte: 'Reportes', tendencia: 'Tendencias', idea: 'Ideas', contenido: 'Contenido', analisis: 'Análisis' };
+const STATUS = { nuevo: 'Por revisar', aprobado: 'Aprobado', publicado: 'Publicado', descartado: 'Descartado' };
+let entries = [], notes = [], fBrand = 'todo', fKind = 'todo', db = null;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bogota = () => { const d = new Date(Date.now() - 5 * 3600e3); return { day: d.toISOString().slice(0, 10), h: d.getUTCHours() + d.getUTCMinutes() / 60 }; };
+const when = (iso) => { try { const d = new Date(iso); return d.toLocaleString('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+const hm = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+
+function rail() {
+  const { day, h } = bogota();
+  const today = entries.filter((e) => e.day === day);
+  const pos = (x) => ((x - 6) / 16) * 100; // rail spans 06:00 → 22:00
+  const nextIdx = SHIFTS.findIndex((s) => s.h > h);
+  let html = '<div class="hours">' + [6, 9, 12, 15, 18, 21].map((x) => `<span style="left:${pos(x)}%">${x}:00</span>`).join('') + '</div><div class="track"></div>';
+  html += `<div class="done" style="width:${Math.max(0, Math.min(100, pos(h)))}%"></div>`;
+  if (h >= 6 && h <= 22) html += `<div class="now" style="left:${pos(h)}%"><i>ahora</i></div>`;
+  SHIFTS.forEach((s, i) => {
+    const n = today.filter((e) => e.shift === s.id).length;
+    const cls = n ? 'ok' : i === nextIdx ? 'next' : '';
+    html += `<div class="st ${cls}" style="left:${Math.min(94, Math.max(6, pos(s.h)))}%"><div class="dot">${n || (i + 1)}</div><b>${hm(s.h)} ${esc(s.name)}</b><small>${esc(s.what)}</small></div>`;
+  });
+  document.getElementById('rail').innerHTML = html;
+  document.getElementById('fToday').textContent = today.length;
+  document.getElementById('fNew').textContent = entries.filter((e) => e.status === 'nuevo').length;
+}
+
+function bars() {
+  document.getElementById('brandBar').innerHTML = Object.entries(BRANDS).map(([k, v]) => `<button class="chip" data-b="${k}" aria-pressed="${fBrand === k}">${v}</button>`).join('');
+  document.getElementById('kindBar').innerHTML = Object.entries(KINDS).map(([k, v]) => `<button class="chip" data-k="${k}" aria-pressed="${fKind === k}">${v}</button>`).join('');
+}
+
+function feed() {
+  const list = entries.filter((e) => (fBrand === 'todo' || e.brand === fBrand) && (fKind === 'todo' || e.kind === fKind));
+  const el = document.getElementById('feed');
+  if (!db) { el.innerHTML = '<div class="empty">Abre este panel en claude.ai con tu sesión iniciada para ver las entregas de los agentes.</div>'; return; }
+  if (!list.length) { el.innerHTML = `<div class="empty">Todavía no hay entregas${fBrand !== 'todo' || fKind !== 'todo' ? ' con este filtro' : ''}. El primer turno las dejará aquí.</div>`; return; }
+  el.innerHTML = list.map((e) => {
+    const body = String(e.body || ''), long = body.length > 700;
+    const fbs = notes.filter((n) => n.entryId === e.id).length;
+    return `<article class="card ${e.status === 'nuevo' ? 'nuevo' : ''}" data-id="${esc(e.id)}">
+      <div class="meta"><span class="tag ${esc(e.brand)}">${esc(BRANDS[e.brand] || e.brand)}</span><span>${esc(KINDS[e.kind] || e.kind)}</span><span>${esc(when(e.createdAt))}</span><span>· ${esc(STATUS[e.status] || e.status)}</span>${fbs ? `<span>· ${fbs} nota${fbs > 1 ? 's' : ''}</span>` : ''}</div>
+      <h3>${esc(e.title)}</h3>
+      ${long ? `<div class="body">${esc(body.slice(0, 520))}…</div><details><summary>Ver completo</summary><div class="body">${esc(body)}</div></details>` : `<div class="body">${esc(body)}</div>`}
+      <div class="acts">
+        ${['aprobado', 'publicado', 'descartado'].map((s) => `<button class="btn ${e.status === s ? 'on' : ''}" data-s="${s}">${STATUS[s]}</button>`).join('')}
+        <button class="btn" data-fb="1">Feedback</button>
+      </div>
+      <form class="fb"><select name="v"><option value="bien">Me gusta</option><option value="mal">No me gusta</option><option value="nota">Nota / cambio</option></select><textarea name="t" placeholder="¿Qué cambiarías? Los agentes leen esto antes de cada turno."></textarea><button class="btn pri" type="submit">Guardar feedback</button></form>
+    </article>`;
+  }).join('');
+}
+
+function archive() {
+  document.getElementById('fFb').textContent = notes.length;
+  const el = document.getElementById('notes');
+  if (!notes.length) { el.innerHTML = '<p class="sub">Aún no hay notas. Todo lo que escribas aquí o en una entrega queda archivado y los agentes lo leen antes de trabajar.</p>'; return; }
+  el.innerHTML = notes.slice(0, 60).map((n) => `<div class="note"><div class="meta"><span class="tag ${esc(n.brand)}">${esc(BRANDS[n.brand] || n.brand)}</span><span class="v-${esc(n.verdict)}">${n.verdict === 'bien' ? 'Me gusta' : n.verdict === 'mal' ? 'No me gusta' : 'Nota'}</span><span>${esc(when(n.createdAt))}</span></div>${n.entryTitle ? `<div class="meta">sobre: ${esc(n.entryTitle)}</div>` : ''}<div>${esc(n.text)}</div></div>`).join('');
+}
+
+function render() { rail(); bars(); feed(); archive(); }
+
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.b) { fBrand = b.dataset.b; bars(); feed(); return; }
+  if (b.dataset.k) { fKind = b.dataset.k; bars(); feed(); return; }
+  const card = b.closest('.card[data-id]'); if (!card || !db) return;
+  const id = card.dataset.id;
+  if (b.dataset.fb) { card.querySelector('.fb').classList.toggle('open'); return; }
+  if (b.dataset.s) {
+    const e = entries.find((x) => x.id === id); const s = e && e.status === b.dataset.s ? 'nuevo' : b.dataset.s;
+    b.disabled = true;
+    try { await db.collection('entries').doc(id).update({ status: s }); } catch (err) { b.textContent = 'No se pudo guardar'; }
+    b.disabled = false;
+  }
+});
+
+document.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  if (!db) return;
+  const f = ev.target;
+  if (f.id === 'gform') {
+    const text = document.getElementById('gtext').value.trim(); if (!text) return;
+    const st = document.getElementById('gstatus'); st.textContent = 'Guardando…';
+    try { await db.collection('feedback').add({ brand: document.getElementById('gbrand').value, entryId: null, entryTitle: '', verdict: 'nota', text, createdAt: new Date().toISOString() }); document.getElementById('gtext').value = ''; st.textContent = 'Guardado. Los agentes lo leerán en el próximo turno.'; }
+    catch (e) { st.textContent = 'No se pudo guardar (¿tienes permiso de edición?).'; }
+    return;
+  }
+  if (f.classList.contains('fb')) {
+    const card = f.closest('.card'); const e = entries.find((x) => x.id === card.dataset.id); const text = f.t.value.trim(); if (!text || !e) return;
+    try { await db.collection('feedback').add({ brand: e.brand, entryId: e.id, entryTitle: e.title, verdict: f.v.value, text, createdAt: new Date().toISOString() }); f.t.value = ''; f.classList.remove('open'); }
+    catch (err) { f.querySelector('button').textContent = 'No se pudo guardar'; }
+  }
+});
+
+render();
+(async () => {
+  const timer = setTimeout(() => { if (!db) feed(); }, 10000);
+  db = await window.claude?.use?.('db');
+  clearTimeout(timer);
+  if (!db) { feed(); return; }
+  db.collection('entries').orderBy('createdAt', 'desc').limit(300).onSnapshot((s) => { entries = s.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => { document.getElementById('feed').innerHTML = '<div class="empty">No se pudieron cargar las entregas. Recarga la página.</div>'; });
+  db.collection('feedback').orderBy('createdAt', 'desc').limit(300).onSnapshot((s) => { notes = s.docs.map((d) => ({ id: d.id, ...d.data() })); archive(); feed(); }, () => {});
+  setInterval(rail, 60000);
+})();
+}
+</script>

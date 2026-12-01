@@ -17,6 +17,15 @@
   const hop = (t, amp) => amp * Math.sin(Math.PI * clock.phase(t));
   const between = (t, a, b) => t >= a && t < b;
   const inn = (t, t0, d = 0.3) => ease.outBack(clamp((t - t0) / d), 2);
+  // voices: out/vo.json (voices.js) gives each line's real start, end and mouth envelope
+  let VO = { lines: [] };
+  const line = (id) => VO.lines.find((l) => l.id === id) || { t: 0, end: 0, mouth: [], text: '' };
+  function talk(who, t) {
+    for (const l of VO.lines) if (l.who === who && t >= l.t && t < l.end) return l.mouth[Math.floor((t - l.t) * S.FPS)] || 0;
+    return 0;
+  }
+  // landing squash on every beat (1 right on the beat)
+  const land = (t) => Math.max(0, 1 - clock.phase(t) * 5);
 
   // ---------- text helpers ----------
   function wrap(ctx, str, maxW, size, fam) {
@@ -77,9 +86,11 @@
 
   // ---------- characters ----------
   function pancho(ctx, o) {
-    const { x, y, s = 1.2, sx = 1, sy = 1, rot = 0, eyes = 'normal', mouth = 'smile', armL = 0.3, armR = 0.3, look = 0, lookY = 0, thin = 0, blush = 0.5, brows = null, tears = 0, glow = 0, t = 0 } = o;
+    let { x, y, s = 1.2, sx = 1, sy = 1, rot = 0, eyes = 'normal', mouth = 'smile', talk = 0, armL = 0.3, armR = 0.3, look = 0, lookY = 0, thin = 0, blush = 0.5, brows = null, tears = 0, glow = 0, t = 0 } = o;
+    if (eyes === 'normal' && ((t + 0.7) % 3.3) < 0.11) eyes = 'closed'; // blink
+    const br = Math.sin(t * 3.4) * 0.018; // breathing
     ctx.save();
-    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * sx, s * sy);
+    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * sx * (1 - br * 0.6), s * sy * (1 + br));
     // shadow
     ctx.fillStyle = 'rgba(40,20,30,0.18)';
     ctx.beginPath(); ctx.ellipse(0, 4, 150, 16, 0, 0, Math.PI * 2); ctx.fill();
@@ -147,7 +158,14 @@
     for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s2 * 17, -158, 8, 12, 0, 0, Math.PI * 2); ctx.fill(); }
     // mouth
     const my = -106;
-    if (mouth === 'smile') G.line(ctx, [[-26, my - 4], [0, my + 10], [26, my - 4]], { lw: 6, seed: 36, step: 6 });
+    if (talk > 0.06) {
+      const h = 8 + 34 * talk, mw = 24 + 10 * talk;
+      const pts = [];
+      for (let i = 0; i <= 16; i++) { const a = Math.PI * 2 * i / 16; pts.push([mw * Math.cos(a), my + 4 + h * 0.5 * Math.sin(a)]); }
+      G.shape(ctx, pts, { fill: '#7A2E45', seed: 39, lw: 5 });
+      ctx.fillStyle = '#F57E9B'; ctx.beginPath(); ctx.ellipse(0, my + 4 + h * 0.28, mw * 0.5, h * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    else if (mouth === 'smile') G.line(ctx, [[-26, my - 4], [0, my + 10], [26, my - 4]], { lw: 6, seed: 36, step: 6 });
     else if (mouth === 'sad') G.line(ctx, [[-24, my + 8], [0, my - 6], [24, my + 8]], { lw: 6, seed: 37, step: 6 });
     else if (mouth === 'o') G.ellipse(ctx, 0, my + 2, 12, 15, { fill: '#7A2E45', seed: 38, lw: 4 });
     else if (mouth === 'open' || mouth === 'grin') {
@@ -175,7 +193,7 @@
   }
 
   function sueldo(ctx, o) {
-    const { x, y, s = 1.15, rem = 1, eyes = 'happy', mouth = 'grin', cape = 1, t = 0, alpha = 1, ghost = false, armL = 0.6, armR = 0.6, rot = 0 } = o;
+    const { x, y, s = 1.15, rem = 1, eyes = 'happy', mouth = 'grin', cape = 1, t = 0, alpha = 1, ghost = false, armL = 0.6, armR = 0.6, rot = 0, talk = 0, walk = null } = o;
     if (rem <= 0.001 && !ghost) return;
     ctx.save();
     ctx.globalAlpha *= alpha;
@@ -196,8 +214,10 @@
     if (!ghost) {
       for (const s2 of [-1, 1]) {
         const lx = cx + s2 * Math.min(40, w * 0.25);
-        G.line(ctx, [[lx, top + NH - 4], [lx, -10]], { lw: 8, seed: 41 + s2, step: 12 });
-        G.ellipse(ctx, lx + s2 * 10, -6, 22, 11, { fill: INK, seed: 43 + s2, lw: 2 });
+        const sw = walk === null ? 0 : Math.sin(walk + (s2 > 0 ? Math.PI : 0));
+        const fx2 = lx + sw * 26, fy2 = -10 - Math.max(0, sw) * 26;
+        G.line(ctx, [[lx, top + NH - 4], [(lx + fx2) / 2, (top + NH + fy2) / 2], [fx2, fy2]], { lw: 8, seed: 41 + s2, step: 12 });
+        G.ellipse(ctx, fx2 + s2 * 10, fy2 + 4, 22, 11, { fill: INK, seed: 43 + s2, lw: 2 });
       }
       const arm = (side, ang) => {
         const ax = side < 0 ? x0 : x0 + w, ay = top + NH * 0.55;
@@ -231,7 +251,8 @@
       else if (eyes === 'sad') { G.ellipse(ctx, ex, 0, 10, 13, { fill: INK, seed: 54 + s2, lw: 0 }); G.line(ctx, [[ex + s2 * 18, -16], [ex - s2 * 14, -26]], { lw: 5, seed: 56 + s2, step: 8 }); }
       else { const r = eyes === 'wide' ? 20 : 15; G.ellipse(ctx, ex, 0, r, r * 1.15, { fill: '#FFFFFF', seed: 58 + s2, lw: 4 }); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex, 2, eyes === 'wide' ? 6 : 8, 0, Math.PI * 2); ctx.fill(); }
     }
-    if (mouth === 'grin') { const p = []; for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; p.push([-26 * Math.cos(a), 26 + 18 * Math.sin(a)]); } G.shape(ctx, p, { fill: '#7A2E45', seed: 60, lw: 4 }); }
+    if (talk > 0.06) G.ellipse(ctx, 0, 34, 16 + 6 * talk, 6 + 20 * talk, { fill: '#7A2E45', seed: 64, lw: 4 });
+    else if (mouth === 'grin') { const p = []; for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; p.push([-26 * Math.cos(a), 26 + 18 * Math.sin(a)]); } G.shape(ctx, p, { fill: '#7A2E45', seed: 60, lw: 4 }); }
     else if (mouth === 'o') G.ellipse(ctx, 0, 34, 11, 14, { fill: '#7A2E45', seed: 61, lw: 4 });
     else if (mouth === 'sad') G.line(ctx, [[-20, 40], [0, 30], [20, 40]], { lw: 6, seed: 62, step: 6 });
     else G.line(ctx, [[-22, 30], [0, 42], [22, 30]], { lw: 6, seed: 63, step: 6 });
@@ -253,7 +274,7 @@
   }
 
   function house(ctx, o) {
-    const { x, y, s = 1, t = 0, snip = 0, eyes = 'angry' } = o;
+    const { x, y, s = 1, t = 0, snip = 0, eyes = 'angry', talk = 0 } = o;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     ctx.fillStyle = 'rgba(40,20,20,0.18)'; ctx.beginPath(); ctx.ellipse(0, 4, 110, 14, 0, 0, Math.PI * 2); ctx.fill();
     for (const s2 of [-1, 1]) { G.line(ctx, [[s2 * 45, -40], [s2 * 45, -8]], { lw: 9, seed: 80 + s2 }); G.ellipse(ctx, s2 * 52, -6, 24, 11, { fill: INK, seed: 82 + s2, lw: 2 }); }
@@ -266,7 +287,8 @@
       ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(s2 * 45 - 6, -176, 8, 0, Math.PI * 2); ctx.fill();
       G.line(ctx, [[s2 * 70, -212], [s2 * 22, -196]], { lw: 8, seed: 89 + s2, step: 8 });
     }
-    G.line(ctx, [[-24, -142], [24, -142]], { lw: 6, seed: 91, step: 8 });
+    if (talk > 0.06) G.ellipse(ctx, 0, -140, 22, 4 + 18 * talk, { fill: '#7A2E45', seed: 93, lw: 4 });
+    else G.line(ctx, [[-24, -142], [24, -142]], { lw: 6, seed: 91, step: 8 });
     // arm with the scissors, reaching left toward El Sueldo
     const hx = -170, hy = -150;
     G.line(ctx, [[-105, -140], [hx + 30, hy]], { lw: 9, seed: 92 });
@@ -275,7 +297,7 @@
   }
 
   function envelope(ctx, o) {
-    const { x, y, s = 1, label, color, t = 0, snip = 0, i = 0 } = o;
+    const { x, y, s = 1, label, color, t = 0, snip = 0, i = 0, talk = 0 } = o;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     ctx.fillStyle = 'rgba(40,20,20,0.16)'; ctx.beginPath(); ctx.ellipse(0, 4, 70, 10, 0, 0, Math.PI * 2); ctx.fill();
     for (const s2 of [-1, 1]) G.line(ctx, [[s2 * 28, -36], [s2 * 30, -4]], { lw: 7, seed: 100 + i * 3 + s2 });
@@ -283,7 +305,8 @@
     G.line(ctx, [[-78, -148], [0, -96], [78, -148]], { lw: 4, seed: 104 + i, step: 10 });
     G.text(ctx, label, 0, -54, { size: 30, fam: 'Bungee', weight: 400, align: 'center', boil: 0.3 });
     for (const s2 of [-1, 1]) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(s2 * 22, -118, 7, 0, Math.PI * 2); ctx.fill(); }
-    G.line(ctx, [[-14, -102], [0, -94], [14, -102]], { lw: 4, seed: 106 + i, step: 5 });
+    if (talk > 0.06) G.ellipse(ctx, 0, -98, 10, 3 + 12 * talk, { fill: '#7A2E45', seed: 107 + i, lw: 3 });
+    else G.line(ctx, [[-14, -102], [0, -94], [14, -102]], { lw: 4, seed: 106 + i, step: 5 });
     // a tiny pair of scissors in hand
     G.line(ctx, [[-80, -90], [-112, -100]], { lw: 6, seed: 108 + i });
     scissors(ctx, -122, -100, 0.9 * (1 - snip), 0, 0.55);
@@ -361,7 +384,12 @@
   function hud(ctx, t, day) {
     const y = SAFE.y + 30;
     G.rrect(ctx, SAFE.x, y, SAFE.w, 120, 22, { fill: '#FFFDF6', seed: 150, lw: 5 });
-    G.text(ctx, day, SAFE.x + 30, y + 80, { size: 50, fam: 'Bungee', weight: 400, color: INK, boil: 0.2 });
+    const flipT = [ev.bell1, ev.bell2, ev.antsIn].filter((b) => t >= b).pop();
+    const fu = flipT === undefined ? 1 : clamp((t - flipT) / 0.3);
+    ctx.save(); ctx.translate(SAFE.x + 30, y + 62); ctx.scale(1, fu < 1 ? Math.abs(Math.cos(Math.PI * fu)) : 1);
+    G.text(ctx, fu < 0.5 ? dayAt(flipT - 0.01) : day, 0, 18, { size: 50, fam: 'Bungee', weight: 400, color: INK, boil: 0.2 });
+    ctx.restore();
+    if (fu < 1) { ctx.save(); ctx.globalAlpha = 1 - fu; G.text(ctx, '+1 día', SAFE.x + 150, y - 10 - 30 * fu, { size: 40, color: '#C4553D' }); ctx.restore(); }
     const bx = SAFE.x + 330, bw = SAFE.w - 360, by = y + 52;
     const r = remAt(t);
     G.text(ctx, 'SUELDO', bx, y + 38, { size: 26, fam: 'Inter', weight: 800, color: '#6B5E57', boil: 0 });
@@ -384,7 +412,7 @@
       const a = i / 6 * Math.PI * 2 + t * 1.5;
       G.star(ctx, 285 + Math.cos(a) * 200, 960 + Math.sin(a) * 260, 18, { fill: '#FFFFFF', seed: 162 + i });
     }
-    pancho(ctx, { x: 285, y: 1340, s: 0.95, eyes: 'happy', mouth: 'grin', armL: 1.1 + hop(t, 0.3), armR: 1.1 + hop(t, 0.3), blush: 1, t });
+    pancho(ctx, { x: 285, y: 1340, s: 0.95, eyes: 'happy', mouth: 'grin', talk: talk('pancho', t), armL: 1.1 + hop(t, 0.3), armR: 1.1 + hop(t, 0.3), blush: 1, t });
     pancho(ctx, { x: 795, y: 1340, s: 0.95, sx: 0.8, thin: 1, eyes: 'sad', mouth: 'sad', armL: -0.6, armR: -0.6, blush: 0, t });
     // a fly circling the empty pig
     const fa = t * 6;
@@ -396,13 +424,40 @@
     bigText(ctx, 'Día 1 vs. día 5 del mes', W / 2, SAFE.y + 60, t, 0.12, 9, { size: 74, maxW: 760 });
   }
 
-  function sceneRoom(ctx, t) {
+
+  // ---------- camera: zoom z around a pivot that stays put on screen ----------
+  const HOLD = (t0, v) => [t0, v, ease.inOutCubic];
+  const camZ = [
+    [ev.doorOpen, 1.12], [T(1, 2), 1.0, ease.outCubic], [T(3, 3), 1.04], HOLD(ev.bell1, 1.04), HOLD(T(4, 1.6), 1.16), [ev.snipRent - 0.01, 1.16], [ev.snipRent + 0.15, 1.22, ease.outCubic], HOLD(T(5, 3), 1.0),
+    HOLD(ev.bell2, 1.0), HOLD(T(6, 1.6), 1.14), [ev.snipBills[0] - 0.01, 1.14], [ev.snipBills[2] + 0.2, 1.2, ease.outCubic], HOLD(T(7, 3.5), 1.0),
+    HOLD(ev.antsIn, 1.0), HOLD(T(8, 2), 1.16), [T(9, 3.9), 1.18], [ev.day5 - 0.01, 1.18],
+    [ev.day5, 1.0], [ev.cry - 0.01, 1.1], [ev.cry + 0.12, 1.28, ease.outBack], [ev.rewind, 1.34],
+    [ev.rewind + 0.95, 1.0, ease.inOutCubic], [ev.coin - 0.01, 1.0], [ev.coin + 0.15, 1.1, ease.outCubic], HOLD(ev.rule, 1.0), [ev.wink, 1.0],
+  ];
+  const camX = [
+    [ev.doorOpen, DOORX], HOLD(T(1, 2), W / 2), HOLD(ev.bell1, W / 2), HOLD(T(4, 1.6), 780), HOLD(T(5, 3), W / 2),
+    HOLD(ev.bell2, W / 2), HOLD(T(6, 1.6), 800), HOLD(T(7, 3.5), W / 2), HOLD(ev.antsIn, W / 2), HOLD(T(8, 2), 380), [ev.day5 - 0.01, 380],
+    [ev.day5, W / 2], [ev.cry - 0.01, PX + 60], [ev.rewind, PX + 60], [ev.rewind + 0.95, W / 2, ease.inOutCubic], [ev.coin, PX + 60], HOLD(ev.rule, W / 2),
+  ];
+  const camY = [[0, 1180], [ev.antsIn, 1180], HOLD(T(8, 2), 1350), [ev.day5 - 0.01, 1350], [ev.day5, 1180], [ev.cry, 1150]];
+  function cam(t) {
+    return {
+      z: U.keys(t, camZ), px: U.keys(t, camX) + U.noise1(t * 0.7, 3) * 8, py: U.keys(t, camY) + U.noise1(t * 0.6, 4) * 6,
+    };
+  }
+  const toScreen = (c, x, y) => [c.px + (x - c.px) * c.z, c.py + (y - c.py) * c.z];
+  function say(ctx, c, id, x, y, tx, ty, t, size) {
+    const l = line(id), [sx, sy] = toScreen(c, tx, ty);
+    bubble(ctx, l.text, x, y, sx, sy, t, l.t - 0.05, l.end + 0.25, size);
+  }
+
+  // ---------- the room: everything inside the camera ----------
+  function world(ctx, t) {
     const night = t >= ev.day5 && t < ev.rewind ? 1 : 0;
     const dOpen = between(t, ev.doorOpen, T(2)) ? clamp((t - ev.doorOpen) / 0.12) * (1 - clamp((t - T(1, 3)) / 0.4))
       : between(t, ev.bell1 + BEAT * 1.8, T(6)) ? clamp((t - ev.bell1 - BEAT * 1.8) / 0.15) * (1 - clamp((t - T(5, 3)) / 0.4))
       : between(t, ev.bell2 + BEAT * 1.8, T(8)) ? clamp((t - ev.bell2 - BEAT * 1.8) / 0.15) * (1 - clamp((t - T(7, 3.4)) / 0.4)) : 0;
     room(ctx, t, { night, doorOpen: dOpen });
-    // light rays behind El Sueldo's entrance
     if (between(t, ev.doorOpen, T(2, 2))) {
       const a = 1 - clamp((t - T(2)) / 1);
       ctx.save(); ctx.globalAlpha = 0.5 * a;
@@ -412,61 +467,66 @@
 
     // ----- El Sueldo -----
     const rem = remAt(t);
-    let sx = SX, sy = FLOOR, sEyes = 'happy', sMouth = 'grin', sArmL = 0.6, sArmR = 0.6, sAlpha = 1, ghost = false, sRot = 0;
-    if (t < ev.doorOpen) sAlpha = 0;
-    else if (t < T(1, 2)) { sx = lerp(DOORX, SX, ease.outCubic(clamp((t - ev.doorOpen - 0.1) / 0.8))); sArmR = 1.4; sArmL = 1.4; }
-    if (between(t, T(2), T(4))) { sy = FLOOR - hop(t, 40); sArmL = sArmR = 1 + hop(t, 0.6); sRot = Math.sin(t * Math.PI) * 0.06; }
-    if (between(t, ev.bell1, ev.antsIn)) { sEyes = 'normal'; sMouth = 'line'; }
-    for (const st of [ev.snipRent, ...ev.snipBills]) if (between(t, st, st + 0.5)) { sEyes = 'wide'; sMouth = 'o'; }
-    if (between(t, ev.antsIn, ev.day5)) { sEyes = 'sad'; sMouth = 'sad'; sArmL = sArmR = -0.5; }
-    if (between(t, ev.day5, ev.rewind)) {
-      ghost = true; sEyes = 'happy'; sMouth = 'smile';
-      const u = clamp((t - ev.day5 - 0.6) / 1.6);
-      sy = FLOOR - 40 - u * 520 + Math.sin(t * 3) * 12;
-      sAlpha = 0.75 * (1 - clamp((t - T(10, 3.2)) / 0.4));
+    const so = { x: SX, y: FLOOR, rem, eyes: 'happy', mouth: 'grin', armL: 0.6, armR: 0.6, alpha: 1, ghost: false, rot: 0, t, talk: talk('sueldo', t) };
+    if (t < ev.doorOpen) so.alpha = 0;
+    else if (t < T(1, 2)) {
+      const u = clamp((t - ev.doorOpen - 0.1) / 0.8);
+      so.x = lerp(DOORX, SX, ease.outCubic(u)); so.armR = so.armL = 1.4;
+      if (u < 1) { so.walk = t * 22; so.y = FLOOR - Math.abs(Math.sin(t * 11)) * 14; so.rot = -0.08; }
     }
-    if (t >= ev.rewind) { sEyes = 'happy'; sMouth = 'grin'; sArmL = sArmR = 0.8; }
-    if (t >= ev.coin) sy = FLOOR - hop(t, 26);
-    const drawSueldo = () => sueldo(ctx, { x: sx, y: sy, rem, eyes: sEyes, mouth: sMouth, t, alpha: sAlpha, ghost, armL: sArmL, armR: sArmR, rot: sRot, cape: ghost ? 0 : 1 });
+    if (between(t, T(1, 2), T(2))) { so.armL = 1.5; so.armR = 0.4 + 0.3 * Math.sin(t * 8); }
+    if (between(t, T(2), T(4))) { so.y = FLOOR - hop(t, 40); so.armL = so.armR = 1 + hop(t, 0.6); so.rot = Math.sin(t * Math.PI) * 0.06; }
+    if (between(t, ev.bell1, ev.antsIn)) { so.eyes = 'normal'; so.mouth = 'line'; }
+    for (const st of [ev.snipRent, ...ev.snipBills]) if (between(t, st, st + 0.5)) { so.eyes = 'wide'; so.mouth = 'o'; so.rot = 0.1 * Math.exp(-(t - st) * 6) * Math.sin((t - st) * 40); }
+    if (between(t, ev.antsIn, ev.day5)) { so.eyes = 'sad'; so.mouth = 'sad'; so.armL = so.armR = -0.5; so.rot = Math.sin(t * 2) * 0.03; }
+    if (between(t, ev.day5, ev.rewind)) {
+      so.ghost = true; so.eyes = 'happy'; so.mouth = 'smile'; so.talk = talk('ghost', t);
+      const u = ease.inOutQuad(clamp((t - ev.day5 - 0.3) / 1.8));
+      so.y = FLOOR - 40 - u * 520 + Math.sin(t * 3) * 12; so.x = SX + Math.sin(t * 2.2) * 20;
+      so.alpha = 0.75 * (1 - clamp((t - (line('ghost').end + 0.1)) / 0.4));
+    }
+    if (t >= ev.rewind) { so.eyes = 'happy'; so.mouth = 'grin'; so.armL = so.armR = 0.8; }
+    if (between(t, ev.rewind, ev.rewind + 0.95)) so.x = SX + Math.sin(t * 50) * 6;
+    if (t >= ev.coin) { so.y = FLOOR - hop(t, 26); }
 
     // ----- Pancho -----
-    const p = { x: PX, y: FLOOR, eyes: 'normal', mouth: 'smile', armL: 0.3, armR: 0.3, look: 0, t, blush: 0.5 };
-    if (t < ev.doorOpen + 0.3) { p.eyes = 'wide'; p.mouth = 'o'; p.look = 1; }
-    else if (t < T(2)) { p.eyes = 'cry'; p.mouth = 'open'; p.tears = 1; p.armL = p.armR = 1.3; p.blush = 1; }
-    else if (t < ev.bell1) { p.eyes = 'happy'; p.mouth = 'grin'; p.y = FLOOR - hop(t, 50); p.armL = p.armR = 1 + hop(t, 0.7); p.blush = 1; p.rot = -Math.sin(t * Math.PI) * 0.06; }
-    else if (t < ev.antsIn) { p.eyes = 'normal'; p.look = 1; p.mouth = 'o'; p.brows = 'worried'; }
-    else if (t < ev.day5) { p.eyes = 'closed'; p.mouth = 'smile'; p.y = FLOOR - hop(t, 24); p.rot = Math.sin(t * Math.PI) * 0.08; p.armL = p.armR = 1.2; }
+    const p = { x: PX, y: FLOOR, eyes: 'normal', mouth: 'smile', armL: 0.3, armR: 0.3, look: 0, t, blush: 0.5, talk: talk('pancho', t) };
+    const bounce = (amp) => { p.y = FLOOR - hop(t, amp); const sq = land(t); p.sy = 1 - 0.1 * sq; p.sx = 1 + 0.07 * sq; };
+    if (t < ev.doorOpen + 0.3) { p.eyes = 'wide'; p.mouth = 'o'; p.look = 1; p.sy = 1.06; p.sx = 0.96; }
+    else if (t < T(2)) { p.eyes = 'cry'; p.mouth = 'open'; p.tears = 1; p.armL = p.armR = 1.3 + Math.sin(t * 14) * 0.15; p.blush = 1; }
+    else if (t < ev.bell1) { p.eyes = 'happy'; p.mouth = 'grin'; bounce(50); p.armL = p.armR = 1 + hop(t, 0.7); p.blush = 1; p.rot = -Math.sin(t * Math.PI) * 0.06; }
+    else if (t < ev.antsIn) { p.eyes = 'normal'; p.look = U.keys(t, [[ev.bell1, 0], [ev.bell1 + 0.2, 1]]); p.mouth = 'o'; p.brows = 'worried'; }
+    else if (t < ev.day5) { p.eyes = 'closed'; p.mouth = 'smile'; bounce(24); p.rot = Math.sin(t * Math.PI) * 0.08; p.armL = p.armR = 1.2 + hop(t, 0.3); }
     else if (t < ev.cry) { p.eyes = 'sad'; p.mouth = 'sad'; p.thin = 1; p.look = 1; p.lookY = -1; p.blush = 0; p.armL = p.armR = -0.7; }
     else if (t < ev.rewind) { p.eyes = 'cry'; p.mouth = 'open'; p.thin = 1; p.tears = 1; p.sy = 0.86; p.sx = 1.06; p.armL = p.armR = 1.5 + Math.sin(t * 20) * 0.15; p.blush = 0; p.x += Math.sin(t * 60) * 4; }
-    else if (t < ev.coin) { p.eyes = 'normal'; p.look = 1; p.mouth = 'smile'; p.armR = 0.9; }
-    else if (t < ev.wink) { p.eyes = 'happy'; p.mouth = 'grin'; p.glow = 1 - 0.5 * clamp((t - ev.coin) / 2); p.blush = 1; p.y = FLOOR - hop(t, 20); }
+    else if (t < ev.rewind + 0.95) { p.eyes = 'cry'; p.mouth = 'open'; p.x += Math.sin(t * 50) * 6; }
+    else if (t < ev.coin) { p.eyes = 'normal'; p.look = 1; p.lookY = -0.6; p.mouth = 'smile'; p.armR = 0.9; }
+    else if (t < ev.wink) { p.eyes = 'happy'; p.mouth = 'grin'; p.glow = 1 - 0.5 * clamp((t - ev.coin) / 2); p.blush = 1; bounce(18); p.armR = 0.6 + (p.talk > 0.06 ? 0.4 * Math.sin(t * 7) : 0); }
     else { p.eyes = 'wink'; p.mouth = 'grin'; p.armR = 1.6; p.armL = 0.4; p.glow = 0.5; p.blush = 1; }
-    for (const st of [ev.snipRent, ...ev.snipBills]) if (between(t, st, st + 0.45)) { p.eyes = 'wide'; p.mouth = 'open'; p.armL = p.armR = 1.5; p.brows = null; }
+    for (const st of [ev.snipRent, ...ev.snipBills]) if (between(t, st, st + 0.45)) { p.eyes = 'wide'; p.mouth = 'open'; p.armL = p.armR = 1.5; p.brows = null; const k = Math.exp(-(t - st) * 8); p.sy = 1 + 0.12 * k; p.sx = 1 - 0.08 * k; }
+    if (between(t, ev.coin, ev.coin + 0.3)) { const k = 1 - (t - ev.coin) / 0.3; p.sy = 1 - 0.18 * k; p.sx = 1 + 0.12 * k; }
 
     // ----- the visitors -----
     if (between(t, ev.bell1 + BEAT * 1.9, T(6))) {
-      const inU = ease.outBack(clamp((t - ev.bell1 - BEAT * 1.9) / 0.4), 1.5);
+      const inU = ease.outBack(clamp((t - ev.bell1 - BEAT * 1.9) / 0.5), 1.5);
       const outU = ease.inQuad(clamp((t - T(5, 2)) / 0.6));
+      const moving = inU < 0.98 || outU > 0;
       const hx = lerp(DOORX + 60, 870, inU) + outU * 360;
-      const snipU = pulse(t, ev.snipRent, 14);
-      house(ctx, { x: hx, y: FLOOR, s: 1.15, t, snip: clamp(snipU * 3) });
+      house(ctx, { x: hx, y: FLOOR - (moving ? Math.abs(Math.sin(t * 12)) * 16 : 0), s: 1.15, t, snip: clamp(pulse(t, ev.snipRent, 14) * 3), talk: talk('arriendo', t) });
     }
     if (between(t, ev.bell2 + BEAT * 1.9, T(8))) {
       const cols = ['#FFE27A', '#8FD3F4', '#C9B6F2'], labs = ['LUZ', 'AGUA', 'WIFI'];
+      const tk = talk('cuentas', t);
       for (let i = 2; i >= 0; i--) {
         const t0 = ev.bell2 + BEAT * 1.9 + i * 0.15;
         const inU = ease.outBack(clamp((t - t0) / 0.35), 1.5);
         const outU = ease.inQuad(clamp((t - T(7, 3) - i * 0.08) / 0.5));
         const ex = lerp(DOORX + 160, 820 + i * 120 - 120, inU) + outU * 420;
-        const ey = FLOOR - 260 + i * 0 - Math.abs(Math.sin((t - t0) * Math.PI * 2)) * 30 - (i === 1 ? 230 : i === 2 ? 0 : 0);
-        const yy = i === 1 ? FLOOR - 240 : FLOOR - (i === 0 ? 0 : 0);
-        envelope(ctx, { x: ex, y: (i === 1 ? FLOOR - 230 : FLOOR) - Math.abs(Math.sin((t - t0) * Math.PI * 2)) * 24, s: 1, label: labs[i], color: cols[i], t, i, snip: clamp(pulse(t, ev.snipBills[i], 14) * 3) });
-        void ey; void yy;
+        envelope(ctx, { x: ex, y: (i === 1 ? FLOOR - 230 : FLOOR) - Math.abs(Math.sin((t - t0) * Math.PI * 2)) * 24, s: 1, label: labs[i], color: cols[i], t, i, snip: clamp(pulse(t, ev.snipBills[i], 14) * 3), talk: tk });
       }
     }
 
-    drawSueldo();
-    // flying pieces of salary after each snip
+    sueldo(ctx, so);
     const cuts = [[ev.snipRent, 0.4, 860, 1050], [ev.snipBills[0], 0.08, 760, 1200], [ev.snipBills[1], 0.08, 900, 1000], [ev.snipBills[2], 0.08, 1000, 1200]];
     for (const [t0, frac, tx, ty] of cuts) {
       const a = t - t0;
@@ -479,49 +539,65 @@
     }
     pancho(ctx, p);
 
-    // ants (foreground)
+    // ants (foreground), each one bobbing as it walks
     if (between(t, ev.antsIn, ev.day5)) {
       for (const a of S.ants) {
         const k = t - a.t;
-        if (k < 0) continue;
-        const go = 0.9, back = 0.9;
+        if (k < 0 || k > 1.8) continue;
+        const go = 0.9;
         let x, dir = 1, carry = false;
-        if (k < go) x = lerp(-60, SX - 40, k / go);
-        else { x = lerp(SX - 40, -80, clamp((k - go) / back)); dir = -1; carry = true; }
-        if (k > go + back) continue;
-        ant(ctx, { x, y: FLOOR + 110 + (a.i % 2) * 40, s: 1.15, dir, t, item: a.item, carry, i: a.i });
+        if (k < go) x = lerp(-60, SX - 40, ease.inOutQuad(k / go));
+        else { x = lerp(SX - 40, -80, ease.inOutQuad(clamp((k - go) / 0.9))); dir = -1; carry = true; }
+        ant(ctx, { x, y: FLOOR + 110 + (a.i % 2) * 40 - Math.abs(Math.sin(t * 16 + a.i)) * 6, s: 1.15, dir, t, item: a.item, carry, i: a.i });
       }
     }
 
-    // ----- words -----
+    // the coin: flips through the air from El Sueldo into Pancho's slot, landing on ev.coin
+    const c0 = ev.coin - 0.6;
+    if (between(t, c0, ev.coin)) {
+      const u = (t - c0) / 0.6;
+      const cx = lerp(SX - 60, PX, u), cy = lerp(FLOOR - 300, FLOOR - 375, u) - Math.sin(u * Math.PI) * 300;
+      const flip = Math.abs(Math.cos(u * Math.PI * 5));
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(0.25 + 0.75 * flip, 1);
+      G.ellipse(ctx, 0, 0, 30, 30, { fill: '#F2C14B', seed: 180, lw: 4 });
+      if (flip > 0.5) G.text(ctx, '$', 0, 12, { size: 34, fam: 'Bungee', weight: 400, color: '#9A6A10', align: 'center', boil: 0 });
+      ctx.restore();
+    }
+    if (between(t, ev.coin, ev.coin + 0.9)) {
+      const a = t - ev.coin;
+      ctx.save(); ctx.globalAlpha = 1 - a / 0.9;
+      G.rays(ctx, PX, FLOOR - 380, { n: 14, r0: 40 + a * 120, r1: 120 + a * 300, color: '#F2C14B', lw: 8 });
+      ctx.restore();
+      G.text(ctx, '¡CLIN!', PX + 150, FLOOR - 470 - a * 60, { size: 72, fam: 'Bungee', weight: 400, color: '#F2C14B', stroke: INK, strokeW: 12, align: 'center', alpha: 1 - clamp((a - 0.6) / 0.3) });
+    }
+  }
+
+  // ---------- words, HUD and overlays: screen space ----------
+  function overlay(ctx, t, c) {
     if (t < ev.day5) hud(ctx, t, dayAt(t));
-    const bY = 640;
-    bubble(ctx, '¡LLEGASTE!', 300, bY + 120, PX, FLOOR - 330, t, ev.doorOpen + 0.3, T(1, 3.6), 70);
+    say(ctx, c, 'llegaste', 300, 760, PX, FLOOR - 380, t, 70);
+    say(ctx, c, 'pago', 720, 740, SX, FLOOR - 380, t, 62);
     stamp(ctx, 'DÍA DE PAGO', W / 2, 500, t, ev.payday, T(3, 3.6), { size: 60, color: '#2F7D3A', rot: -0.06 });
-    bubble(ctx, '¡Te extrañé tanto!', 400, bY + 110, PX + 40, FLOOR - 330, t, T(2, 1), T(2, 3.6));
-    bubble(ctx, '¡Este mes SÍ ahorro!', 420, bY + 110, PX + 40, FLOOR - 330, t, T(3), T(3, 3.6));
-    // DING DONG
+    say(ctx, c, 'extrane', 400, 750, PX + 40, FLOOR - 380, t);
+    say(ctx, c, 'ahorro', 420, 750, PX + 40, FLOOR - 380, t);
     for (const b of [ev.bell1, ev.bell2]) {
       if (between(t, b, b + BEAT * 1.8)) {
         const k = (t - b) % BEAT;
         G.text(ctx, t - b < BEAT ? 'DING' : 'DONG', 820, 820 - 30 * ease.outBack(clamp(k / 0.15)), { size: 70, fam: 'Bungee', weight: 400, color: '#F2C14B', align: 'center', stroke: INK, strokeW: 12 });
       }
     }
-    bubble(ctx, 'Lo mío, mijo.', 620, bY + 120, 860, FLOOR - 340, t, T(4, 2.4), T(5, 3));
-    stamp(ctx, '-40%', SX + 20, 540, t, ev.snipRent, T(5, 3.6), { size: 110 });
-    bubble(ctx, '¡Holaaa!', 650, bY + 100, 820, FLOOR - 470, t, T(6, 2.4), T(6, 3.8), 64);
-    stamp(ctx, '-25%', SX + 20, 540, t, ev.snipBills[2], T(7, 3.6), { size: 110, rot: 0.1 });
-    bubble(ctx, 'Es poquito, es poquito...', 540, bY + 160, 300, FLOOR + 40, t, T(8, 1), T(9, 1.6));
-    stamp(ctx, '-20%', SX + 20, 620, t, ev.ants20, T(9, 3.6), { size: 110, rot: -0.08 });
+    say(ctx, c, 'arriendo', 600, 760, 860, FLOOR - 380, t);
+    stamp(ctx, '-40%', SX, 560, t, ev.snipRent, T(5, 3.6), { size: 110 });
+    say(ctx, c, 'cuentas', 640, 740, 820, FLOOR - 480, t, 64);
+    stamp(ctx, '-25%', SX, 560, t, ev.snipBills[2], T(7, 3.6), { size: 110, rot: 0.1 });
+    say(ctx, c, 'hormiga', 560, 820, 300, FLOOR + 60, t);
+    stamp(ctx, '-20%', SX, 640, t, ev.ants20, T(9, 3.6), { size: 110, rot: -0.08 });
     card(ctx, 'Los gastos hormiga', W / 2, SAFE.y + 175, t, ev.antsIn + 0.1, T(9, 3.6), { size: 46, rot: 0.03 });
-
-    // día 5
     if (between(t, ev.day5, ev.rewind)) {
       stamp(ctx, 'DÍA 5', W / 2, SAFE.y + 110, t, ev.day5, ev.rewind - 0.1, { size: 120, color: INK, rot: -0.04 });
-      bubble(ctx, 'Chao, nos vemos el 30', SX - 20, 640, SX, 900, t, T(10, 1), T(10, 3.8));
-      bigText(ctx, '¡Se me fue la plata por la rendija!', W / 2, 560, t, ev.cry, ev.rewind - 0.1, { size: 64, color: '#FFE27A', maxW: 900 });
+      say(ctx, c, 'ghost', SX - 40, 640, SX, FLOOR - 480, t);
+      bigText(ctx, '¡Se me fue la plata por la rendija!', W / 2, 560, t, line('cry').t - 0.05, ev.rewind - 0.1, { size: 64, color: '#FFE27A', maxW: 900 });
     }
-    // rewind overlay
     if (between(t, ev.rewind, ev.rewind + 0.95)) {
       ctx.fillStyle = 'rgba(20,20,40,0.35)'; ctx.fillRect(0, 0, W, H);
       for (let i = 0; i < 9; i++) {
@@ -533,36 +609,44 @@
       for (const o of [0, 70]) { ctx.beginPath(); ctx.moveTo(bx + o + 70, by - 45); ctx.lineTo(bx + o, by); ctx.lineTo(bx + o + 70, by + 45); ctx.fill(); }
       G.text(ctx, 'REBOBINANDO', bx + 160, by + 24, { size: 58, fam: 'Bungee', weight: 400, color: '#FFFFFF', stroke: INK, strokeW: 10 });
     }
-    // day 1, take two
     if (between(t, ev.rewind + 0.95, ev.wink)) {
       G.rrect(ctx, SAFE.x, SAFE.y + 30, SAFE.w, 120, 22, { fill: '#FFFDF6', seed: 150, lw: 5 });
       G.text(ctx, 'DÍA 1', SAFE.x + 30, SAFE.y + 110, { size: 50, fam: 'Bungee', weight: 400, color: INK, boil: 0.2 });
       G.text(ctx, '(otra vez)', SAFE.x + 250, SAFE.y + 108, { size: 50, color: '#6B5E57' });
       G.text(ctx, Math.round(remAt(t) * 100) + '%', SAFE.x + SAFE.w - 30, SAFE.y + 108, { size: 50, fam: 'Bungee', weight: 400, color: '#2F7D3A', align: 'right', boil: 0.2 });
     }
-    // the coin: from El Sueldo into Pancho's slot, landing on ev.coin
-    const c0 = ev.coin - 0.6;
-    if (between(t, c0, ev.coin)) {
-      const u = (t - c0) / 0.6;
-      const cx = lerp(SX - 60, PX, u), cy = lerp(FLOOR - 300, FLOOR - 375, u) - Math.sin(u * Math.PI) * 300;
-      G.ellipse(ctx, cx, cy, 30, 30, { fill: '#F2C14B', seed: 180, lw: 4 });
-      G.text(ctx, '$', cx, cy + 12, { size: 34, fam: 'Bungee', weight: 400, color: '#9A6A10', align: 'center', boil: 0 });
-    }
-    if (between(t, ev.coin, ev.coin + 0.9)) {
-      const a = t - ev.coin;
-      ctx.save(); ctx.globalAlpha = 1 - a / 0.9;
-      G.rays(ctx, PX, FLOOR - 380, { n: 14, r0: 40 + a * 120, r1: 120 + a * 300, color: '#F2C14B', lw: 8 });
-      ctx.restore();
-      G.text(ctx, '¡CLIN!', PX + 150, FLOOR - 470 - a * 60, { size: 72, fam: 'Bungee', weight: 400, color: '#F2C14B', stroke: INK, strokeW: 12, align: 'center', alpha: 1 - clamp((a - 0.6) / 0.3) });
-    }
-    // the lesson
+    const tr = line('truco'), ap = line('apenas'), so = line('sobra');
+    card(ctx, 'El truco:', W / 2, SAFE.y + 230, t, tr.t - 0.1, ev.rule - 0.15, { size: 64, rot: -0.03 });
     if (between(t, ev.rule, ev.wink)) {
       stamp(ctx, 'PÁGATE A TI', W / 2, SAFE.y + 250, t, ev.rule, ev.wink - 0.1, { size: 62, color: '#2F7D3A', rot: -0.04 });
       stamp(ctx, 'PRIMERO', W / 2, SAFE.y + 360, t, ev.rule + BEAT, ev.wink - 0.1, { size: 62, color: '#2F7D3A', rot: 0.03 });
-      card(ctx, 'Apenas llega el sueldo, separa un poquito para ti.', W / 2, 700, t, T(14, 2), T(15, 1.7), { size: 50, maxW: 760 });
-      card(ctx, 'Si esperas a que sobre... nunca sobra.', W / 2, 700, t, T(15, 2), ev.wink - 0.1, { size: 54, maxW: 700, hi: 'nunca' });
+      card(ctx, 'Apenas llega el sueldo, separa un poquito para ti.', W / 2, 700, t, ap.t - 0.1, so.t - 0.3, { size: 50, maxW: 760 });
+      card(ctx, 'Si esperas a que sobre... nunca sobra.', W / 2, 700, t, so.t - 0.1, ev.wink - 0.1, { size: 54, maxW: 700, hi: 'nunca' });
     }
-    if (between(t, T(13, 0.5), ev.rule)) card(ctx, 'El truco:', W / 2, SAFE.y + 230, t, T(13, 0.5), ev.rule - 0.1, { size: 64, rot: -0.03 });
+  }
+
+  function sceneRoom(ctx, t) {
+    const c = cam(t);
+    ctx.save();
+    ctx.translate(c.px, c.py); ctx.scale(c.z, c.z); ctx.translate(-c.px, -c.py);
+    world(ctx, t);
+    ctx.restore();
+    if (between(t, ev.day5, ev.rewind)) { // a cold vignette closes in on Pancho
+      const [vx, vy] = toScreen(c, PX, FLOOR - 200);
+      const g = ctx.createRadialGradient(vx, vy, 200, vx, vy, 1100);
+      g.addColorStop(0, 'rgba(10,10,40,0)'); g.addColorStop(1, 'rgba(10,10,40,0.6)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    overlay(ctx, t, c);
+    // iris closes on Pancho right into the outro (closed exactly on ev.wink)
+    const i0 = ev.wink - 0.45;
+    if (t >= i0) {
+      const u = ease.inCubic(clamp((t - i0) / 0.45));
+      const [ix, iy] = toScreen(c, PX, FLOOR - 220);
+      const r = lerp(1500, 0, u);
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(ix + r, iy); ctx.arc(ix, iy, r, 0, Math.PI * 2); ctx.fill('evenodd');
+    }
   }
 
   function sceneOutro(ctx, t) {
@@ -576,30 +660,39 @@
     }
     ctx.restore();
     const k = t - ev.wink;
-    const s = 1.25 * (0.7 + 0.3 * ease.outBack(clamp(k / 0.35), 2.5));
-    pancho(ctx, { x: W / 2, y: 1450, s, eyes: k < 0.25 ? 'happy' : 'wink', mouth: 'grin', armR: 1.7, armL: 0.5 + hop(t, 0.3), blush: 1, t, glow: 0.6 });
+    const s = 1.25 * (0.6 + 0.4 * ease.outBack(clamp(k / 0.4), 2.5));
+    const sq = land(t) * 0.5;
+    pancho(ctx, { x: W / 2, y: 1450 - hop(t, 16), s, sy: 1 - 0.08 * sq, sx: 1 + 0.06 * sq, eyes: k < 0.25 ? 'happy' : 'wink', mouth: 'grin', armR: 1.7 + hop(t, 0.2), armL: 0.5 + hop(t, 0.3), blush: 1, t, glow: 0.6, talk: talk('pancho', t) });
     bigText(ctx, 'Clin clin, aprendí.', W / 2, SAFE.y + 150, t, ev.wink, 99, { size: 76, color: '#FFFFFF' });
-    card(ctx, 'Guarda esto para el próximo día de pago', W / 2, SAFE.y + 260, t, T(16, 2), 99, { size: 46, maxW: 700, rot: -0.02 });
-    if (t > T(17)) {
-      const a = clamp((t - T(17)) / 0.3);
-      G.text(ctx, '@platacon.patas', W / 2, 1600, { size: 54, fam: 'Inter', weight: 800, color: INK, align: 'center', alpha: a, boil: 0 });
+    card(ctx, 'Guárdalo para el próximo día de pago', W / 2, SAFE.y + 260, t, line('guarda').t - 0.1, 99, { size: 46, maxW: 700, rot: -0.02 });
+    if (t > T(17, 3)) {
+      const a = clamp((t - T(17, 3)) / 0.3);
+      G.text(ctx, '@plataconpatas', W / 2, 1600, { size: 58, fam: 'Inter', weight: 800, color: INK, align: 'center', alpha: a, boil: 0 });
     }
     G.confetti(ctx, t, ev.wink, { n: 90, seed: 5, spawn: 1.5 });
   }
 
   Studio.film({
+    async init() { VO = (await Studio.loadJSON('out/vo.json')) || VO; },
     draw(ctx, t) {
-      // the camera kicks on every hit
       let shake = 0;
       for (const h of [ev.doorOpen, ev.payday, ev.snipRent, ...ev.snipBills, ev.ants20, ev.day5, ev.coin]) if (t >= h) shake = Math.max(shake, 16 * Math.exp(-(t - h) * 10));
       if (between(t, ev.cry, ev.rewind)) shake = Math.max(shake, 6);
       ctx.save();
       ctx.translate(U.noise1(t * 30, 1) * shake, U.noise1(t * 30, 2) * shake);
-      if (t < ev.doorOpen) sceneHook(ctx, t);
+      // whip-pan from the hook into the room, landing exactly on the door bang
+      const w0 = ev.doorOpen - 0.25;
+      if (t < w0) sceneHook(ctx, t);
+      else if (t < ev.doorOpen) {
+        const u = ease.inCubic((t - w0) / 0.25);
+        for (let k = 0; k < 4; k++) { // motion-blurred copies
+          ctx.save(); ctx.globalAlpha = k === 0 ? 1 : 0.25; ctx.translate(-u * W - k * 40 * u, 0); sceneHook(ctx, t); ctx.restore();
+          ctx.save(); ctx.globalAlpha = k === 0 ? 1 : 0.25; ctx.translate(W - u * W - k * 40 * u, 0); sceneRoom(ctx, t); ctx.restore();
+        }
+      }
       else if (t < ev.wink) sceneRoom(ctx, t);
       else sceneOutro(ctx, t);
       ctx.restore();
-      // impact flashes so every hit reads in the picture too
       let flash = 0;
       for (const h of [ev.doorOpen, ev.payday, ev.snipRent, ...ev.snipBills, ev.coin, ev.wink]) if (t >= h) flash = Math.max(flash, 0.55 * Math.exp(-(t - h) * 14));
       if (flash > 0.01) { ctx.fillStyle = `rgba(255,252,240,${flash})`; ctx.fillRect(0, 0, W, H); }

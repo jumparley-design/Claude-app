@@ -13,16 +13,16 @@ const drums = bus(), bass = bus(), pad = bus(), keys = bus(), brass = bus(), fx 
 const verb = bus(), dly = bus();
 
 // sections that groove (bars) and the silent/sad ones
-const GROOVE = [[1, 10], [13, 18]];
+const GROOVE = [[1, 10], [13, 19]];
 const grooving = (b) => GROOVE.some(([a, z]) => b >= a && b < z);
 
 // ---------- drums: bouncy comedy beat ----------
 const K = I.kick({ punch: 1.1 }), SN = I.snare(), CL = I.clap(), HC = [I.hat(false, 11), I.hat(false, 12)], CR = I.crash(18);
 const SH = [I.shaker(1, 15), I.shaker(0.6, 16)];
 const kicks = [];
-clock.eachStep(1, 18, 16, (t, b, s) => {
+clock.eachStep(1, 19, 16, (t, b, s) => {
   if (!grooving(b)) return;
-  const big = b >= 16;
+  const big = b >= 17;
   if (s === 0 || s === 6 || s === 8 || (big && s === 12)) { drums.addMono(K, t, 0.9); kicks.push(t); }
   if (s === 4 || s === 12) { drums.addMono(CL, t, 0.5); drums.addMono(SN, t, 0.22); verb.addMono(CL, t, 0.2); }
   if (s % 2 === 0) drums.addMono(HC[(s / 2) % 2], t, s % 4 === 2 ? 0.2 : 0.11, -0.3);
@@ -35,7 +35,7 @@ drums.addMono(CR, ev.wink, 0.4, 0.2);
 for (let i = 0; i < 4; i++) drums.addMono(I.woodTick(i % 2 ? 1.6 : 1.2), T(0, i), 0.35, i % 2 ? 0.3 : -0.3);
 
 // ---------- bass: bouncy root-fifth ----------
-clock.eachStep(1, 18, 8, (t, b, s) => {
+clock.eachStep(1, 19, 8, (t, b, s) => {
   if (!grooving(b)) return;
   const c = sc.chordAt(t);
   if (!c) return;
@@ -126,14 +126,24 @@ fx.addMono(I.thud(70, 0.1), ev.rule, 0.5);
 // "Clin clin, aprendí."
 coin(ev.wink, 0.5, -0.2); coin(ev.wink + BEAT, 0.5, 0.2);
 
+// ---------- voices (out/vo.json from voices.js), music ducked under them ----------
+const vo = bus();
+const VO = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'out', 'vo.json'), 'utf8'));
+for (const l of VO.lines) {
+  const b = MIX.loadAudio(path.join(__dirname, 'out', 'vo', l.id + '.wav'), { at: l.t, length: DURATION });
+  for (let i = 0; i < Math.min(vo.n, b.n); i++) { vo.L[i] += b.L[i]; vo.R[i] += b.R[i]; }
+  if (l.who === 'ghost' || l.who === 'cry') verb.addStereo(b.L, b.R, 0, 0.15);
+}
+MIX.duck([drums, bass, pad, keys, brass, fx, verb, dly], vo, { depth: 0.72, threshold: 0.02, release: 0.35 });
+
 // ---------- mix ----------
 MIX.sidechain([pad, bass], kicks, { depth: 0.4 });
 const stems = {
-  drums, bass, pad, keys, brass, fx,
+  drums, bass, pad, keys, brass, fx, vo,
   verb: reverb(verb, { room: 0.8, damp: 0.35 }),
   dly: pingpong(dly, BEAT * 0.75, 0.35, 3500),
 };
-const GAIN = { drums: 0.45, bass: 0.7, pad: 2.2, keys: 0.9, brass: 1.8, fx: 0.9, verb: 1, dly: 1 };
+const GAIN = { drums: 0.45, bass: 0.7, pad: 2.2, keys: 0.9, brass: 1.3, fx: 0.6, vo: 2.6, verb: 1, dly: 1 };
 const out = path.join(__dirname, 'out');
 const mix = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(mix, 22);

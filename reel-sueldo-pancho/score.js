@@ -13,7 +13,7 @@
   const WIDE = W / H > 1.2;
   const clock = makeClock({ bpm: 120, offset: 0 }); // 1 beat = 0.5 s, 1 bar = 2 s
   const { T, BEAT } = clock;
-  const DURATION = T(18) + 0.5; // 36.5 s
+  const DURATION = T(19) + 0.5; // 38.5 s
 
   // ---------- sections ----------
   const S = {
@@ -24,8 +24,8 @@
     ants: [T(8), T(10)],
     day5: [T(10), T(12)],
     rewind: [T(12), T(13)],
-    lesson: [T(13), T(16)],
-    outro: [T(16), DURATION],
+    lesson: [T(13), T(17)],
+    outro: [T(17), DURATION],
   };
 
   // ---------- harmony (F major, bouncy; sad Dm in "día 5") ----------
@@ -44,7 +44,7 @@
     [8, 0, 4, 'Dm'], [9, 0, 4, 'A'],
     [10, 0, 4, 'Dm'], [11, 0, 4, 'Bb'],
     [13, 0, 4, 'F'], [14, 0, 4, 'C'], [15, 0, 4, 'Bb'],
-    [16, 0, 4, 'F'], [17, 0, 4, 'F'],
+    [16, 0, 4, 'C'], [17, 0, 4, 'F'], [18, 0, 4, 'F'],
   ]);
 
   // ---------- hook (8th grid: [note, start8th, dur8ths]) ----------
@@ -71,8 +71,8 @@
     rewind: T(12), // rewind back to day 1
     coin: T(13), // Pancho pays himself first: CLIN
     rule: T(14), // "Págate a ti primero"
-    wink: T(16), // "Clin clin, aprendí."
-    end: T(17),
+    wink: T(17), // "Clin clin, aprendí."
+    end: T(18),
   };
   // the ants: each one walks in on an 8th note and steals a coin
   const ants = Array.from({ length: 8 }, (_, i) => ({ i, t: T(8) + i * BEAT / 2, item: ['coffee', 'bag', 'coin', 'phone'][i % 4] }));
@@ -84,10 +84,31 @@
   const pizz = [
     ...placeBar(clock, HOOK.a, 1), ...placeBar(clock, HOOK.b, 2), ...placeBar(clock, HOOK.c, 3),
     ...placeBar(clock, HOOK.a, 5, -2), ...placeBar(clock, HOOK.b, 7, -2),
-    ...placeBar(clock, HOOK.a, 13), ...placeBar(clock, HOOK.b, 14), ...placeBar(clock, HOOK.c, 15),
+    ...placeBar(clock, HOOK.a, 13), ...placeBar(clock, HOOK.b, 14), ...placeBar(clock, HOOK.a, 15), ...placeBar(clock, HOOK.c, 16),
   ];
   const sadBox = [...placeBar(clock, HOOK.sad, 10, 12), ...placeBar(clock, HOOK.sad2, 11, 12)];
-  const brass = [...placeBar(clock, HOOK.a, 16), { t: T(17), dur: 1.5, midi: m('F5') }];
+  const brass = [...placeBar(clock, HOOK.a, 17), { t: T(18), dur: 1.5, midi: m('F5') }];
+
+
+  // ---------- voices (rendered by voices.js; bubbles and lip-sync read out/vo.json) ----------
+  const vo = [
+    { id: 'hook', who: 'pancho', t: 0.2, text: 'Día 1... vs. día 5.', say: 'Día uno... versus, día cinco.' },
+    { id: 'llegaste', who: 'pancho', t: T(1, 0.5), text: '¡LLEGASTE!', say: '¡Llegaste!' },
+    { id: 'pago', who: 'sueldo', t: T(1, 2.1), text: '¡Día de pago!', say: '¡Día de pagooo!' },
+    { id: 'extrane', who: 'pancho', t: T(2, 0.9), text: '¡Te extrañé tanto!' },
+    { id: 'ahorro', who: 'pancho', t: T(3, 0.2), text: '¡Este mes SÍ ahorro!', say: '¡Este mes, sí que ahorro!' },
+    { id: 'arriendo', who: 'arriendo', t: T(4, 1.9), text: 'Lo mío, mijo.' },
+    { id: 'cuentas', who: 'cuentas', t: T(6, 2), text: '¡Holaaa!', say: '¡Holaaaa!' },
+    { id: 'hormiga', who: 'hormiga', t: T(8, 1), text: 'Es poquito, es poquito...', say: 'Es poquito, es poquito, es poquito.' },
+    { id: 'ghost', who: 'ghost', t: T(10, 0.6), text: 'Chao, nos vemos el 30', say: 'Chao... nos vemos el treinta.' },
+    { id: 'cry', who: 'pancho', t: T(11, 0.1), text: '¡Se me fue la plata por la rendija!', length: 0.75 },
+    { id: 'truco', who: 'pancho', t: T(13, 1), text: 'El truco:', say: 'El truco.' },
+    { id: 'regla', who: 'pancho', t: T(14, 0.3), text: 'Págate a ti primero.' },
+    { id: 'apenas', who: 'pancho', t: T(14, 3), text: 'Apenas llega el sueldo, separa un poquito para ti.' },
+    { id: 'sobra', who: 'pancho', t: T(16, 0), text: 'Si esperas a que sobre... nunca sobra.', say: 'Si esperas a que sobre... nunca sobra.' },
+    { id: 'clin', who: 'pancho', t: T(17, 0.5), text: 'Clin clin, aprendí.', say: 'Clin, clin. Aprendí.' },
+    { id: 'guarda', who: 'pancho', t: T(18, 0), text: 'Guárdalo para el próximo día de pago', say: '¡Guárdalo para el próximo día de pago!', length: 0.75 },
+  ];
 
   // ---------- named moments (verify measures the 'av' ones) ----------
   const markers = {
@@ -104,6 +125,6 @@
     wink: { t: ev.wink, sync: 'av' },
   };
 
-  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, m, chords, chordAt, HOOK, ev, ants, remain, pizz, sadBox, brass, markers };
+  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, m, chords, chordAt, HOOK, ev, ants, remain, pizz, sadBox, brass, markers, vo };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
 })();

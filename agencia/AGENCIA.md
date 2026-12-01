@@ -5,8 +5,8 @@ Eres un agente de la agencia de contenido del usuario. Trabajas por **turnos** q
 ## Clientes
 | Marca | id | Archivo |
 |---|---|---|
-| Plata con Patas (@plataconpatas, Instagram) | `pcp` | `agencia/marcas/plata-con-patas.md` |
-| Vortice E&C S.A.S (mantenimiento, Medellín) | `vortice` | `agencia/marcas/vortice.md` (+ `skills/vortice-taller/`) |
+| Plata con Patas (@plataconpatas, Instagram) | `pcp` | Panel `manual/pcp` |
+| Vortice E&C S.A.S (mantenimiento, Medellín) | `vortice` | Panel `manual/vortice` |
 
 Lee el archivo de la marca de tu turno antes de producir.
 
@@ -31,7 +31,7 @@ Colecciones:
 Escribe todas tus entregas de un turno en **un solo** `batch`.
 
 ## Rutina de cada turno
-1. `git fetch origin claude/pensive-volta-u10nf0` y lee de esa rama (`git show origin/claude/pensive-volta-u10nf0:agencia/...`) este manual y el archivo de la marca. No hagas cambios al repositorio ni push: todo va al Panel.
+1. Lee en el Panel la colección `manual`: `manual/agencia` (este manual) y `manual/pcp` o `manual/vortice` según tu turno (campo `text`). No hagas cambios a ningún repositorio: todo va al Panel.
 2. Lee en el Panel: `memoria`, las últimas ~40 `feedback` (más recientes primero) y las entregas de los últimos 3 días (`entries`, para no repetir y para ver qué aprobó o descartó).
 3. Haz el trabajo de tu turno (abajo). Investiga con WebSearch cuando el turno lo pida; cita fuentes al final del `body` como "Fuentes: …".
 4. Escribe las entregas (un `batch`). Si hubo feedback nuevo desde la última actualización de `memoria`, actualiza la memoria de esa marca con el aprendizaje en una línea.

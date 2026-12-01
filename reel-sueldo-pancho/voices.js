@@ -25,13 +25,16 @@ const result = [];
 for (const L of sc.vo) {
   const c = CAST[L.who];
   const raw = path.join(OUT, `${L.id}.raw.wav`), wav = path.join(OUT, `${L.id}.wav`);
-  execFileSync('piper', ['--model', path.join(DIR, c.model + '.onnx'), '--length_scale', String(L.length || c.length), '--output_file', raw], { input: L.say || L.text, stdio: ['pipe', 'ignore', 'ignore'] });
-  const ratio = Math.pow(2, (L.pitch ?? c.pitch) / 12);
+  // a recorded/ElevenLabs take in voices/eleven/<id>.(mp3|wav|m4a|ogg) wins over Piper, and is used unpitched
+  const rec = ['mp3', 'wav', 'm4a', 'ogg'].map((e) => path.join(DIR, 'eleven', `${L.id}.${e}`)).find((f) => fs.existsSync(f));
+  if (rec) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', rec, '-ac', '1', raw]);
+  else execFileSync('piper', ['--model', path.join(DIR, c.model + '.onnx'), '--length_scale', String(L.length || c.length), '--output_file', raw], { input: L.say || L.text, stdio: ['pipe', 'ignore', 'ignore'] });
+  const ratio = rec ? 1 : Math.pow(2, (L.pitch ?? c.pitch) / 12);
   // trim leading/trailing silence, pitch the character, resample to 48 kHz mono
   const af = [
     'silenceremove=start_periods=1:start_threshold=-45dB',
     'areverse', 'silenceremove=start_periods=1:start_threshold=-45dB', 'areverse',
-    `rubberband=pitch=${ratio.toFixed(4)}:formant=${c.formant || 'shifted'}`, ...(c.echo ? ['aecho=0.8:0.6:180|360:0.35|0.2'] : []),
+    ...(rec ? [] : [`rubberband=pitch=${ratio.toFixed(4)}:formant=${c.formant || 'shifted'}`]), ...(c.echo ? ['aecho=0.8:0.6:180|360:0.35|0.2'] : []),
     'aresample=48000', 'highpass=f=90', 'acompressor=threshold=-20dB:ratio=3:attack=5:release=80',
   ].join(',');
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', af, '-ac', '1', '-c:a', 'pcm_f32le', wav]);

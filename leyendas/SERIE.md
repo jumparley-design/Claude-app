@@ -50,6 +50,15 @@ Lista (regalo por comentario) → kit de US$ 17–37 → curso de US$ 97–297 �
 - Etiquetar el contenido como hecho con IA.
 - Revisar la facturación electrónica ante la DIAN con un contador.
 
+## Producción (igual que el explicador, carpeta `leyendas/`)
+1. `episodios/<slug>/guion.js`: una frase = un plano (`txt`, `voz`, `clave`, `plano`). Los planos están en `SHOT` dentro de `film.js`; si una leyenda necesita uno nuevo, se agrega ahí.
+2. `./producir.sh <slug>` produce `entregas/<slug>-borrador.mp4` y `episodios/<slug>/voz/PARA_ELEVENLABS.txt` (pausas de 0.8 s).
+3. El usuario genera la voz en ElevenLabs (Eleven Multilingual v2, siempre la misma voz de narrador: grave, lenta, de cuento junto al fogón) y la sube. Se guarda en `episodios/<slug>/voz/narracion.mp3`.
+4. Con `./producir.sh <slug>` se obtiene `entregas/<slug>-voz.mp4`. Verify debe dar ✓; los marcadores son `grito` y `cierre`.
+- Sonido: drone en La menor, viento, río, grillos de noche, caja de música en el "érase una vez", latido antes del grito y el lamento "aaay".
+- Imagen: un plano dibujado por frase, fundidos de 0.45 s, corte seco y destello en el grito, subtítulos palabra por palabra abajo con la palabra clave en amarillo.
+
 ## Estado
-- Arte clave del episodio 1: `llorona-arte.png` (prueba de nivel visual).
-- Falta: nombre de la cuenta, voz del narrador y aprobación del usuario.
+- Ep. 1 La Llorona: borrador listo (`entregas/llorona-borrador.mp4`, 60 s con tiempos estimados; con voz real dará unos 65–75 s). Falta la voz.
+- Arte clave del episodio 1: `llorona-arte.png`.
+- Falta: nombre de la cuenta y voz del narrador.

@@ -16,6 +16,7 @@ Si la idea es un sketch con personajes (no una explicación), usa el formato de 
 ## Dónde está cada cosa
 - `explicador/`: sistema de videos explicativos (proceso, plantilla, alineador de voz).
 - `reels-lote1/`: sketches cortos de Pancho; `_shared/` tiene el kit de personajes y el kit de música.
+- `leyendas/`: serie "Leyendas de Latinoamérica" (plan en `SERIE.md`; episodios en `episodios/<slug>/`, se producen con `./producir.sh <slug>`, mismo flujo de voz ElevenLabs).
 - `reel-sueldo-pancho/`: cap. 1 (y el motor de animación original).
 - `agencia/`: manual de los agentes automáticos y fichas de marca. Panel: https://claude.ai/artifact/JaKrQGdPj4xv36eRVZwT8z (colecciones `entries`, `feedback`, `memoria`, `manual`).
 

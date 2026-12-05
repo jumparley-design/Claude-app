@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis finanzas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: directa, de tablero de mando; números grandes, cero relleno.
+   IDEA: tablero de una central de despacho: un botón de micrófono, el estado del día y la ruta.
+   PICTURE: el gran botón de voz y el marcador del mes sobre el campo verde.
+   COLOUR and TYPE: verde profundo #00463c, blanco, lima claro #e6f5c8, coral #ff6f59 para alertas; Inter Tight + Inter.
+   LAYOUT: pestañas Registrar / Panel / Plan; arriba lo urgente, abajo el detalle. */
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+--bg:light-dark(#ffffff,#0c1714);--card:light-dark(#f4f7f4,#13221e);--ink:light-dark(#10201c,#eaf2ee);--mut:light-dark(#5b6b66,#9fb1aa);--line:light-dark(#dfe7e3,#24372f);
+--in:#2f7de0;--out:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+.top{background:var(--g);color:#fff;padding:20px max(5vw,16px) 0}
+.top h1{font-size:clamp(26px,4vw,40px)}
+.top p{margin:4px 0 0;color:var(--lime);font-size:14px}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav a{color:#cfe3da;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;flex:none}
+nav a.on{background:var(--bg);color:var(--ink)}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:auto}
+.hero{background:var(--g);color:#fff}
+.hero .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+@media(max-width:700px){.hero .band{grid-template-columns:1fr}}
+.mic{width:min(220px,60vw);aspect-ratio:1;border-radius:50%;border:0;background:var(--lime);color:var(--g);font:700 18px "Inter Tight";cursor:pointer;display:grid;place-items:center;margin:auto;box-shadow:0 0 0 14px rgba(230,245,200,.12),0 18px 40px rgba(0,0,0,.25);transition:transform .2s}
+.mic svg{width:64px;height:64px}
+.mic.rec{background:var(--coral);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 26px rgba(255,111,89,.18)}}
+@media(prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.hint{color:var(--lime);font-size:14px;text-align:center;margin-top:14px}
+textarea,input,select{width:100%;font:16px Inter,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px}
+.hero textarea{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;min-height:110px}
+.hero textarea::placeholder{color:#b9d3c9}
+button.b{min-height:44px;border:0;border-radius:12px;padding:10px 18px;font:600 15px Inter;cursor:pointer;background:var(--g);color:#fff}
+.hero button.b{background:var(--lime);color:var(--g)}
+button.s{min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:4px 12px;font:500 13px Inter;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.res{margin-top:12px;font-size:15px}
+.res li{margin:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{background:var(--card);border-radius:16px;padding:16px}
+.k .l{color:var(--mut);font-size:13px}.k .big{font-size:clamp(22px,3vw,30px);margin-top:4px;white-space:nowrap}.k .f{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:16px;padding:18px}
+.card h3{font-size:18px;margin-bottom:12px}
+.meter{height:14px;background:var(--line);border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--g)}
+:root[data-theme=dark] .meter i{background:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .meter i{background:var(--lime)}}
+.fig{position:relative;height:240px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hb{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hb span.t{height:12px;border-radius:0 4px 4px 0;background:var(--out)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.l{list-style:none;padding:0;margin:0}ul.l li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+ul.l li:last-child{border:0}
+.m{color:var(--mut);font-size:13px}
+.alert{color:var(--coral);font-weight:600}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:6px}.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+#advice{white-space:pre-wrap;margin-top:12px;font-size:15px}
+.plan h2{font-size:clamp(24px,3vw,34px);margin:28px 0 8px}.plan h3{font-size:19px;margin:20px 0 6px}
+.plan p,.plan li{max-width:70ch}
+.phase{border-left:4px solid var(--g);padding:4px 0 4px 16px;margin:18px 0}
+:root[data-theme=dark] .phase{border-color:var(--lime)}
+.note{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+@media(max-width:600px){.lt th:nth-child(3),.lt td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Mis finanzas → libertad a los 30</h1>
+  <p id="sub">Habla, registra, decide.</p>
+  <nav><a href="#registrar" data-v="registrar">Registrar</a><a href="#panel" data-v="panel">Panel</a><a href="#plan" data-v="plan">Plan 27→30</a></nav>
+</header>
+
+<section id="v-registrar">
+  <div class="hero"><div class="band">
+    <div>
+      <button class="mic" id="mic" aria-label="Dictar por voz"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg><br><span id="micTxt">Toca y habla</span></span></button>
+      <div class="hint" id="micHint">Ej: “me pagaron 450 mil por el mantenimiento de la panadería y gasté 80 mil en gasolina”</div>
+    </div>
+    <div>
+      <h2 style="font-size:24px;margin-bottom:10px">¿Qué entró, qué salió, qué falta?</h2>
+      <textarea id="txt" placeholder="Escribe o dicta: gastos, ingresos, deudas, pendientes o una pregunta…"></textarea>
+      <div class="row" style="margin-top:10px"><button class="b" id="go">Registrar</button><span id="st" style="color:var(--lime);font-size:14px"></span></div>
+      <ul class="res" id="res"></ul>
+    </div>
+  </div></div>
+  <div class="band">
+    <div class="kpis" id="kpis1"></div>
+    <div class="card" style="margin-top:16px"><h3>Últimos registros</h3><div class="scroll"><table class="lt"><thead><tr><th>Fecha</th><th>Detalle</th><th>Fuente</th><th class="num">Monto</th><th></th></tr></thead><tbody id="last"></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="v-panel" hidden><div class="band">
+  <div class="kpis" id="kpis2"></div>
+  <div class="card" style="margin-top:16px"><h3 id="metaT">Meta</h3><div class="meter"><i id="metaBar" style="width:0"></i></div><p class="m" id="metaTx" style="margin-bottom:0"></p></div>
+  <div class="grid">
+    <div class="card"><h3>Ingresos y gastos, últimos 6 meses</h3><div class="leg"><span><b style="background:var(--in)"></b>Ingresos</span><span><b style="background:var(--out)"></b>Gastos</span></div><div class="fig" id="fig"></div></div>
+    <div class="card"><h3>En qué se va la plata este mes</h3><div id="cats"></div></div>
+    <div class="card"><h3>Resultado por negocio (mes)</h3><div class="scroll"><table><thead><tr><th>Fuente</th><th class="num">Entra</th><th class="num">Sale</th><th class="num">Neto</th></tr></thead><tbody id="src"></tbody></table></div></div>
+    <div class="card"><h3>Alertas</h3><div id="alerts"></div></div>
+    <div class="card"><h3>Deudas</h3><ul class="l" id="debts"></ul></div>
+    <div class="card"><h3>Pendientes</h3><ul class="l" id="pend"></ul></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Consejo según tus números</h3>
+    <div class="row"><input id="q" placeholder="Pregunta opcional: ¿qué priorizo esta semana?" style="flex:1"><button class="b" id="adv">Pedir consejo</button></div>
+    <div id="advice" class="m"></div></div>
+  <div class="card" style="margin-top:16px"><h3>Tu meta</h3>
+    <div class="row"><label style="flex:1">Patrimonio objetivo (COP)<input id="pMeta" inputmode="numeric"></label><label style="flex:1">Fecha meta<input id="pFecha" type="date"></label><label style="flex:1">Ahorro objetivo %<input id="pAh" inputmode="numeric"></label></div>
+    <div class="row" style="margin-top:10px"><button class="b" id="pSave">Guardar meta</button><span class="m" id="pSt"></span></div></div>
+</div></section>
+
+<section id="v-plan" hidden><div class="band plan">
+  <h2>El plan: de 27 a 30, en cuatro fases</h2>
+  <p><b>Lo primero es controlar tus finanzas.</b> No se puede escalar lo que no se mide. El motor de caja hoy es la refrigeración. Instagram y las startups son apuestas: deben recibir tiempo limitado hasta que la refrigeración pague todos los gastos de la casa con ingresos recurrentes.</p>
+
+  <div class="phase"><h3>Fase 0 · Control (dic 2026 – feb 2027)</h3><ul>
+    <li>Registra <b>todo</b> durante 30 días, por voz, apenas pase. Sin juicio, solo datos.</li>
+    <li>Separa la plata del negocio de la personal (otra cuenta, aunque sea Nequi o Daviplata). Págate un “sueldo” fijo desde el negocio.</li>
+    <li>Arma un fondo de emergencia de 1 mes de gastos de la casa antes de cualquier otra cosa.</li>
+    <li>Deudas: anota cada una con su saldo. Consulta tu reporte gratis en Datacrédito y TransUnion. No abones aún, pero pide por escrito la <i>oferta de pago total con descuento</i>: en cartera castigada suelen ser grandes.</li>
+    <li>Reunión de 30 min cada domingo con tu esposa: números de la semana, meta, tareas de la próxima.</li>
+  </ul></div>
+
+  <div class="phase"><h3>Fase 1 · La refrigeración como máquina (2027)</h3><ul>
+    <li><b>Ingreso recurrente primero:</b> contratos de mantenimiento mensuales (panaderías, restaurantes, supermercados, plantas). Meta: que los contratos cubran el 100% de los gastos fijos de la casa y del negocio.</li>
+    <li>Precios con margen: cada servicio debe dejar mínimo 40–50% después de repuestos, transporte y mano de obra.</li>
+    <li>Procesos escritos (checklists, informes con fotos, cotizaciones estándar): ya los tienes en Vortice Taller. Úsalos en cada visita.</li>
+    <li>Primer técnico cuando tengas contratos que lo paguen 2 veces. Tu tiempo pasa de hacer a vender y supervisar.</li>
+    <li>Con caja positiva 3 meses seguidos: liquidar deudas castigadas con descuento y pedir paz y salvo. El historial limpio es lo que te va a permitir financiar las vans.</li>
+  </ul></div>
+
+  <div class="phase"><h3>Fase 2 · Escalar (2028)</h3><ul>
+    <li>2–3 vans equipadas con técnicos capacitados; métricas por técnico (servicios/día, ticket promedio, retrabajos).</li>
+    <li>Convenios con empresas grandes de Medellín: alguien dedicado a ventas B2B.</li>
+    <li>Instagram: monetiza con lo que ya funcione (marcas, afiliados, productos). Startups: o tienen ventas reales este año o se pausan.</li>
+    <li>Un coordinador operativo que maneje la agenda diaria sin ti.</li>
+  </ul></div>
+
+  <div class="phase"><h3>Fase 3 · Autonomía y expansión (2029)</h3><ul>
+    <li>La empresa opera un mes completo sin ti. Ese es el examen.</li>
+    <li>Modelo replicable (manual + marca + software) para una primera franquicia o sede en otra ciudad. Luego, mercados afuera.</li>
+    <li>Los excedentes van a activos que paguen sin tu tiempo: el negocio mismo, inmuebles productivos, inversión indexada.</li>
+  </ul></div>
+
+  <h2>Tu esposa como socia</h2>
+  <p>Se alinea quien construye la visión, no quien solo recibe órdenes. Propuesta: definan juntos la meta familiar en números y escríbanla. Después ella toma <b>un frente propio</b>, con autonomía y una métrica semanal. Ideas que encajan con lo que ya tienen:</p>
+  <ul>
+    <li>Administración de Vortice: facturación, cobro de contratos, agenda y seguimiento de clientes (métrica: cartera cobrada a tiempo).</li>
+    <li>Redes de Vortice o una de las cuentas de Instagram (métrica: publicaciones y clientes que llegan por ahí).</li>
+    <li>Su propio ingreso: algo que ella elija y le guste. Eso le da independencia real, que es lo que tú describes como alto valor.</li>
+    <li>Salud y bienestar, si ella lo quiere: ejercicio y tiempo propio, como prioridad de los dos y no como exigencia.</li>
+  </ul>
+  <p><b>Delegar la casa:</b> paga aseo y comida cuando el número lo justifique. Regla: si la hora liberada genera más que lo que cuesta la ayuda, contrata. Empieza con 1–2 días por semana.</p>
+
+  <h2>Reglas para decidir cada día</h2>
+  <ol>
+    <li>¿Esto trae caja este mes o construye ingreso recurrente? Si no, va después.</li>
+    <li>¿Lo puede hacer otra persona por menos de lo que vale mi hora? Delego.</li>
+    <li>¿Este gasto acerca o aleja la meta? Si aleja, espera 48 horas.</li>
+    <li>Nada de deuda nueva para consumo. Solo para activos que se pagan solos (una van con contrato asegurado).</li>
+    <li>Cada domingo: revisar el panel, ajustar, y decidir 3 prioridades de la semana.</li>
+  </ol>
+  <p class="note">Plan inicial basado en lo que me contaste. Con 30 días de datos reales lo ajustamos con números.</p>
+</div></section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cop = n => (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n || 0)).toLocaleString('es-CO');
+const short = n => { const a = Math.abs(n); return (n < 0 ? '-' : '') + (a >= 1e6 ? (a / 1e6).toFixed(1).replace('.0','') + ' M' : a >= 1e3 ? Math.round(a / 1e3) + ' mil' : Math.round(a)); };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const FUENTES = ['refrigeracion','instagram','startups','personal','hogar'];
+let items = [], perfil = {meta: 1000000000, fecha: '2029-12-31', ahorro: 30};
+let db = null, col = null, sample = null, dict = null;
+
+/* ---------- vistas ---------- */
+function route(){ const v = ['registrar','panel','plan'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'registrar';
+  for (const s of ['registrar','panel','plan']) $('v-' + s).hidden = s !== v;
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  if (v === 'panel') render(); }
+addEventListener('hashchange', route);
+
+/* ---------- almacenamiento ---------- */
+function local(){ try { return JSON.parse(localStorage.getItem('fin_items') || '[]'); } catch { return []; } }
+function saveLocal(){ try { localStorage.setItem('fin_items', JSON.stringify(items)); } catch {} }
+async function put(it){ it.id = it.id || (it.kind[0] + Date.now() + Math.random().toString(36).slice(2,6));
+  const i = items.findIndex(x => x.id === it.id); if (i >= 0) items[i] = it; else items.push(it);
+  if (col) await col.doc(it.id).set(it); else saveLocal(); render(); }
+async function del(id){ items = items.filter(x => x.id !== id); if (col) await col.doc(id).delete(); else saveLocal(); render(); }
+
+/* ---------- métricas ---------- */
+function stats(){
+  const movs = items.filter(x => x.kind === 'mov'), mes = today().slice(0,7);
+  const months = []; { const d = new Date(); for (let i = 5; i >= 0; i--){ const x = new Date(d.getFullYear(), d.getMonth() - i, 1); months.push(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`); } }
+  const pm = Object.fromEntries(months.map(m => [m, {ing:0, gas:0}])), src = {}, cat = {};
+  let ti = 0, tg = 0;
+  for (const m of movs){ const k = m.fecha.slice(0,7), ing = m.tipo === 'ingreso';
+    if (ing) ti += m.monto; else tg += m.monto;
+    if (pm[k]) pm[k][ing ? 'ing' : 'gas'] += m.monto;
+    if (k === mes){ src[m.fuente] ??= {ing:0,gas:0}; src[m.fuente][ing ? 'ing' : 'gas'] += m.monto; if (!ing) cat[m.categoria] = (cat[m.categoria] || 0) + m.monto; } }
+  const act = pm[mes], neto = act.ing - act.gas, tasa = act.ing ? Math.round(100 * neto / act.ing) : 0;
+  const withData = Object.values(pm).filter(v => v.ing || v.gas);
+  const promNeto = withData.length ? withData.reduce((a, v) => a + v.ing - v.gas, 0) / withData.length : 0;
+  const deudas = items.filter(x => x.kind === 'deuda'), deuda = deudas.reduce((a, d) => a + (d.saldo || 0), 0);
+  const patr = ti - tg - deuda, f = new Date(perfil.fecha + 'T12:00'), n = new Date();
+  const meses = Math.max(1, (f.getFullYear() - n.getFullYear()) * 12 + f.getMonth() - n.getMonth());
+  const necesario = (perfil.meta - patr) / meses;
+  const alerts = [];
+  if (act.ing && act.gas > act.ing) alerts.push('Este mes sale más de lo que entra.');
+  if (act.ing && tasa < perfil.ahorro) alerts.push(`Ahorro del mes ${tasa}%, por debajo de tu meta de ${perfil.ahorro}%.`);
+  if (deuda) alerts.push(`${deudas.length} deuda(s) por ${cop(deuda)} frenan tu historial crediticio.`);
+  if (withData.length && necesario > promNeto) alerts.push(`Para la meta necesitas guardar ${cop(necesario)}/mes; vas en ${cop(promNeto)}/mes.`);
+  return {mes, months, pm, src, cat, act, neto, tasa, promNeto, deudas, deuda, patr, meses, necesario, alerts,
+    pend: items.filter(x => x.kind === 'pend' && !x.hecho), movs: movs.sort((a, b) => (b.fecha + b.id).localeCompare(a.fecha + a.id))};
+}
+
+/* ---------- render ---------- */
+function kpis(s){ return [['Entró este mes', cop(s.act.ing), ''], ['Salió este mes', cop(s.act.gas), ''], ['Neto', cop(s.neto), `Ahorro ${s.tasa}%`], ['Deudas', cop(s.deuda), `${s.deudas.length} registrada(s)`]]
+  .map(([l, v, f]) => `<div class="k"><div class="l">${l}</div><div class="big">${v}</div><div class="f">${esc(f)}</div></div>`).join(''); }
+function render(){
+  const s = stats();
+  $('kpis1').innerHTML = $('kpis2').innerHTML = kpis(s);
+  $('sub').textContent = items.length ? `${s.meses} meses para la meta · ${s.movs.length} registros` : 'Habla, registra, decide.';
+  $('last').innerHTML = s.movs.slice(0, 12).map(m => `<tr><td>${esc(m.fecha.slice(5))}</td><td>${esc(m.descripcion)}<div class="m">${esc(m.categoria.replace(/_/g,' '))}</div></td><td>${esc(m.fuente)}</td><td class="num" style="color:${m.tipo==='ingreso'?'var(--in)':'inherit'}">${m.tipo==='ingreso'?'+':'-'}${cop(m.monto)}</td><td><button class="s" data-del="${esc(m.id)}" aria-label="Borrar">✕</button></td></tr>`).join('')
+    || '<tr><td colspan="5" class="m">Aún no hay registros. Toca el micrófono y di tu primer gasto o ingreso.</td></tr>';
+  const pct = Math.max(0, Math.min(100, 100 * s.patr / perfil.meta));
+  $('metaT').textContent = `Meta: ${cop(perfil.meta)} para ${perfil.fecha}`;
+  $('metaBar').style.width = pct + '%';
+  $('metaTx').textContent = `Patrimonio neto registrado: ${cop(s.patr)} (${pct.toFixed(1)}%). Necesitas guardar ${cop(s.necesario)} al mes durante ${s.meses} meses.`;
+  const cats = Object.entries(s.cat).sort((a, b) => b[1] - a[1]), mx = cats[0]?.[1] || 1;
+  $('cats').innerHTML = cats.map(([c, v]) => `<div class="hb"><span>${esc(c.replace(/_/g,' '))}</span><span class="t" style="width:${Math.max(2, 100 * v / mx)}%"></span><span class="num">${cop(v)}</span></div>`).join('') || '<p class="m">Sin gastos este mes.</p>';
+  $('src').innerHTML = Object.entries(s.src).map(([f, v]) => `<tr><td>${esc(f)}</td><td class="num">${cop(v.ing)}</td><td class="num">${cop(v.gas)}</td><td class="num">${cop(v.ing - v.gas)}</td></tr>`).join('') || '<tr><td colspan="4" class="m">Sin datos este mes.</td></tr>';
+  $('alerts').innerHTML = s.alerts.map(a => `<p class="alert">${esc(a)}</p>`).join('') || '<p class="m">Sin alertas. Sigue registrando.</p>';
+  $('debts').innerHTML = s.deudas.map(d => `<li><span>${esc(d.nombre)}<div class="m">${esc(d.estado.replace('_',' '))}${d.notas ? ' · ' + esc(d.notas) : ''}</div></span><b class="num">${cop(d.saldo)}</b></li>`).join('') || '<li class="m">Di: “la deuda de la moto es de 6 millones, está castigada”.</li>';
+  $('pend').innerHTML = s.pend.map(p => `<li><span>${esc(p.texto)}<div class="m">${esc(p.area)} · ${esc(p.responsable)}</div></span><button class="s" data-done="${esc(p.id)}">Hecho</button></li>`).join('') || '<li class="m">Sin pendientes.</li>';
+  drawBars(s);
+}
+const fig = $('fig');
+function drawBars(s = stats()){
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+  const vals = s.months.map(m => s.pm[m]), mx = Math.max(1, ...vals.flatMap(v => [v.ing, v.gas]));
+  const L = W < 520 ? 8 : 52, B = 26, T = 8, cw = (W - L) / 6, bw = Math.min(26, cw / 3);
+  const y = v => H - B - (H - B - T) * v / mx;
+  let g = '';
+  if (W >= 520) for (const t of [0, .5, 1]) g += `<line x1="${L}" x2="${W}" y1="${y(mx*t)}" y2="${y(mx*t)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(mx*t)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${esc(short(mx*t))}</text>`;
+  vals.forEach((v, i) => { const x = L + i * cw + cw / 2;
+    g += `<rect x="${x-bw-1}" y="${y(v.ing)}" width="${bw}" height="${H-B-y(v.ing)}" rx="3" fill="var(--in)"><title>${esc(s.months[i])} ingresos ${esc(cop(v.ing))}</title></rect>`;
+    g += `<rect x="${x+1}" y="${y(v.gas)}" width="${bw}" height="${H-B-y(v.gas)}" rx="3" fill="var(--out)"><title>${esc(s.months[i])} gastos ${esc(cop(v.gas))}</title></rect>`;
+    g += `<text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${esc(s.months[i].slice(5))}</text>`; });
+  fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos y gastos por mes">${g}</svg>`;
+}
+const ro = new ResizeObserver(() => drawBars()); ro.observe(fig);
+
+/* ---------- interpretar con Claude ---------- */
+const PROMPT = t => `Eres el asistente financiero de un emprendedor en Medellín, Colombia. Convierte el mensaje (puede venir de voz, con errores) en JSON.
+Hoy es ${today()}. Montos en COP: "80 mil"=80000, "1.2 palos"/"un millón doscientos"=1200000, "una luca"=1000.
+fuente: refrigeracion (su empresa de refrigeración: servicios, repuestos, técnicos, contratos), instagram, startups, hogar (casa, mercado, hijo, esposa), personal.
+categoria: una de ventas_servicios, contratos, repuestos_materiales, herramienta, transporte_gasolina, nomina, publicidad, software, comida, mercado, arriendo_servicios, hijo, salud, cuidado_personal, entretenimiento, deudas, educacion, ahorro_inversion, otros.
+Responde SOLO este JSON:
+{"movimientos":[{"tipo":"ingreso|gasto","monto":number,"categoria":"...","fuente":"...","descripcion":"corta","fecha":"YYYY-MM-DD"}],
+ "deudas":[{"nombre":"...","saldo":number,"estado":"en_mora|castigada|negociando|pagando|pagada","notas":"..."}],
+ "pendientes":[{"texto":"...","area":"refrigeracion|instagram|startups|personal|hogar","responsable":"yo|esposa|delegar"}],
+ "pregunta":"si el mensaje es una consulta o pide consejo, cópiala; si no, vacío"}
+Un abono a una deuda es un gasto con categoria "deudas" y además la deuda con el saldo nuevo si lo dice. No inventes montos.
+Mensaje: ${t}`;
+
+async function procesar(){
+  const t = $('txt').value.trim(); if (!t) return;
+  if (!sample){ $('st').textContent = 'Claude no está disponible en esta vista. Ábrelo desde claude.ai.'; return; }
+  $('st').textContent = 'Procesando…'; $('go').disabled = true;
+  try {
+    const r = await sample.json(PROMPT(t), {modelTier: 'quick'});
+    const out = [];
+    for (const m of r.movimientos || []) { if (!(m.monto > 0)) continue;
+      await put({kind:'mov', tipo: m.tipo === 'ingreso' ? 'ingreso' : 'gasto', monto: +m.monto, categoria: m.categoria || 'otros', fuente: FUENTES.includes(m.fuente) ? m.fuente : 'personal', descripcion: m.descripcion || '', fecha: /^\d{4}-\d\d-\d\d$/.test(m.fecha) ? m.fecha : today(), texto: t});
+      out.push(`${m.tipo === 'ingreso' ? '+' : '-'}${cop(m.monto)} · ${m.fuente} · ${m.descripcion}`); }
+    for (const d of r.deudas || []) { const ex = items.find(x => x.kind === 'deuda' && x.nombre.toLowerCase() === String(d.nombre).toLowerCase());
+      await put({kind:'deuda', id: ex?.id, nombre: d.nombre, saldo: +d.saldo || ex?.saldo || 0, estado: d.estado || 'en_mora', notas: d.notas || ex?.notas || ''});
+      out.push(`Deuda ${d.nombre}: ${cop(d.saldo)} (${d.estado})`); }
+    for (const p of r.pendientes || []) { await put({kind:'pend', texto: p.texto, area: p.area || 'personal', responsable: p.responsable || 'yo', hecho: false}); out.push(`Pendiente: ${p.texto}`); }
+    $('res').innerHTML = out.map(x => `<li>${esc(x)}</li>`).join('');
+    $('txt').value = '';
+    $('st').textContent = out.length ? '✓ Guardado' : '';
+    if (r.pregunta) { location.hash = 'panel'; $('q').value = r.pregunta; aconsejar(); }
+    else if (!out.length) $('st').textContent = 'No encontré montos ni tareas. Prueba: “gasté 50 mil en almuerzo”.';
+  } catch (e) { $('st').textContent = e?.code === 'rate_limited' ? 'Muchas solicitudes, espera un momento.' : 'No pude procesarlo. Intenta de nuevo.'; }
+  $('go').disabled = false;
+}
+
+async function aconsejar(){
+  if (!sample) { $('advice').textContent = 'Claude no está disponible en esta vista.'; return; }
+  const s = stats(), datos = {mes: s.mes, ingresos_mes: s.act.ing, gastos_mes: s.act.gas, tasa_ahorro: s.tasa, neto_promedio: Math.round(s.promNeto),
+    por_fuente: s.src, gastos_por_categoria: s.cat, deudas: s.deudas.map(d => ({nombre: d.nombre, saldo: d.saldo, estado: d.estado})),
+    pendientes: s.pend.map(p => p.texto), meta: perfil, patrimonio: s.patr, ahorro_mensual_necesario: Math.round(s.necesario), meses_restantes: s.meses};
+  const prompt = `Eres un asesor financiero y estratega directo y honesto para un emprendedor de 27 años en Medellín, casado, con un hijo. Meta: libertad financiera a los 30.
+Negocios: empresa de refrigeración (motor de caja; quiere volverla autónoma con vans, técnicos, convenios y franquicias), cuentas de Instagram por monetizar y startups en construcción.
+Tiene deudas en mora o castigadas y hoy no abona capital.
+Prioriza: flujo de caja positivo y fondo de emergencia, ingreso recurrente (contratos de mantenimiento), limpiar el historial negociando las deudas castigadas con descuento cuando haya caja, delegar, y luego activos que paguen sin su tiempo. Sobre su esposa: trátala como socia con un frente propio y metas acordadas.
+Basa todo en estos números (si faltan datos, dilo): ${JSON.stringify(datos)}
+${$('q').value.trim() ? 'Pregunta: ' + $('q').value.trim() : 'Dame lo más importante para esta semana.'}
+Responde en español, máximo 8 viñetas cortas con acciones, montos y plazos. Sin markdown de títulos.`;
+  $('advice').textContent = 'Pensando…'; $('adv').disabled = true;
+  try { const r = await sample(prompt, {onText: ({text}) => { $('advice').textContent = text; }}); $('advice').textContent = r.text; }
+  catch (e) { $('advice').textContent = e?.code === 'rate_limited' ? 'Muchas solicitudes, espera un momento.' : 'No pude generar el consejo.'; }
+  $('adv').disabled = false;
+}
+
+/* ---------- eventos ---------- */
+$('go').addEventListener('click', procesar);
+$('adv').addEventListener('click', aconsejar);
+document.addEventListener('click', e => { const d = e.target.closest('[data-del]'), h = e.target.closest('[data-done]');
+  if (d) del(d.dataset.del);
+  if (h) { const p = items.find(x => x.id === h.dataset.done); if (p) put({...p, hecho: true}); } });
+$('pSave').addEventListener('click', async () => {
+  perfil = {meta: +$('pMeta').value.replace(/\D/g,'') || perfil.meta, fecha: $('pFecha').value || perfil.fecha, ahorro: +$('pAh').value || perfil.ahorro};
+  await put({kind:'perfil', id:'perfil', ...perfil}); $('pSt').textContent = '✓ Meta guardada'; });
+function fillPerfil(){ $('pMeta').value = perfil.meta; $('pFecha').value = perfil.fecha; $('pAh').value = perfil.ahorro; }
+
+let recording = false;
+$('mic').addEventListener('click', () => {
+  if (!dict) { $('micHint').textContent = 'El dictado no está disponible aquí. Escribe, o usa el micrófono del teclado de tu celular.'; $('txt').focus(); return; }
+  if (recording) { dict.stop().catch(() => {}); return; }
+  dict.start().catch(err => { $('micHint').textContent = err?.code === 'not_granted' || err?.message === 'not_granted' ? 'Sin permiso de micrófono: usa el micrófono del teclado.' : 'No pude iniciar el dictado. Intenta de nuevo.'; });
+});
+
+/* ---------- arranque ---------- */
+function load(list){ items = list; const p = items.find(x => x.kind === 'perfil'); if (p) perfil = {meta: p.meta, fecha: p.fecha, ahorro: p.ahorro}; fillPerfil(); render(); }
+load(local()); route();
+
+(async () => {
+  try {
+    const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (d && u) { db = d; const id = await u.id(); col = db.collection('data/users/' + id);
+      const timer = setTimeout(() => { $('sub').textContent = 'Usando datos guardados en este dispositivo.'; }, 10000);
+      col.onSnapshot(snap => { clearTimeout(timer); const list = (snap.docs || snap).map(x => typeof x.data === 'function' ? {...x.data(), id: x.id} : x);
+        if (!list.length && items.length) { for (const it of items) col.doc(it.id).set(it); } else load(list); }, () => clearTimeout(timer));
+    }
+  } catch {}
+  try { sample = await claude.use('sample'); } catch {}
+  if (!sample) $('st').textContent = 'Abre esta página en claude.ai para registrar con Claude.';
+  try { dict = await claude.use('dictation'); } catch {}
+  if (dict) {
+    dict.onPartial(({text}) => { $('micHint').textContent = text; });
+    dict.onFinal(({text}) => { $('txt').value = ($('txt').value + ' ' + text).trim(); });
+    dict.onState(({state}) => { recording = state === 'listening'; $('mic').classList.toggle('rec', recording);
+      $('micTxt').textContent = recording ? 'Escuchando… toca para terminar' : 'Toca y habla';
+      if (!recording && $('txt').value.trim()) procesar(); });
+  }
+})();
+}
+</script>
+</body>
+</html>

@@ -49,3 +49,8 @@ ingreso pasivo objetivo, porcentaje de ahorro y tu visión. Los consejos y las p
 
 La lógica (`ia.py`, `db.py`, `metricas.py`) es independiente del canal. Para WhatsApp solo hay que agregar
 un webhook de WhatsApp Cloud API (Meta) que reciba el audio y llame las mismas funciones.
+
+## Versión sin configuración (claude.ai)
+
+`app-claude.html` es la misma idea publicada como página en claude.ai: dictado por voz, interpretación con Claude
+y datos guardados en tu cuenta, sin claves ni servidor. Incluye el panel y el plan 27→30.

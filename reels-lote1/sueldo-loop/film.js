@@ -4,6 +4,8 @@
   const U = globalThis.U, G = globalThis.G, S = globalThis.SCORE, Studio = globalThis.Studio, K = globalThis.KIT;
   const { clamp, lerp, ease } = U;
   const W = G.W, H = G.H;
+  // loop-safe frequency: every oscillation completes whole cycles in DURATION, so the last frame meets the first
+  const lp = (k) => Math.max(1, Math.round(k * S.DURATION / (2 * Math.PI))) * 2 * Math.PI / S.DURATION;
   const ev = S.ev;
   const INK = '#2A2320', GOLD = '#F7C948', GOLD_D = '#D9A21B', CREAM = '#FFF6E4', WOOD = '#9A6A43', WOOD_D = '#6E4A2E';
   const PIPE = 'rgba(200,225,235,0.55)', PIPE_E = '#7C96A3';
@@ -77,7 +79,7 @@
   function tarjeta(ctx, t) { // the Card: a fat purple card on a pile of coins, mouth facing the pipe
     const o = Math.max(openness('T', t), t > ev.tongue && t < ev.gulp ? 1 : 0, t >= ev.gulp && t < ev.gulp + 0.3 ? 1 - (t - ev.gulp) / 0.3 : 0);
     for (let i = 0; i < 26; i++) coin(ctx, 330 + (i % 13) * 26 + (i > 12 ? 13 : 0), 478 - (i > 12 ? 18 : 0), 0.8, i);
-    const bob = Math.sin(t * 4) * 4 + (t >= ev.gulp && t < ev.gulp + 0.4 ? -18 * Math.sin((t - ev.gulp) / 0.4 * Math.PI) : 0);
+    const bob = Math.sin(t * lp(4)) * 4 + (t >= ev.gulp && t < ev.gulp + 0.4 ? -18 * Math.sin((t - ev.gulp) / 0.4 * Math.PI) : 0);
     ctx.save(); ctx.translate(540, 385 + bob); ctx.rotate(-0.05); ctx.scale(0.8, 0.8);
     G.rrect(ctx, -170, -100, 340, 200, 26, { fill: '#7B61E0', seed: 31, lw: 6 });
     ctx.fillStyle = '#5A43B8'; ctx.fillRect(-166, -56, 332, 30);
@@ -90,7 +92,7 @@
     plate(ctx, 'Tarjeta', 330, 400);
   }
   function arriendo(ctx, t) { // the Rent: a house with window-eyes and a door-mouth
-    const o = openness('A', t), bob = Math.sin(t * 3.6 + 1) * 3;
+    const o = openness('A', t), bob = Math.sin(t * lp(3.6) + 1) * 3;
     ctx.save(); ctx.translate(500, 700 + bob); ctx.scale(0.8, 0.8);
     G.poly(ctx, [[-150, -110], [0, -230], [150, -110]], { fill: '#D9534F', seed: 41, lw: 6, step: 14 });
     G.rrect(ctx, -125, -112, 250, 160, 6, { fill: '#F4D9A8', seed: 42, lw: 6 });
@@ -101,7 +103,7 @@
     plate(ctx, 'Arriendo', 500, 756);
   }
   function antojos(ctx, t) { // the Cravings: a phone with a burger on screen
-    const o = openness('N', t), bob = Math.sin(t * 4.4 + 2) * 4;
+    const o = openness('N', t), bob = Math.sin(t * lp(4.4) + 2) * 4;
     desk(ctx, 500, 975, 260);
     ctx.save(); ctx.translate(500, 905 + bob); ctx.rotate(0.06); ctx.scale(0.75, 0.75);
     G.rrect(ctx, -80, -140, 160, 270, 26, { fill: '#2F3A44', seed: 51, lw: 6 });
@@ -163,7 +165,7 @@
     ctx.beginPath(); ctx.arc(head[0], head[1] + hb, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     const happy = t >= ev.clin && t < ev.grab, shock = t >= ev.grab && t < ev.grab + 0.9;
     const hx = head[0] + 14, hy = head[1] + hb;
-    if (tired && !happy && !shock) { eyes(ctx, hx, hy - 6, 22, 10, { shut: true }); mouth(ctx, hx + 4, hy + 30, 30, 0.6 + 0.2 * Math.sin(t * 6), false); }
+    if (tired && !happy && !shock) { eyes(ctx, hx, hy - 6, 22, 10, { shut: true }); mouth(ctx, hx + 4, hy + 30, 30, 0.6 + 0.2 * Math.sin(t * lp(6)), false); }
     else if (shock) { eyes(ctx, hx, hy - 8, 22, 13, { wide: true, look: 1 }); mouth(ctx, hx + 4, hy + 32, 30, 1, false); }
     else if (happy) { eyes(ctx, hx, hy - 6, 22, 10, { shut: true }); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(hx + 4, hy + 18, 22, 0.2, Math.PI - 0.2); ctx.stroke(); }
     else { // pedalling hard: gritted teeth, wobbly eyes
@@ -209,7 +211,7 @@
   function pancho(ctx, t) {
     const happy = t >= ev.clin && t < ev.grab, shock = t >= ev.grab && t < ev.grab + 0.6, sad = t >= ev.grab + 0.6 && t < 9.6;
     const hop = happy ? Math.abs(Math.sin((t - ev.clin) * 9)) * 18 * Math.exp(-(t - ev.clin) * 2) : 0;
-    K.pancho(ctx, { x: 800, y: 1468 - hop, s: 0.55, t, look: shock ? 0.6 : 0, lookY: -0.5,
+    K.pancho(ctx, { x: 800, y: 1468 - hop, s: 0.55, t: t * lp(3.4) / 3.4, look: shock ? 0.6 : 0, lookY: -0.5,
       eyes: happy ? 'happy' : shock ? 'wide' : sad ? 'cry' : 'normal', mouth: happy ? 'grin' : shock ? 'o' : sad ? 'sad' : 'smile',
       armL: happy ? 1.6 : 0.3, armR: happy ? 1.6 : shock ? 1.2 : 0.3, glow: happy ? 0.8 : 0, tears: sad ? 1 : 0, blush: 0.6 });
     plate(ctx, 'Ahorro', 690, 1212);

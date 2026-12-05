@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de finanzas</title>
+<script src="/chart.js"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b0f16; --surface-1:#131a24; --surface-2:#1a2330; --line:#263243;
+  --text-primary:#efefef; --text-secondary:#9c9c9c;
+  --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --neutral:#6b7686;
+  --good:#0aac23; --warn:#d28e05; --bad:#eb6263;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 20px 8px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text-secondary);font-size:13px}
+main{max-width:1200px;margin:auto;padding:8px 20px 40px;display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:900px){.c3{grid-column:span 6}.c4,.c6,.c8{grid-column:span 12}}
+@media(max-width:520px){.c3{grid-column:span 12}}
+.k-label{color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.k-val{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.k-foot{color:var(--text-secondary);font-size:12px;margin-top:2px}
+h2{font-size:15px;margin:0 0 10px}
+.bar{height:10px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--series-1);border-radius:6px}
+.alert{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.alert:last-child{border:0}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ul.list li:last-child{border:0}
+.muted{color:var(--text-secondary);font-size:12px}
+.pill{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--surface-2);color:var(--text-secondary);white-space:nowrap}
+button{background:var(--series-1);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+button.ghost{background:var(--surface-2);color:var(--text-primary);padding:4px 10px;font-size:12px}
+input[type=text]{flex:1;background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.row{display:flex;gap:8px}
+#consejo{white-space:pre-wrap;font-size:14px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--text-secondary);font-weight:500}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.chart{position:relative;height:260px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ruta a la libertad financiera</h1>
+  <div class="sub" id="sub">Cargando…</div>
+</header>
+<main>
+  <section class="card c3"><div class="k-label">Ingresos del mes</div><div class="k-val" id="kIng">—</div><div class="k-foot" id="kIngF"></div></section>
+  <section class="card c3"><div class="k-label">Gastos del mes</div><div class="k-val" id="kGas">—</div><div class="k-foot" id="kGasF"></div></section>
+  <section class="card c3"><div class="k-label">Neto del mes</div><div class="k-val" id="kNet">—</div><div class="k-foot" id="kNetF"></div></section>
+  <section class="card c3"><div class="k-label">Deudas</div><div class="k-val" id="kDeu">—</div><div class="k-foot" id="kDeuF"></div></section>
+
+  <section class="card c12">
+    <h2>Meta: patrimonio a los <span id="edadMeta"></span> años</h2>
+    <div class="bar"><i id="metaBar" style="width:0"></i></div>
+    <div class="k-foot" id="metaTxt" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card c8">
+    <h2>Ingresos y gastos — últimos 6 meses</h2>
+    <div class="legend"><span style="--c:var(--series-1)">Ingresos</span><span style="--c:var(--series-2)">Gastos</span></div>
+    <div class="chart"><canvas id="chMeses" aria-label="Ingresos y gastos por mes"></canvas></div>
+  </section>
+  <section class="card c4">
+    <h2>Alertas</h2>
+    <div id="alertas"></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Proyección hacia la meta</h2>
+    <div class="legend"><span style="--c:var(--series-1)">A tu ritmo actual</span><span style="--c:var(--neutral)">Lo necesario</span></div>
+    <div class="chart"><canvas id="chProy" aria-label="Proyección de patrimonio"></canvas></div>
+  </section>
+  <section class="card c6">
+    <h2>Gastos del mes por categoría</h2>
+    <div class="chart"><canvas id="chCat" aria-label="Gastos por categoría"></canvas></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Por fuente de ingreso (mes)</h2>
+    <table><thead><tr><th>Fuente</th><th class="num">Ingresos</th><th class="num">Gastos</th><th class="num">Neto</th></tr></thead><tbody id="tFuentes"></tbody></table>
+  </section>
+  <section class="card c6">
+    <h2>Deudas</h2>
+    <ul class="list" id="lDeudas"></ul>
+  </section>
+
+  <section class="card c6">
+    <h2>Pendientes</h2>
+    <ul class="list" id="lPend"></ul>
+  </section>
+  <section class="card c6">
+    <h2>Registrar rápido</h2>
+    <div class="row"><input type="text" id="txt" placeholder="Ej: me pagaron 600 mil por instalación de cuarto frío"><button id="btnReg">Guardar</button></div>
+    <div class="muted" id="regMsg" style="margin-top:6px"></div>
+    <h2 style="margin-top:18px">Consejo financiero</h2>
+    <div class="row"><input type="text" id="preg" placeholder="Pregunta opcional: ¿qué debo priorizar este mes?"><button id="btnCon">Pedir consejo</button></div>
+    <div id="consejo" class="muted"></div>
+  </section>
+
+  <section class="card c12">
+    <h2>Últimos movimientos</h2>
+    <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Fuente</th><th>Categoría</th><th>Descripción</th><th class="num">Monto</th></tr></thead><tbody id="tMovs"></tbody></table>
+  </section>
+</main>
+<script>
+const token = new URLSearchParams(location.search).get('token') || '';
+const q = p => `${p}${p.includes('?')?'&':'?'}token=${encodeURIComponent(token)}`;
+const cop = n => (n<0?'-':'') + '$' + Math.abs(Math.round(n||0)).toLocaleString('es-CO');
+const corto = n => { const a=Math.abs(n); return (n<0?'-':'')+'$'+(a>=1e9?(a/1e9).toFixed(1)+' mil M':a>=1e6?(a/1e6).toFixed(1)+' M':a>=1e3?Math.round(a/1e3)+' mil':Math.round(a)); };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const charts = {};
+
+Chart.defaults.color = css('--text-secondary');
+Chart.defaults.borderColor = css('--line');
+Chart.defaults.font.family = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+const tip = {callbacks:{label:c=>`${c.dataset.label}: ${cop(c.parsed.y ?? c.parsed.x)}`}};
+
+function draw(id, cfg){ charts[id]?.destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+
+async function load(){
+  const r = await fetch(q('/api/resumen'));
+  if(!r.ok){ document.getElementById('sub').textContent = 'Acceso denegado: abre el enlace con ?token=…'; return; }
+  const d = await r.json();
+  const p = d.perfil;
+  document.getElementById('sub').textContent = `${p.nombre} · ${p.edad} años · ${d.meses_restantes} meses para la meta (${p.fecha_meta})`;
+  kv('kIng', cop(d.ingreso_mes), `Promedio: ${cop(d.promedio_ingreso)}/mes`);
+  kv('kGas', cop(d.gasto_mes), `Promedio: ${cop(d.promedio_gasto)}/mes`);
+  kv('kNet', cop(d.neto_mes), `Ahorro ${d.tasa_ahorro}% · meta ${p.meta_ahorro_pct}%`);
+  kv('kDeu', cop(d.deuda_total), `${d.deudas.length} deuda(s)`);
+  document.getElementById('kNet').style.color = d.neto_mes < 0 ? css('--bad') : '';
+
+  document.getElementById('edadMeta').textContent = p.edad_meta;
+  document.getElementById('metaBar').style.width = Math.min(100, d.avance_meta_pct) + '%';
+  document.getElementById('metaTxt').innerHTML =
+    `Patrimonio neto: <b>${cop(d.patrimonio_neto)}</b> de ${cop(p.meta_patrimonio)} (${d.avance_meta_pct}%). ` +
+    `A tu ritmo llegarías a <b>${cop(d.proyeccion_meta)}</b>. Necesitas guardar <b>${cop(d.ahorro_mensual_necesario)}/mes</b>.`;
+
+  draw('chMeses', {type:'bar', data:{labels:d.por_mes.map(x=>x.mes), datasets:[
+      {label:'Ingresos', data:d.por_mes.map(x=>x.ingreso), backgroundColor:css('--series-1'), borderRadius:4, borderSkipped:'bottom', maxBarThickness:28},
+      {label:'Gastos', data:d.por_mes.map(x=>x.gasto), backgroundColor:css('--series-2'), borderRadius:4, borderSkipped:'bottom', maxBarThickness:28}]},
+    options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, plugins:{legend:{display:false}, tooltip:tip},
+      scales:{x:{grid:{display:false}}, y:{ticks:{callback:corto}}}}});
+
+  draw('chProy', {type:'line', data:{labels:d.curva.map(x=>`+${x.mes}m`), datasets:[
+      {label:'A tu ritmo', data:d.curva.map(x=>x.ritmo_actual), borderColor:css('--series-1'), borderWidth:2, pointRadius:0, tension:.2},
+      {label:'Necesario', data:d.curva.map(x=>x.necesario), borderColor:css('--neutral'), borderDash:[5,4], borderWidth:2, pointRadius:0}]},
+    options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, plugins:{legend:{display:false}, tooltip:tip},
+      scales:{x:{grid:{display:false}}, y:{ticks:{callback:corto}}}}});
+
+  draw('chCat', {type:'bar', data:{labels:d.por_categoria.map(x=>x.categoria.replace(/_/g,' ')), datasets:[
+      {label:'Gasto', data:d.por_categoria.map(x=>x.monto), backgroundColor:css('--series-2'), borderRadius:4, maxBarThickness:18}]},
+    options:{indexAxis:'y', maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:tip},
+      scales:{x:{ticks:{callback:corto}}, y:{grid:{display:false}}}}});
+
+  document.getElementById('alertas').innerHTML = d.alertas.length
+    ? d.alertas.map(a=>`<div class="alert">⚠️ <span>${esc(a)}</span></div>`).join('')
+    : '<div class="muted">✅ Sin alertas. Sigue registrando todo.</div>';
+
+  document.getElementById('tFuentes').innerHTML = d.por_fuente.map(f=>
+    `<tr><td>${esc(f.fuente)}</td><td class="num">${cop(f.ingreso)}</td><td class="num">${cop(f.gasto)}</td><td class="num">${cop(f.ingreso-f.gasto)}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="muted">Sin datos este mes</td></tr>';
+
+  document.getElementById('lDeudas').innerHTML = d.deudas.map(x=>
+    `<li><span>${esc(x.nombre)}<br><span class="muted">${esc(x.notas||'')}</span></span><span><b>${cop(x.saldo)}</b> <span class="pill">${esc(x.estado.replace('_',' '))}</span></span></li>`).join('')
+    || '<li class="muted">Sin deudas registradas</li>';
+
+  document.getElementById('lPend').innerHTML = d.pendientes.map(x=>
+    `<li><span>${esc(x.texto)}<br><span class="muted">${esc(x.area)} · ${esc(x.responsable)}</span></span><button class="ghost" data-id="${x.id}">Hecho</button></li>`).join('')
+    || '<li class="muted">Sin pendientes</li>';
+
+  document.getElementById('tMovs').innerHTML = d.ultimos.map(m=>
+    `<tr><td>${esc(m.fecha)}</td><td>${esc(m.tipo.replace('_',' '))}</td><td>${esc(m.fuente)}</td><td>${esc(m.categoria.replace(/_/g,' '))}</td><td>${esc(m.descripcion)}</td><td class="num" style="color:${m.tipo==='ingreso'?css('--good'):'inherit'}">${m.tipo==='ingreso'?'+':'-'}${cop(m.monto)}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="muted">Aún no hay movimientos. Mándale un audio al bot.</td></tr>';
+}
+function kv(id, val, foot){ document.getElementById(id).textContent = val; document.getElementById(id+'F').textContent = foot; }
+
+document.getElementById('lPend').addEventListener('click', async e=>{
+  const id = e.target.dataset.id; if(!id) return;
+  await fetch(q(`/api/pendientes/${id}/hecho`), {method:'POST'}); load();
+});
+document.getElementById('btnReg').onclick = async ()=>{
+  const t = document.getElementById('txt').value.trim(); if(!t) return;
+  const msg = document.getElementById('regMsg'); msg.textContent = 'Procesando…';
+  const r = await fetch(q('/api/registrar'), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({texto:t})});
+  msg.textContent = r.ok ? '✅ Guardado' : 'Error al guardar';
+  if(r.ok){ document.getElementById('txt').value=''; load(); }
+};
+document.getElementById('btnCon').onclick = async ()=>{
+  const out = document.getElementById('consejo'); out.textContent = 'Pensando…';
+  const r = await fetch(q('/api/consejo?pregunta=' + encodeURIComponent(document.getElementById('preg').value)));
+  out.textContent = r.ok ? (await r.json()).consejo : 'No se pudo generar el consejo.';
+};
+load();
+</script>
+</body>
+</html>

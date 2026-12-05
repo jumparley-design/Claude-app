@@ -1,0 +1,19 @@
+{
+  "nombre": "Jefe",
+  "edad": 27,
+  "edad_meta": 30,
+  "fecha_meta": "2029-12-31",
+  "moneda": "COP",
+  "meta_patrimonio": 1000000000,
+  "meta_ingreso_pasivo_mensual": 20000000,
+  "meta_ahorro_pct": 30,
+  "fuentes": {
+    "refrigeracion": "Empresa de refrigeración (Vortice): mantenimiento, reparación, contratos con empresas",
+    "instagram": "Cuentas de Instagram en camino a monetizar",
+    "startups": "Plataformas/startups en construcción para vender",
+    "personal": "Gastos e ingresos personales",
+    "hogar": "Casa y familia"
+  },
+  "vision": "Libertad financiera antes de los 30. Refrigeración autónoma con flota de vans, técnicos capacitados, convenios con las principales empresas de Medellín y Colombia, franquicias y expansión internacional. Canales de Instagram monetizados y startups vendidas.",
+  "notas_deudas": "Deudas en mora/cartera castigada (moto, celular y otras). Por ahora no se está abonando capital."
+}

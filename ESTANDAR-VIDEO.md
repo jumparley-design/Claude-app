@@ -68,4 +68,4 @@ Las reglas 1 a 3 (cortes y cámara) **no aplican** a este formato. Aplican estas
 - **8–12 s y loop perfecto:** el último cuadro empata con el primero. Música de compases exactos y sin fade. Toda oscilación usa `lp(k)` (vueltas completas en la duración del video). Comprobación: la diferencia entre el último y el primer cuadro debe quedar por debajo del percentil 90 de la diferencia entre cuadros seguidos.
 - **Movimiento constante en 3 o más puntos** a la vez: monedas, rueda, caras, sudor.
 - **Caption:** "Etiqueta a…" o "¿Te pasa?", para comentarios y compartidos.
-- Plantillas: `reels-lote1/sueldo-loop/` (dinero que sube) y `reels-lote1/prima-loop/` (dinero que cae y alguien se lo lleva) (score: eventos y geometría compartida; film: el edificio; song: loop de 5 compases a 120 bpm = 10 s).
+- Plantillas: `reels-lote1/sueldo-loop/` (dinero que sube) , `reels-lote1/prima-loop/` (dinero que cae y alguien se lo lleva) y `reels-lote1/banco-loop/` (monedas que tienen que pasar por mordiscos y una recompensa ridícula) (score: eventos y geometría compartida; film: el edificio; song: loop de 5 compases a 120 bpm = 10 s).

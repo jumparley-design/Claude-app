@@ -38,4 +38,5 @@ Si la idea es un sketch con personajes (no una explicación), usa el formato de 
 - Voces: la narración real se hace en ElevenLabs, que el usuario genera y sube. Las voces de Piper fueron rechazadas. No pedir otra vez la API key con el formulario si no la ofrece.
 - Nunca inventar cifras: dato sin fuente = "ejemplo".
 - Dic. 2026: el usuario rechazó el borrador de La Llorona por "básico, lento, mucho texto, sin fluidez". De ahí salió ESTANDAR-VIDEO.md. También pidió que no fuera la Llorona: prefiere series locas, de temporada y encarretadoras.
+- Dic. 2026: el usuario no quiere a Pancho en cada video. Pancho solo aparece cuando el video es de @plataconpatas y aporta algo. También calificó de malas las ideas "¿Por qué en diciembre…?" y la serie de La Llorona. Antes de producir una serie nueva, mostrar el concepto y cuadros de prueba, y esperar su visto bueno.
 - Instagram no se puede abrir desde aquí: pedir el video como archivo.

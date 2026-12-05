@@ -57,3 +57,15 @@ Siempre hay algo que se mueve: niebla, agua, pelo, ropa, partículas, llama o p�
 2. `producir.sh` corre `revisar.js`. Si falla, se corrige el guion; nunca se baja el estándar.
 3. Se revisa la hoja de control y después se renderiza, se verifica y se entrega.
 4. Si el usuario manda un video de referencia, se analiza y se ajustan los números de este archivo con lo aprendido.
+
+## 9. Formato 2: "Máquina en loop" (aprendido de un reel de ~1M de vistas, @dimelobrai, dic. 2026)
+Las reglas 1 a 3 (cortes y cámara) **no aplican** a este formato. Aplican estas:
+- **Un solo cuadro fijo:** un corte transversal (edificio, máquina, tubería) que se entiende en 1 segundo.
+- **Personajes con etiqueta** (placa de ≤ 14 caracteres): Tú, Jefe, Tarjeta, Ahorro… La etiqueta reemplaza la narración.
+- **Sin voz:** música y efectos. Cada evento de la máquina tiene su sonido sincronizado (moneda, mordisco, clin).
+- **Un mecanismo de causa y efecto:** algo se produce abajo, sube y alguien se lo come. Es una injusticia reconocible.
+- **Un solo remate,** hacia el 60–75 % del video, con golpe de sonido y destello (marcador `av`).
+- **8–12 s y loop perfecto:** el último cuadro empata con el primero. Música de compases exactos y sin fade. Comprobar que la diferencia entre el último y el primer cuadro sea parecida a la de dos cuadros seguidos.
+- **Movimiento constante en 3 o más puntos** a la vez: monedas, rueda, caras, sudor.
+- **Caption:** "Etiqueta a…" o "¿Te pasa?", para comentarios y compartidos.
+- Plantilla: `reels-lote1/sueldo-loop/` (score: eventos y geometría compartida; film: el edificio; song: loop de 5 compases a 120 bpm = 10 s).

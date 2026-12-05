@@ -10,6 +10,8 @@ Todo video cumple `ESTANDAR-VIDEO.md`:
 - Subtítulos de ≤ 3 palabras, grandes.
 - Texto grande en escena de ≤ 14 caracteres.
 
+Para ideas de sistemas, injusticias o mecanismos de plata se usa el formato 2, "Máquina en loop" (§9): un cuadro fijo, personajes con etiqueta, sin voz, 10 s y loop perfecto. Plantilla: `reels-lote1/sueldo-loop/`.
+
 `revisar.js` lo comprueba dentro de `producir.sh`; si falla, se corrige el guion y nunca se baja el estándar. Esto no se le pregunta al usuario: se aplica.
 
 ## Regla automática: cada idea de video

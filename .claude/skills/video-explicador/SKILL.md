@@ -5,12 +5,12 @@ description: Produce un video explicativo "¿Por qué…? Pancho te lo explica" 
 
 # Video explicador
 
-Sigue `explicador/PROCESO.md` completo y en orden. No esperes a que el usuario pida cada paso.
+Sigue `explicador/PROCESO.md` completo y en orden, y cumple siempre `ESTANDAR-VIDEO.md`: cada frase lleva `tomas` (2 a 3, con encuadre y movimiento), y `revisar.js` debe dar ✓. No esperes a que el usuario pida cada paso.
 
 **Con una idea nueva:**
 1. Pregunta gancho + slug.
 2. Verifica cada dato con WebSearch.
-3. Ejecuta `cd explicador && ./nuevo.sh <slug>` y reescribe `videos/<slug>/guion.js` con la estructura fija y una escena por frase.
+3. Ejecuta `cd explicador && ./nuevo.sh <slug>` y reescribe `videos/<slug>/guion.js` con la estructura fija, una escena por frase y `tomas` por frase (general → medio → detalle, con movimiento). Texto grande en escena de 14 caracteres como máximo: el subtítulo ya dice la frase.
 4. Ejecuta `./producir.sh <slug> --hoja` y revisa `videos/<slug>/hoja.png`.
 5. Ejecuta `./producir.sh <slug>` para el borrador completo.
 6. Envía al usuario:

@@ -13,6 +13,7 @@ mkdir -p "$V/voz" && cp -r "$V/voz/." voz/ 2>/dev/null || true
 node tiempos.js
 cp voz/PARA_ELEVENLABS.txt "$V/voz/PARA_ELEVENLABS.txt"
 MODO=$(node -e "console.log(require('./timeline').modo)")
+node revisar.js
 node song.js
 node engine/render.js sheet 0 "$(node -e "console.log(require('./timeline').DURATION-0.3)")" 12 >/dev/null
 cp out/sheet.png "$V/hoja.png"

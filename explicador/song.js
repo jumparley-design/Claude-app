@@ -44,6 +44,10 @@ for (const f of frases) {
   if (tipo === 'grafica') fx.addMono(I.noiseSweep(0.6, 300, 2400, { q: 2 }), f.t + 0.1, 0.15);
   if (tipo === 'pregunta') fx.addMono(I.boing(), f.t + 0.05, 0.25);
 }
+for (const tm of sc.TOMAS) { // ESTANDAR §6
+  if (tm.trans === 'whip') fx.addMono(I.noiseSweep(0.4, 250, 3500, { q: 1.4, shape: (x) => Math.sin(Math.PI * x) ** 2, seed: 40 + tm.f }), Math.max(0, tm.t0 - 0.12), 0.35);
+  if (tm.mov === 'crash') { fx.addMono(I.thud(70, 0.1), tm.t0, 0.5); fx.addMono(I.pop(1800, 9), tm.t0, 0.25); }
+}
 coin(cierre.t, 0.6); coin(cierre.t + BEAT, 0.5);
 drums.addMono(I.crash(18), cierre.t, 0.3);
 

@@ -9,7 +9,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const G = require(path.resolve('guion.js'));
 
-const FPS = 30, SR = 48000, LEAD = 0.4, TAIL = 4.0;
+const FPS = 30, SR = 48000, LEAD = 0.4, TAIL = 3.0;
 const frases = G.frases;
 fs.mkdirSync('out', { recursive: true });
 fs.mkdirSync('voz', { recursive: true });

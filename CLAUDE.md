@@ -2,6 +2,16 @@
 
 Este repo es la agencia de contenido del usuario: **Plata con Patas** (@plataconpatas, finanzas animadas con Pancho) y **Vortice** (mantenimiento, Medellín). Se escribe en español de Colombia.
 
+## Regla 0: estándar de cine (todos los videos)
+Todo video cumple `ESTANDAR-VIDEO.md`:
+- Tomas de ≤ 2,3 s en promedio, 2 a 3 por frase.
+- Cámara siempre en movimiento: push, pull, pan, crash y shake.
+- Cortes secos, barridos y fundidos solo para saltos de tiempo.
+- Subtítulos de ≤ 3 palabras, grandes.
+- Texto grande en escena de ≤ 14 caracteres.
+
+`revisar.js` lo comprueba dentro de `producir.sh`; si falla, se corrige el guion y nunca se baja el estándar. Esto no se le pregunta al usuario: se aplica.
+
 ## Regla automática: cada idea de video
 Cada vez que el usuario dé una idea, tema o pregunta para un video que explique o enseñe algo, ejecuta **sin preguntar** el proceso completo de `explicador/PROCESO.md`, pasos 1 a 8:
 1. Verificar los datos.
@@ -16,7 +26,8 @@ Si la idea es un sketch con personajes (no una explicación), usa el formato de 
 ## Dónde está cada cosa
 - `explicador/`: sistema de videos explicativos (proceso, plantilla, alineador de voz).
 - `reels-lote1/`: sketches cortos de Pancho; `_shared/` tiene el kit de personajes y el kit de música.
-- `leyendas/`: serie "Leyendas de Latinoamérica" (plan en `SERIE.md`; episodios en `episodios/<slug>/`, se producen con `./producir.sh <slug>`, mismo flujo de voz ElevenLabs).
+- `explicador/SERIE-DICIEMBRE.md`: serie activa "¿Por qué en diciembre…?" (calendario de episodios).
+- `leyendas/`: (en pausa por decisión del usuario) serie "Leyendas de Latinoamérica" (plan en `SERIE.md`; episodios en `episodios/<slug>/`, se producen con `./producir.sh <slug>`, mismo flujo de voz ElevenLabs).
 - `reel-sueldo-pancho/`: cap. 1 (y el motor de animación original).
 - `agencia/`: manual de los agentes automáticos y fichas de marca. Panel: https://claude.ai/artifact/JaKrQGdPj4xv36eRVZwT8z (colecciones `entries`, `feedback`, `memoria`, `manual`).
 
@@ -26,4 +37,5 @@ Si la idea es un sketch con personajes (no una explicación), usa el formato de 
 - CTA de comentar o etiquetar en cada video.
 - Voces: la narración real se hace en ElevenLabs, que el usuario genera y sube. Las voces de Piper fueron rechazadas. No pedir otra vez la API key con el formulario si no la ofrece.
 - Nunca inventar cifras: dato sin fuente = "ejemplo".
+- Dic. 2026: el usuario rechazó el borrador de La Llorona por "básico, lento, mucho texto, sin fluidez". De ahí salió ESTANDAR-VIDEO.md. También pidió que no fuera la Llorona: prefiere series locas, de temporada y encarretadoras.
 - Instagram no se puede abrir desde aquí: pedir el video como archivo.

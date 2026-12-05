@@ -536,12 +536,14 @@
     },
   };
 
-  // the closing card (no subtitles): question + CTA + next episode
-  function cierre(ctx, u, t) {
+  // the closing card: background (under the camera) + text (fixed, inside the safe area)
+  SHOT.cierre = (ctx, u, d, t) => {
     ctx.fillStyle = '#03060B'; ctx.fillRect(-200, -200, W + 400, H + 400);
     fog(ctx, t, 1250, 0.18, 61); fog(ctx, t, 600, 0.08, 63);
     llorona(ctx, t, 540, 1150, 0.62, { reflect: false });
     ctx.fillStyle = 'rgba(3,6,11,0.45)'; ctx.fillRect(-200, -200, W + 400, H + 400);
+  };
+  function cierreText(ctx, u) {
     const a = (d0) => clamp((u - d0) * 3);
     G.text(ctx, '¿Qué leyenda te', W / 2, SAFE.y + 120, { size: 74, fam: 'Inter', weight: 800, color: WHITE, align: 'center', alpha: a(0), boil: 0 });
     G.text(ctx, 'contaban en tu pueblo?', W / 2, SAFE.y + 210, { size: 74, fam: 'Inter', weight: 800, color: WHITE, align: 'center', alpha: a(0), boil: 0 });
@@ -552,73 +554,111 @@
     ctx.restore();
     G.text(ctx, 'PRÓXIMO EPISODIO', W / 2, 1290, { size: 34, fam: 'Inter', weight: 800, color: PALE, align: 'center', alpha: a(1.0), boil: 0 });
     G.text(ctx, GU.siguiente || '', W / 2, 1385, { size: 96, fam: 'Inter', weight: 800, color: WHITE, align: 'center', alpha: a(1.2), boil: 0 });
-    G.text(ctx, 'Sigue la cuenta para no perdértelo', W / 2, 1460, { size: 36, fam: 'Inter', weight: 700, color: YEL, align: 'center', alpha: a(1.6), boil: 0 });
+    G.text(ctx, 'Sigue la cuenta para no perdértelo', W / 2, 1460, { size: 36, fam: 'Inter', weight: 800, color: YEL, align: 'center', alpha: a(1.6), boil: 0 });
   }
 
-  // ================= subtitles: word by word, bottom of the safe area, keyword in yellow =================
-  function subtitles(ctx, t, f) {
-    if (!f || f.plano === 'cierre') return;
-    const size = 54, fam = 'Inter', maxW = SAFE.w - 20, lh = size * 1.28;
-    const clave = (f.clave || '').toLowerCase();
-    const lines = []; let cur = [], w0 = 0;
-    for (const w of f.words) { const ww = G.measure(ctx, w.w + ' ', size, fam, 800); if (w0 + ww > maxW && cur.length) { lines.push(cur); cur = []; w0 = 0; } cur.push({ ...w, ww }); w0 += ww; }
-    if (cur.length) lines.push(cur);
-    const y0 = 1462 - (lines.length - 1) * lh;
-    // soft dark band for legibility
-    const bg = ctx.createLinearGradient(0, y0 - 140, 0, H); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(0.35, 'rgba(0,0,0,0.45)'); bg.addColorStop(1, 'rgba(0,0,0,0.6)');
-    ctx.fillStyle = bg; ctx.fillRect(0, y0 - 140, W, H - y0 + 140);
-    const out = clamp((t - (f.end + 0.3)) / 0.2);
-    lines.forEach((ln, li) => {
-      const lw = ln.reduce((a, w) => a + w.ww, 0);
-      let x = W / 2 - lw / 2;
-      for (const w of ln) {
-        const u = clamp((t - w.t + 0.05) / 0.14);
-        const isKey = w.w.toLowerCase().replace(/[¿?¡!.,:;…]/g, '') === clave.toLowerCase();
-        if (u > 0) G.text(ctx, w.w, x, y0 + li * lh + (1 - ease.outCubic(u)) * 12, { size, fam, weight: 800, color: isKey ? YEL : WHITE, stroke: '#000', strokeW: 9, alpha: u * (1 - out), boil: 0 });
-        x += w.ww;
-      }
-    });
+  // ================= CAMERA (ESTANDAR-VIDEO.md §2): framings per scene [cx, cy, zoom] =================
+  const ENC = {
+    aparicion: { general: [540, 960, 1], medio: [640, 1050, 1.5], cara: [640, 870, 2.7] },
+    pueblo: { general: [540, 960, 1], casas: [330, 1060, 1.8], iglesia: [760, 950, 1.9] },
+    maria: { general: [540, 960, 1], gente: [540, 1450, 1.5], cara: [540, 925, 2.6] },
+    pareja: { general: [540, 1000, 1], sol: [540, 980, 1.5], manos: [540, 1230, 2.6] },
+    camino: { general: [540, 960, 1], ninos: [170, 1520, 1.9], hombre: [640, 1120, 2.0], puerta: [200, 1300, 1.5] },
+    rio_noche: { general: [540, 960, 1], manos: [540, 1400, 2.2], espalda: [540, 1250, 1.5] },
+    agua: { general: [540, 960, 1], flores: [560, 950, 1.9] },
+    busqueda: { general: [540, 960, 1], medio: [540, 1150, 1.5], cara: [575, 950, 2.4] },
+    nunca: { general: [540, 960, 1], rio: [700, 1180, 1.7] },
+    alma: { general: [540, 960, 1], agua: [540, 1200, 1.5] },
+    grito: { general: [540, 960, 1], cara: [540, 960, 1] },
+    ventana: { general: [540, 960, 1], lejos: [290, 1100, 2.4], nino: [810, 1050, 1.8] },
+    abuela: { general: [540, 960, 1], vela: [330, 1080, 2.3], abuela: [690, 1150, 1.5], ventana: [790, 750, 2.0] },
+    cierre: { general: [540, 960, 1], final: [540, 1000, 1.12] },
+  };
+  function camera(ctx, tm, t) {
+    const [cx, cy, z0] = (ENC[tm.e] || {})[tm.enc] || [540, 960, 1];
+    const len = Math.max(0.1, tm.t1 - tm.t0), u = clamp((t - tm.t0) / len), e = ease.inOutQuad(u);
+    let z = z0 * 1.05, x = cx, y = cy, sh = 3, fq = 1;
+    switch (tm.mov) {
+      case 'push': z *= lerp(1, 1.16, e); break;
+      case 'pull': z *= lerp(1.16, 1, e); break;
+      case 'panL': z *= 1.1; x += lerp(90, -90, e) / z0; break;
+      case 'panR': z *= 1.1; x += lerp(-90, 90, e) / z0; break;
+      case 'up': z *= 1.1; y += lerp(90, -90, e) / z0; break;
+      case 'down': z *= 1.1; y += lerp(-90, 90, e) / z0; break;
+      case 'crash': z *= 1 + 0.32 * ease.outCubic(clamp((t - tm.t0) / 0.3)) + 0.05 * e; break;
+      case 'shake': z *= lerp(1.04, 1.12, e); sh = 14; fq = 6; break;
+    }
+    x += (Math.sin(t * 1.3 * fq) * 0.6 + Math.sin(t * 3.7 * fq + 1) * 0.4) * sh / z;
+    y += (Math.cos(t * 1.1 * fq) * 0.6 + Math.sin(t * 2.9 * fq + 2) * 0.4) * sh / z;
+    const hw = W / (2 * z), hh = H / (2 * z), M = 150;
+    x = clamp(x, hw - M, W + M - hw); y = clamp(y, hh - M, H + M - hh);
+    ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-x, -y);
   }
 
-  function header(ctx, t, f) { // series title on the first shot
-    if (f.i !== 0) return;
-    const a = 1 - clamp((t - (f.end + 0.2)) / 0.4);
+  const span = (k) => (k + 1 < FR.length ? FR[k + 1].t : S.DURATION) - FR[k].t;
+  function drawToma(ctx, tm, t) {
+    const f = FR[tm.f], u = t - f.t + (tm.f === 0 ? 0.6 : 0), d = span(tm.f);
+    ctx.save(); camera(ctx, tm, t);
+    (SHOT[tm.e] || SHOT.nunca)(ctx, u, d, t);
+    ctx.restore();
+    if (tm.e === 'cierre') cierreText(ctx, t - f.t);
+  }
+
+  // ================= SUBTITLES (§4): ≤3 words, big, centred, keyword in yellow =================
+  function subtitles(ctx, t) {
+    const sb = S.SUBS.find((x) => t >= x.t0 - 0.04 && t < x.t1);
+    if (!sb) return;
+    const f = FR[sb.f], clave = (f.clave || '').toLowerCase();
+    let size = 88; const fam = 'Inter';
+    const ws = sb.words.map((w) => ({ w: w.w, ww: G.measure(ctx, w.w + ' ', size, fam, 800) }));
+    let tot = ws.reduce((a, w) => a + w.ww, 0);
+    const k = Math.min(1, (SAFE.w - 40) / tot); size *= k; ws.forEach((w) => (w.ww *= k)); tot *= k;
+    const p = clamp((t - sb.t0) / 0.12), sc = lerp(1.22, 1, ease.outCubic(p)), y = 1290;
+    const bg = ctx.createRadialGradient(W / 2, y - 30, 40, W / 2, y - 30, 520); bg.addColorStop(0, 'rgba(0,0,0,0.45)'); bg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bg; ctx.fillRect(0, y - 330, W, 560);
+    ctx.save(); ctx.translate(W / 2, y - size * 0.35); ctx.scale(sc, sc); ctx.translate(-W / 2, -(y - size * 0.35));
+    let x = W / 2 - tot / 2;
+    for (const w of ws) {
+      const isKey = w.w.toLowerCase().replace(/[¿?¡!.,:;…]/g, '') === clave;
+      G.text(ctx, w.w, x, y, { size, fam, weight: 800, color: isKey ? YEL : WHITE, stroke: '#000', strokeW: 12, alpha: p, boil: 0 });
+      x += w.ww;
+    }
+    ctx.restore();
+  }
+
+  function header(ctx, t) { // series title: only on the hook, max 2.5 s
+    const a = 1 - clamp((t - 2.1) / 0.4);
     if (a <= 0) return;
     G.text(ctx, `LEYENDAS DE LATINOAMÉRICA · EP. ${GU.ep}`, W / 2, SAFE.y + 70, { size: 30, fam: 'Inter', weight: 800, color: PALE, align: 'center', alpha: a, boil: 0 });
     G.text(ctx, GU.titulo, W / 2, SAFE.y + 180, { size: 118, fam: 'Inter', weight: 800, color: '#F2F7FB', align: 'center', alpha: a, boil: 0 });
   }
 
-  // ================= timeline of shots =================
-  const start = (f) => f.t - (HARD[f.plano] ? 0 : (f.i === 0 ? 99 : XF * 0.7));
-  const shotAt = (t) => { let k = 0; for (let i = 0; i < FR.length; i++) if (t >= start(FR[i])) k = i; return k; };
-  const span = (k) => (k + 1 < FR.length ? FR[k + 1].t : S.DURATION) - FR[k].t;
+  // ================= EDIT (§3): hard cuts by default, whip pans, rare dissolves =================
+  const TM = S.TOMAS;
+  const tomaAt = (t) => { let k = 0; for (let i = 0; i < TM.length; i++) if (t >= TM[i].t0) k = i; return k; };
+  let bufA = null, bufB = null;
+  const mk = (ctx) => { const c = document.createElement('canvas'); c.width = ctx.canvas.width; c.height = ctx.canvas.height; return c; };
+  function into(buf, ctx, tm, t) { const b = buf.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, buf.width, buf.height); b.setTransform(ctx.getTransform()); drawToma(b, tm, t); }
 
-  function drawShot(ctx, t, k) {
-    const f = FR[k], u = t - f.t, d = span(k);
-    if (f.plano === 'cierre') return cierre(ctx, u, t);
-    // slow Ken Burns push on every shot (the scream shot does its own camera)
-    const kb = f.plano === 'grito' ? 0 : clamp((t - start(f)) / (d + XF)), z = 1 + 0.06 * kb;
-    ctx.save(); ctx.translate(W / 2, H * 0.55); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.55);
-    (SHOT[f.plano] || SHOT.nunca)(ctx, f.i === 0 ? u + 0.6 : u, d, t);
-    ctx.restore();
-  }
-
-  let buf = null;
   Studio.film({
     draw(ctx, t) {
-      const k = shotAt(t), f = FR[k];
-      const e = HARD[f.plano] || k === 0 ? 1 : ease.inOutQuad(clamp((t - start(f)) / XF));
-      if (e < 1 && k > 0) {
-        if (!buf) { buf = document.createElement('canvas'); buf.width = ctx.canvas.width; buf.height = ctx.canvas.height; }
-        const b = buf.getContext('2d'); b.setTransform(ctx.getTransform()); b.clearRect(-W, -H, W * 3, H * 3);
-        drawShot(b, t, k - 1);
-        drawShot(ctx, t, k);
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - e; ctx.drawImage(buf, 0, 0); ctx.restore();
-      } else drawShot(ctx, t, k);
-      // subtitles follow the phrase being spoken
-      let sk = 0; for (let i = 0; i < FR.length; i++) if (t >= FR[i].t - 0.05) sk = i;
-      subtitles(ctx, t, FR[sk]);
-      header(ctx, t, FR[sk]);
+      const k = tomaAt(t), tm = TM[k], prev = TM[k - 1], v = t - tm.t0;
+      if (!bufA) { bufA = mk(ctx); bufB = mk(ctx); }
+      if (prev && tm.trans === 'fundido' && v < 0.35) {
+        drawToma(ctx, tm, t); into(bufA, ctx, prev, t);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - ease.inOutQuad(v / 0.35); ctx.drawImage(bufA, 0, 0); ctx.restore();
+      } else if (prev && tm.trans === 'whip' && v < 0.24) {
+        const e = ease.inOutCubic(v / 0.24), cw = ctx.canvas.width;
+        into(bufA, ctx, prev, t); into(bufB, ctx, tm, t);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ctx.canvas.height);
+        for (let j = 0; j < 6; j++) { // motion-blur smear
+          const o = j * 0.035 * cw;
+          ctx.globalAlpha = 0.3; ctx.drawImage(bufA, -e * cw * 1.1 - o, 0); ctx.drawImage(bufB, (1 - e) * cw * 1.1 + o, 0);
+        }
+        ctx.restore();
+      } else drawToma(ctx, tm, t);
+      subtitles(ctx, t);
+      header(ctx, t);
       if (TL.modo === 'borrador') G.text(ctx, 'BORRADOR · falta la voz', SAFE.x + SAFE.w - 10, SAFE.y + 18, { size: 24, fam: 'Inter', weight: 800, color: YEL, align: 'right', boil: 0, alpha: 0.8 });
     },
     post: { paper: 0, vignette: 0.15, grain: 0.06 },

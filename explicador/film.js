@@ -33,34 +33,26 @@
     for (let y = 60; y < H; y += 60) for (let x = 30 + ((y / 60) % 2) * 30; x < W; x += 60) ctx.fillRect(x, y, 3, 3);
   }
 
-  // ---------- subtitles: the phrase builds word by word, the keyword sits in a box ----------
+  // ---------- subtitles (ESTANDAR §4): ≤3 words, big, keyword in a mint box ----------
   function subtitles(ctx, t) {
-    const f = FR[at(t)];
-    if (!f || f.escena.tipo === 'cierre') return;
-    const size = 60, fam = 'Inter', maxW = SAFE.w - 40, lh = size * 1.25;
-    const clave = (f.clave || '').toLowerCase().split(' ');
-    const ws = f.words, lines = [];
-    let cur = [], w0 = 0;
-    for (const w of ws) { const ww = G.measure(ctx, w.w + ' ', size, fam, 800); if (w0 + ww > maxW && cur.length) { lines.push(cur); cur = []; w0 = 0; } cur.push({ ...w, ww }); w0 += ww; }
-    if (cur.length) lines.push(cur);
-    const out = clamp((t - (f.end + 0.25)) / 0.15);
-    lines.forEach((ln, li) => {
-      const lw = ln.reduce((a, w) => a + w.ww, 0);
-      let x = W / 2 - lw / 2;
-      const y = SUBY + li * lh;
-      for (const w of ln) {
-        const u = clamp((t - w.t + 0.05) / 0.12);
-        const isKey = clave.includes(w.w.toLowerCase().replace(/[¿?¡!.,:;]/g, ''));
-        if (u > 0) {
-          ctx.save(); ctx.globalAlpha = u * (1 - out);
-          const dy = (1 - ease.outCubic(u)) * 18;
-          if (isKey) { ctx.fillStyle = MINT; ctx.beginPath(); ctx.roundRect(x - 8, y - size * 0.86 + dy, w.ww - G.measure(ctx, ' ', size, fam, 800) + 16, size * 1.12, 12); ctx.fill(); }
-          G.text(ctx, w.w, x, y + dy, { size, fam, weight: 800, color: isKey ? BG0 : WHITE, boil: 0 });
-          ctx.restore();
-        }
-        x += w.ww;
-      }
-    });
+    const sb = S.SUBS.find((x) => t >= x.t0 - 0.04 && t < x.t1);
+    if (!sb) return;
+    const f = FR[sb.f], clave = (f.clave || '').toLowerCase().split(' ');
+    let size = 84; const fam = 'Inter', sp = G.measure(ctx, ' ', size, fam, 800);
+    const ws = sb.words.map((w) => ({ w: w.w, ww: G.measure(ctx, w.w + ' ', size, fam, 800) }));
+    let tot = ws.reduce((a, w) => a + w.ww, 0);
+    const k = Math.min(1, (SAFE.w - 40) / tot); size *= k; ws.forEach((w) => (w.ww *= k)); tot *= k;
+    const p = clamp((t - sb.t0) / 0.12), sc = lerp(1.22, 1, ease.outCubic(p)), y = SAFE.y + 150;
+    ctx.save(); ctx.globalAlpha = p; ctx.translate(W / 2, y - size * 0.35); ctx.scale(sc, sc); ctx.translate(-W / 2, -(y - size * 0.35));
+    ctx.fillStyle = 'rgba(28,24,56,0.82)'; ctx.beginPath(); ctx.roundRect(W / 2 - tot / 2 - 26, y - size * 1.02, tot + 40, size * 1.42, 24); ctx.fill();
+    let x = W / 2 - tot / 2;
+    for (const w of ws) {
+      const isKey = clave.includes(w.w.toLowerCase().replace(/[¿?¡!.,:;…]/g, ''));
+      if (isKey) { ctx.fillStyle = MINT; ctx.beginPath(); ctx.roundRect(x - 10, y - size * 0.86, w.ww - sp * k + 20, size * 1.14, 14); ctx.fill(); }
+      G.text(ctx, w.w, x, y, { size, fam, weight: 800, color: isKey ? BG0 : WHITE, stroke: isKey ? undefined : BG0, strokeW: 10, boil: 0 });
+      x += w.ww;
+    }
+    ctx.restore();
   }
 
   // ---------- reusable pieces ----------
@@ -80,7 +72,80 @@
   const small = (ctx, str, x, y, a = 1, color = DIM) => G.text(ctx, str, x, y, { size: 30, fam: 'Inter', weight: 700, color, align: 'center', alpha: a, boil: 0 });
 
   // ---------- scenes (u = seconds since the phrase started, d = its length) ----------
+  // night street for December scenes
+  function nightStreet(ctx, t) {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B0A22'); g.addColorStop(1, '#241640');
+    ctx.fillStyle = g; ctx.fillRect(-200, -200, W + 400, H + 400);
+    for (let i = 0; i < 90; i++) { const x = (i * 137) % W, y = (i * 263) % 900; ctx.globalAlpha = 0.3 + 0.6 * Math.abs(Math.sin(t * 1.5 + i)); ctx.fillStyle = '#FFF'; ctx.fillRect(x, y, 3, 3); }
+    ctx.globalAlpha = 1;
+  }
+  function candle(ctx, x, y, s, t, lit = 1, col = PINK, seed = 0) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    if (lit > 0) { const gl = ctx.createRadialGradient(0, -110, 5, 0, -110, 170); gl.addColorStop(0, `rgba(255,200,100,${0.55 * lit})`); gl.addColorStop(1, 'rgba(255,200,100,0)'); ctx.fillStyle = gl; ctx.fillRect(-170, -280, 340, 340); }
+    ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-20, -90, 40, 90, 6); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(-14, -84, 8, 76);
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -90); ctx.lineTo(0, -102); ctx.stroke();
+    if (lit > 0) { const fl = 1 + 0.12 * Math.sin(t * 17 + seed) * Math.sin(t * 7 + seed); ctx.save(); ctx.scale(lit, lit * fl); ctx.fillStyle = '#FFB347'; ctx.beginPath(); ctx.ellipse(0, -122, 11, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#FFF4C2'; ctx.beginPath(); ctx.ellipse(0, -116, 5, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    ctx.restore();
+  }
+  function farol(ctx, x, y, s, t, col, seed) { // paper lantern
+    ctx.save(); ctx.translate(x, y + Math.sin(t * 2 + seed) * 6); ctx.rotate(Math.sin(t * 1.5 + seed) * 0.05); ctx.scale(s, s);
+    const gl = ctx.createRadialGradient(0, 0, 10, 0, 0, 160); gl.addColorStop(0, 'rgba(255,190,110,0.45)'); gl.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = gl; ctx.fillRect(-160, -160, 320, 320);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.92; ctx.beginPath(); ctx.ellipse(0, 0, 60, 80, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 3; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(k) * 20 + 1, 80, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.fillStyle = INK; ctx.fillRect(-30, -90, 60, 12); ctx.fillRect(-30, 78, 60, 12);
+    ctx.restore();
+  }
   const SC = {
+    velas(ctx, e, u, d, t) { // a row of candles lighting one by one + lanterns
+      nightStreet(ctx, t);
+      ctx.fillStyle = '#120C24'; ctx.fillRect(-200, 1180, W + 400, 800);
+      const cols = [PINK, MINT, GOLD, '#8FB8FF', RED];
+      for (let i = 0; i < 5; i++) farol(ctx, 140 + i * 200, 560 + (i % 2) * 70, 0.9, t, cols[(i + 2) % 5], i);
+      const n = e.n || 7;
+      for (let i = 0; i < n; i++) { const x = W / 2 + (i - (n - 1) / 2) * 130, lit = clamp((u - 0.15 - i * 0.12) / 0.15); candle(ctx, x, 1190, 1.1, t, lit, cols[i % 5], i); }
+      if (e.nota) small(ctx, e.nota, W / 2, 1290, clamp((u - 0.6) * 3), WHITE);
+    },
+    calendario(ctx, e, u, d, t) { // a calendar page; optional flip de -> a
+      const flip = e.a !== undefined ? d * 0.5 : 99, done = u >= flip;
+      const num = done ? e.a : e.dia, p = done ? 1 + 0.2 * Math.exp(-(u - flip) * 8) : pop(u, 0.35);
+      ctx.save(); ctx.translate(W / 2, MID); ctx.rotate(-0.04); ctx.scale(p, p);
+      ctx.fillStyle = '#FFF8EC'; ctx.beginPath(); ctx.roundRect(-300, -330, 600, 640, 30); ctx.fill();
+      ctx.fillStyle = RED; ctx.beginPath(); ctx.roundRect(-300, -330, 600, 160, [30, 30, 0, 0]); ctx.fill();
+      for (const rx of [-180, 180]) { ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(rx - 14, -370, 28, 80, 14); ctx.fill(); }
+      G.text(ctx, e.mes || 'DICIEMBRE', 0, -225, { size: 62, fam: 'Bungee', weight: 400, color: WHITE, align: 'center' });
+      G.text(ctx, String(num), 0, 170, { size: 300, fam: 'Bungee', weight: 400, color: INK, align: 'center' });
+      if (e.anio) G.text(ctx, e.anio, 0, 260, { size: 54, fam: 'Bungee', weight: 400, color: RED, align: 'center' });
+      ctx.restore();
+      if (e.nota) small(ctx, e.nota, W / 2, MID + 400, clamp((u - 0.5) * 3), WHITE);
+    },
+    pergamino(ctx, e, u, d, t) { // an old document unrolling, with a wax seal
+      const o = ease.outCubic(clamp(u / 0.6)), h = 120 + 540 * o;
+      ctx.save(); ctx.translate(W / 2, MID); ctx.rotate(0.03);
+      ctx.fillStyle = '#F1E2BC'; ctx.fillRect(-330, -h / 2, 660, h);
+      ctx.fillStyle = '#D9C493'; for (const yy of [-h / 2, h / 2]) { ctx.beginPath(); ctx.roundRect(-360, yy - 30, 720, 60, 30); ctx.fill(); }
+      if (o > 0.6) {
+        const a = clamp((o - 0.6) / 0.4);
+        (e.lineas || []).forEach((l, i) => G.text(ctx, l, 0, -170 + i * 90, { size: i ? 44 : 64, fam: i ? 'Inter' : 'Bungee', weight: 800, color: '#4A3418', align: 'center', alpha: a, boil: 0 }));
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = `rgba(74,52,24,${0.25 * a})`; ctx.fillRect(-240, 110 + i * 34, 480 - (i % 2) * 90, 10); }
+      }
+      const sp = u > 0.9 ? (u < 1.05 ? lerp(2, 1, (u - 0.9) / 0.15) : 1) : 0;
+      if (sp > 0) { ctx.save(); ctx.translate(220, 260); ctx.scale(sp, sp); ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill(); G.text(ctx, '✝', 0, 22, { size: 64, fam: 'Inter', weight: 800, color: '#7A1020', align: 'center', boil: 0 }); ctx.restore(); }
+      ctx.restore();
+      if (e.nota) small(ctx, 'Fuente: ' + e.nota, W / 2, MID + 420, clamp((u - 0.8) * 3));
+    },
+    roma(ctx, e, u, d, t) { // night skyline with a dome; windows light up
+      nightStreet(ctx, t);
+      ctx.fillStyle = '#FFF4D6'; ctx.beginPath(); ctx.arc(820, 420, 70, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0D0A1E';
+      ctx.beginPath(); ctx.arc(W / 2, 980, 230, Math.PI, 0); ctx.fill(); ctx.fillRect(W / 2 - 40, 700, 80, 60); ctx.fillRect(W / 2 - 6, 640, 12, 70); ctx.fillRect(W / 2 - 26, 662, 52, 10);
+      ctx.fillRect(W / 2 - 330, 980, 660, 400);
+      for (const [x, w, h] of [[40, 160, 260], [190, 140, 340], [840, 170, 300], [960, 160, 230]]) ctx.fillRect(x, 1380 - h, w, h);
+      ctx.fillRect(-200, 1380, W + 400, 700);
+      const r = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+      for (let i = 0; i < 40; i++) { const x = W / 2 - 300 + r(i) * 600, y = 1020 + r(i + 99) * 320, on = clamp((u - r(i + 7) * 1.5) / 0.2); ctx.fillStyle = `rgba(255,200,100,${on * (0.7 + 0.3 * Math.sin(t * 9 + i))})`; ctx.fillRect(x, y, 22, 30); }
+      if (e.nota) small(ctx, e.nota, W / 2, 1300, clamp((u - 0.5) * 3), GOLD);
+    },
     pregunta(ctx, e, u, d, t) {
       tag(ctx, e.valor, W / 2, MID, pop(u, 0.45, 2.6), t);
       for (let i = 0; i < 5; i++) {
@@ -180,25 +245,50 @@
     },
   };
 
-  function sceneCierre(ctx, t, f) {
+  function sceneCierre(ctx, t, f, part = 'all') {
     const u = t - f.t;
+    if (part !== 'text') {
     ctx.save(); ctx.translate(W / 2, 1000); ctx.rotate(u * 0.25);
     for (let i = 0; i < 20; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,143,176,0.18)' : 'rgba(255,255,255,0)'; const a0 = i / 20 * Math.PI * 2, a1 = (i + 1) / 20 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a0) * 1800, Math.sin(a0) * 1800); ctx.lineTo(Math.cos(a1) * 1800, Math.sin(a1) * 1800); ctx.fill(); }
     ctx.restore();
     const s = 1.1 * pop(u, 0.45, 2.5), beat = Math.max(0, 1 - S.clock.phase(t) * 5) * 0.5;
     K.pancho(ctx, { x: W / 2, y: 1380 - Math.abs(Math.sin(Math.PI * S.clock.phase(t))) * 16, s, sy: 1 - 0.07 * beat, sx: 1 + 0.05 * beat, eyes: u > 0.6 ? 'wink' : 'happy', mouth: 'grin', armR: 1.7, armL: 0.6, blush: 1, t, glow: 0.5, talk: mouthAt(t) });
+    G.confetti(ctx, t, f.t, { n: 80, seed: 5, spawn: 1.4 });
+    }
+    if (part === 'bg') return;
     const lines = K.wrap(ctx, f.escena.cta || f.txt, 860, 74, 'Bungee');
     lines.forEach((l, i) => big(ctx, l, W / 2, SAFE.y + 150 + i * 88, 74, i ? MINT : WHITE, clamp(u * 4)));
     G.text(ctx, 'Te leo en los comentarios 👇'.replace(' 👇', ''), W / 2, SAFE.y + 170 + lines.length * 88 + 20, { size: 44, fam: 'Inter', weight: 800, color: GOLD, align: 'center', alpha: clamp((u - 0.5) * 3), boil: 0 });
     G.text(ctx, 'Clin clin, aprendí. · @plataconpatas', W / 2, 1470, { size: 38, fam: 'Inter', weight: 800, color: WHITE, align: 'center', alpha: clamp((u - 1) * 3), boil: 0 });
-    G.confetti(ctx, t, f.t, { n: 80, seed: 5, spawn: 1.4 });
   }
 
-  function scene(ctx, t, k) {
-    const f = FR[k], tipo = f.escena.tipo;
-    if (tipo === 'cierre') return sceneCierre(ctx, t, f);
-    const fn = SC[tipo] || SC.texto, u = t - f.t + (k === 0 ? 0.6 : 0), d = Math.max(0.5, f.end - f.t);
-    fn(ctx, f.escena, u, d, t);
+  const ENC = { general: [540, 960, 1], medio: [540, MID, 1.3], detalle: [540, MID, 1.75], arriba: [540, 720, 1.4], abajo: [540, 1180, 1.4] };
+  function camera(ctx, tm, t) {
+    const [cx, cy, z0] = ENC[tm.enc] || ENC.medio;
+    const len = Math.max(0.1, tm.t1 - tm.t0), u = clamp((t - tm.t0) / len), e = ease.inOutQuad(u);
+    let z = z0 * 1.04, x = cx, y = cy, sh = 3, fq = 1;
+    switch (tm.mov) {
+      case 'push': z *= lerp(1, 1.16, e); break;
+      case 'pull': z *= lerp(1.16, 1, e); break;
+      case 'panL': z *= 1.1; x += lerp(90, -90, e) / z0; break;
+      case 'panR': z *= 1.1; x += lerp(-90, 90, e) / z0; break;
+      case 'up': z *= 1.1; y += lerp(90, -90, e) / z0; break;
+      case 'down': z *= 1.1; y += lerp(-90, 90, e) / z0; break;
+      case 'crash': z *= 1 + 0.32 * ease.outCubic(clamp((t - tm.t0) / 0.3)) + 0.05 * e; break;
+      case 'shake': z *= lerp(1.04, 1.12, e); sh = 14; fq = 6; break;
+    }
+    x += (Math.sin(t * 1.3 * fq) * 0.6 + Math.sin(t * 3.7 * fq + 1) * 0.4) * sh / z;
+    y += (Math.cos(t * 1.1 * fq) * 0.6 + Math.sin(t * 2.9 * fq + 2) * 0.4) * sh / z;
+    const hw = W / (2 * z), hh = H / (2 * z), M = 150;
+    x = clamp(x, hw - M, W + M - hw); y = clamp(y, hh - M, H + M - hh);
+    ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-x, -y);
+  }
+  function drawToma(ctx, tm, t) {
+    const f = FR[tm.f];
+    backdrop(ctx, t);
+    if (tm.tipo === 'cierre') { ctx.save(); camera(ctx, tm, t); sceneCierre(ctx, t, f, 'bg'); ctx.restore(); return sceneCierre(ctx, t, f, 'text'); }
+    const fn = SC[tm.tipo] || SC.texto, u = t - f.t + (tm.f === 0 ? 0.6 : 0), d = Math.max(0.5, f.end - f.t);
+    ctx.save(); camera(ctx, tm, t); fn(ctx, tm.escena, u, d, t); ctx.restore();
   }
 
   function narrator(ctx, t, k) {
@@ -213,26 +303,32 @@
     ctx.fillStyle = PINK; ctx.beginPath(); ctx.roundRect(x, y, Math.max(10, w * u), 10, 5); ctx.fill();
   }
 
+  const TM = S.TOMAS;
+  const tomaAt = (t) => { let k = 0; for (let i = 0; i < TM.length; i++) if (t >= TM[i].t0) k = i; return k; };
+  let bufA = null, bufB = null;
+  const mk = (ctx) => { const c = document.createElement('canvas'); c.width = ctx.canvas.width; c.height = ctx.canvas.height; return c; };
+  function into(buf, ctx, tm, t) { const b = buf.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, buf.width, buf.height); b.setTransform(ctx.getTransform()); drawToma(b, tm, t); }
+
   Studio.film({
     draw(ctx, t) {
-      backdrop(ctx, t);
-      const k = at(t), f = FR[k];
-      // scene change: the old scene whips out to the left, the new one slides in from the right
-      const tIn = f.t - 0.12, u = clamp((t - tIn) / 0.28);
-      const z = 1 + 0.05 * Math.exp(-Math.max(0, t - f.t) * 6);
-      if (k > 0 && u < 1) {
-        const e = ease.inOutCubic(u);
-        ctx.save(); ctx.translate(-e * W, 0); ctx.globalAlpha = 1 - e; scene(ctx, t, k - 1); ctx.restore();
-        ctx.save(); ctx.translate((1 - e) * W * 0.6, 0); ctx.globalAlpha = e; scene(ctx, t, k); ctx.restore();
-      } else {
-        ctx.save(); ctx.translate(W / 2, MID); ctx.scale(z, z); ctx.translate(-W / 2, -MID); scene(ctx, t, k); ctx.restore();
-      }
+      const k = tomaAt(t), tm = TM[k], prev = TM[k - 1], v = t - tm.t0, f = FR[tm.f];
+      if (!bufA) { bufA = mk(ctx); bufB = mk(ctx); }
+      if (prev && tm.trans === 'fundido' && v < 0.35) {
+        drawToma(ctx, tm, t); into(bufA, ctx, prev, t);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - ease.inOutQuad(v / 0.35); ctx.drawImage(bufA, 0, 0); ctx.restore();
+      } else if (prev && tm.trans === 'whip' && v < 0.24) {
+        const e = ease.inOutCubic(v / 0.24), cw = ctx.canvas.width;
+        into(bufA, ctx, prev, t); into(bufB, ctx, tm, t);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = BG0; ctx.fillRect(0, 0, cw, ctx.canvas.height);
+        for (let j = 0; j < 6; j++) { const o = j * 0.035 * cw; ctx.globalAlpha = 0.3; ctx.drawImage(bufA, -e * cw * 1.1 - o, 0); ctx.drawImage(bufB, (1 - e) * cw * 1.1 + o, 0); }
+        ctx.restore();
+      } else drawToma(ctx, tm, t);
       subtitles(ctx, t);
-      narrator(ctx, t, k);
+      narrator(ctx, t, tm.f);
       if (f.escena.tipo !== 'cierre') progress(ctx, t);
       if (TL.modo === 'borrador') G.text(ctx, 'BORRADOR · falta la voz', SAFE.x + SAFE.w - 10, 1460, { size: 26, fam: 'Inter', weight: 800, color: GOLD, align: 'right', boil: 0 });
-      const fl = 0.35 * Math.exp(-Math.max(0, t - f.t) * 12) * (t >= f.t ? 1 : 0);
-      if (fl > 0.01) { ctx.fillStyle = `rgba(255,255,255,${fl * (f.escena.tipo === 'dato' || f.escena.tipo === 'cierre' ? 1 : 0.35)})`; ctx.fillRect(0, 0, W, H); }
+      const fl = 0.3 * Math.exp(-Math.max(0, v) * 12) * (tm.mov === 'crash' || (f.escena.tipo === 'dato' && v < 0.5 && tm.t0 === f.t) ? 1 : 0);
+      if (fl > 0.01) { ctx.fillStyle = `rgba(255,255,255,${fl})`; ctx.fillRect(0, 0, W, H); }
     },
     post: { paper: 0.15, vignette: 0.3, grain: 0.03 },
     fadeOut: 0.6,

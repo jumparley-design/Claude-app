@@ -15,6 +15,17 @@ Idea → verificar → guion → borrador renderizado + texto para ElevenLabs �
 | `producir.sh <slug> [--hoja]` | Ejecuta todo: tiempos → música → hoja de control → video → mezcla → verificación → `entregas/<slug>-<modo>.mp4` |
 | `kit.js` | Pancho y los demás personajes |
 
+## Estándar de cine
+Cada video cumple `../ESTANDAR-VIDEO.md`. `producir.sh` corre `revisar.js` y no renderiza si el video no cumple.
+
+En `guion.js`, cada frase lleva `tomas`:
+```
+['medio push', { s: 'detalle crash', at: 0.5 }, { s: 'general pull', trans: 'whip' }]
+```
+- Una toma puede cambiar de escena con `{ s, escena: {...} }`.
+- Encuadres: general, medio, detalle, arriba, abajo.
+- Escenas de diciembre: `velas`, `calendario`, `pergamino`, `roma`.
+
 ## Los 9 pasos
 
 ### 1. Idea → pregunta
@@ -91,4 +102,5 @@ Si una idea necesita una escena nueva (mapa, globo, línea de tiempo), se agrega
 ## Videos
 | Slug | Estado |
 |---|---|
-| precios-900 | Borrador listo, falta voz |
+| precios-900 | Borrador listo, falta voz (hecho antes del estándar: rehacer con tomas antes de publicar) |
+| dic-velitas | Borrador con el estándar nuevo, falta voz |

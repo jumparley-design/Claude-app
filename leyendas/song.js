@@ -77,6 +77,12 @@ for (const f of frases) {
 const toll = (t, g) => { const b = I.bell(220, 2.4, 1.3, 1.41); hits.addMono(b, t, g); verb.addMono(b, t, g * 0.8); };
 hits.addMono(I.thud(70, 0.12), cierre.t, 0.6); toll(cierre.t, 0.45); toll(cierre.t + BEAT * 2, 0.3);
 
+// 7b. ESTANDAR §6: a whoosh on every whip, a hit on every crash zoom
+for (const tm of sc.TOMAS) {
+  if (tm.trans === 'whip') fx.addMono(I.noiseSweep(0.4, 250, 3500, { q: 1.4, shape: (x) => Math.sin(Math.PI * x) ** 2, seed: S() }), Math.max(0, tm.t0 - 0.12), 0.35);
+  if (tm.mov === 'crash') { hits.addMono(I.thud(60, 0.14), tm.t0, 0.55); fx.addMono(I.noiseSweep(0.3, 2500, 400, { q: 1.2, seed: S() }), tm.t0, 0.18); }
+}
+
 // 8. narration
 if (TL.modo === 'voz' && fs.existsSync(path.join(__dirname, 'out', 'voz.wav'))) {
   const b = MIX.loadAudio(path.join(__dirname, 'out', 'voz.wav'), { at: TL.LEAD, length: DURATION });

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<title>Informe de gestión 2026 · Productos El Campo</title>
+<style>
+@page{size:A4;margin:0}
+:root{--navy:#0f2233;--blue:#1f6fd1;--sky:#e8f1fc;--amber:#f5a623;--green:#16a05c;--ink:#22313f;--mut:#5b6b7a;--line:#dde6ef;--bg:#f6f9fc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter","Inter Display",Helvetica,Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+.page:last-child{page-break-after:auto}
+.pad{padding:16mm 16mm 0}
+h1,h2,h3{font-family:"Inter Display","Inter",sans-serif;letter-spacing:-.01em}
+.kicker{font-size:9pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.foot{position:absolute;left:16mm;right:16mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--mut);border-top:1px solid var(--line);padding-top:3mm}
+/* Portada */
+.cover{background:var(--navy);color:#fff}
+.cover .band{position:absolute;inset:0 0 auto 0;height:118mm;background:linear-gradient(135deg,#1f6fd1 0%,#0f2233 100%)}
+.cover .logo{position:absolute;top:16mm;left:16mm;background:#fff;border-radius:5mm;padding:4mm 6mm}
+.cover .logo img{height:17mm;display:block}
+.cover .title{position:absolute;top:58mm;left:16mm;right:16mm}
+.cover .title .kicker{color:#9cc6f0}
+.cover h1{font-size:38pt;line-height:1.02;font-weight:900;margin-top:4mm}
+.cover h1 span{color:var(--amber)}
+.cover .client{position:absolute;top:132mm;left:16mm;right:16mm}
+.cover .client small{display:block;font-size:10pt;color:#9cc6f0;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.cover .client b{display:block;font-size:30pt;font-weight:900;margin-top:2mm}
+.cover .client p{font-size:12pt;color:#c9d8e8;margin-top:3mm;max-width:150mm;line-height:1.45}
+.cover .icons{position:absolute;left:16mm;right:16mm;top:190mm;display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}
+.cover .ic{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:5mm;padding:5mm 3mm;text-align:center}
+.cover .ic svg{width:13mm;height:13mm}
+.cover .ic div{font-size:9.5pt;font-weight:700;margin-top:2mm;color:#e7eef6}
+.cover .by{position:absolute;left:16mm;right:16mm;bottom:14mm;display:flex;justify-content:space-between;font-size:9.5pt;color:#9cc6f0}
+.cover .by b{color:#fff}
+/* Resumen */
+h2.sec{font-size:24pt;font-weight:900;color:var(--navy);margin-top:2mm}
+.lead{font-size:11.5pt;line-height:1.55;color:var(--mut);margin-top:4mm;max-width:170mm}
+.hero{margin-top:7mm;background:var(--sky);border-radius:6mm;padding:7mm 8mm;display:grid;grid-template-columns:22mm 1fr;gap:6mm;align-items:center;border-left:3mm solid var(--green)}
+.hero svg{width:22mm;height:22mm}
+.hero b{display:block;font-size:17pt;font-weight:900;color:var(--navy);line-height:1.2}
+.hero p{font-size:10.5pt;color:var(--mut);margin-top:1.5mm;line-height:1.45}
+.areas{margin-top:8mm;display:grid;grid-template-columns:repeat(3,1fr);gap:4.5mm}
+.area{border:1px solid var(--line);border-radius:5mm;padding:5mm;background:#fff}
+.area .ico{width:13mm;height:13mm;border-radius:3.5mm;background:var(--blue);display:grid;place-items:center}
+.area .ico svg{width:9mm;height:9mm}
+.area.alt .ico{background:var(--navy)}
+.area.acc .ico{background:var(--amber)}
+.area h3{font-size:11.5pt;font-weight:800;color:var(--navy);margin-top:3.5mm;line-height:1.25}
+.area p{font-size:9.3pt;color:var(--mut);margin-top:1.5mm;line-height:1.45}
+/* Detalle */
+.rows{margin-top:5mm;display:grid;gap:2.6mm}
+.row{display:grid;grid-template-columns:13mm 1fr;gap:4.5mm;padding:3.2mm 4.5mm;border:1px solid var(--line);border-radius:4.5mm;break-inside:avoid}
+.row .ico{width:13mm;height:13mm;border-radius:4mm;background:var(--sky);display:grid;place-items:center}
+.row .ico svg{width:8.5mm;height:8.5mm}
+.row h3{font-size:11pt;font-weight:800;color:var(--navy)}
+.row ul{margin-top:1mm;padding-left:4.5mm}
+.row li{font-size:9.4pt;line-height:1.42;color:var(--ink)}
+.row .why{font-size:8.8pt;color:var(--blue);font-weight:700;margin-top:1mm}
+/* Impacto */
+.impact{margin-top:6mm;display:grid;grid-template-columns:repeat(2,1fr);gap:4.5mm}
+.imp{border-radius:5mm;padding:4.5mm 5mm;background:var(--bg);border:1px solid var(--line)}
+.imp .tag{display:inline-block;font-size:8.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--green);padding:1mm 3mm;border-radius:10mm}
+.imp h3{font-size:13pt;font-weight:900;color:var(--navy);margin-top:3mm}
+.imp p{font-size:9.6pt;color:var(--mut);margin-top:1.5mm;line-height:1.5}
+.recs{margin-top:4mm;display:grid;gap:2.4mm}
+.rec{display:grid;grid-template-columns:9mm 1fr;gap:4mm;align-items:start;padding:2.6mm 4.5mm;border-radius:4mm;background:#fff;border:1px solid var(--line)}
+.rec .n{width:9mm;height:9mm;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;font-size:10.5pt;display:grid;place-items:center}
+.rec b{font-size:10.5pt;color:var(--navy)}
+.rec p{font-size:9.4pt;color:var(--mut);line-height:1.45;margin-top:.5mm}
+.close{margin-top:5mm;background:var(--navy);color:#fff;border-radius:6mm;padding:7mm 8mm;display:grid;grid-template-columns:1fr auto;gap:6mm;align-items:center}
+.close b{font-size:15pt;font-weight:900;display:block}
+.close p{font-size:10pt;color:#c9d8e8;margin-top:1.5mm;line-height:1.45}
+.close .tel{font-size:12pt;font-weight:800;color:var(--amber);white-space:nowrap;text-align:right}
+.sign{margin-top:12mm;display:grid;grid-template-columns:1fr 1fr;gap:14mm}
+.sign div{border-top:1.5px solid var(--navy);padding-top:2.5mm;font-size:9.5pt;color:var(--mut)}
+.sign b{display:block;color:var(--navy);font-size:10.5pt}
+</style>
+</head>
+<body>
+
+<!-- Íconos reutilizables -->
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="i-gear" viewBox="0 0 48 48"><circle cx="24" cy="24" r="7" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M9.9 9.9l5 5M33.1 33.1l5 5M9.9 38.1l5-5M33.1 14.9l5-5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-hoist" viewBox="0 0 48 48"><path d="M6 8h36M24 8v20" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M24 28a6 6 0 1 0 6 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="10" y="4" width="10" height="8" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-fence" viewBox="0 0 48 48"><path d="M8 42V12l4-5 4 5v30M22 42V12l4-5 4 5v30M36 42V12l4-5 4 5v30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M4 20h42M4 33h42" stroke="currentColor" stroke-width="3.5"/></symbol>
+  <symbol id="i-room" viewBox="0 0 48 48"><path d="M6 20 24 8l18 12v22H6z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M18 42V28h12v14" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 34h2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-build" viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="38" rx="3" fill="none" stroke="currentColor" stroke-width="4"/><path d="M16 14h4M28 14h4M16 22h4M28 22h4M16 30h4M28 30h4M21 44v-7h6v7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-paint" viewBox="0 0 48 48"><rect x="8" y="6" width="28" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="4"/><path d="M36 12h4v10H24v6" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><rect x="20" y="28" width="8" height="16" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-motor" viewBox="0 0 48 48"><rect x="6" y="14" width="28" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M34 25h8M12 14v-4h16v4M12 36v4M28 36v4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 21v8M20 21v8M26 21v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 48 48"><path d="M24 6 44 40H4z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M24 18v10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-roll" viewBox="0 0 48 48"><circle cx="16" cy="20" r="8" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="20" r="8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 34h40M10 34v8M38 34v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#16a05c"/><path d="M12 16l9 9 6-6 9 11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 30h8v-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ </defs>
+</svg>
+
+<!-- PÁGINA 1: PORTADA -->
+<section class="page cover">
+ <div class="band"></div>
+ <div class="logo"><img src="../logo.png" alt="Vortice E&amp;C"></div>
+ <div class="title">
+  <div class="kicker">Informe de gestión de mantenimiento</div>
+  <h1>Resultados<br><span>2026</span></h1>
+ </div>
+ <div class="client">
+  <small>Preparado para</small>
+  <b>Productos El Campo</b>
+  <p>Resumen de los trabajos de mantenimiento, adecuación y seguridad realizados en la planta durante el año, sus resultados y las recomendaciones para 2027.</p>
+ </div>
+ <div class="icons">
+  <div class="ic" style="color:#fff"><svg><use href="#i-gear"/></svg><div>Maquinaria</div></div>
+  <div class="ic" style="color:#fff"><svg><use href="#i-hoist"/></svg><div>Malacate</div></div>
+  <div class="ic" style="color:#fff"><svg><use href="#i-fence"/></svg><div>Cerramientos</div></div>
+  <div class="ic" style="color:#fff"><svg><use href="#i-room"/></svg><div>Adecuaciones</div></div>
+ </div>
+ <div class="by"><span><b>Vortice E&amp;C S.A.S</b> · Medellín, Antioquia</span><span>Diciembre de 2026</span></div>
+</section>
+
+<!-- PÁGINA 2: EL AÑO EN RESUMEN -->
+<section class="page">
+ <div class="pad">
+  <div class="kicker">1 · El año en resumen</div>
+  <h2 class="sec">Una planta más confiable, segura y ordenada</h2>
+  <p class="lead">Durante 2026 acompañamos a Productos El Campo con mantenimiento constante a su maquinaria, atención de urgencias y obras de adecuación y seguridad en la planta.</p>
+
+  <div class="hero">
+   <svg><use href="#i-down"/></svg>
+   <div><b>Reducción importante de las paradas de producción</b><p>El mantenimiento constante de la maquinaria permitió detectar y corregir desgastes antes de que se convirtieran en fallas, disminuyendo de forma importante las paradas no programadas.</p></div>
+  </div>
+
+  <div class="areas">
+   <div class="area"><div class="ico" style="color:#fff"><svg><use href="#i-gear"/></svg></div><h3>Mantenimiento de maquinaria</h3><p>Seguimiento constante a los equipos de producción.</p></div>
+   <div class="area alt"><div class="ico" style="color:#fff"><svg><use href="#i-hoist"/></svg></div><h3>Malacate</h3><p>Mantenimiento y cambio de guayas.</p></div>
+   <div class="area"><div class="ico" style="color:#fff"><svg><use href="#i-fence"/></svg></div><h3>Cerramientos y rejas</h3><p>Balcón cerrado por completo, rejas y cerramientos en malla.</p></div>
+   <div class="area alt"><div class="ico" style="color:#fff"><svg><use href="#i-room"/></svg></div><h3>Cuarto de herramientas</h3><p>Construido en panel sándwich.</p></div>
+   <div class="area"><div class="ico" style="color:#fff"><svg><use href="#i-motor"/></svg></div><h3>Motores</h3><p>Mantenimiento y reemplazo de motores.</p></div>
+   <div class="area alt"><div class="ico" style="color:#fff"><svg><use href="#i-paint"/></svg></div><h3>Pintura de equipos</h3><p>Protección y presentación de los equipos.</p></div>
+   <div class="area"><div class="ico" style="color:#fff"><svg><use href="#i-build"/></svg></div><h3>Mantenimiento locativo</h3><p>Intervención en varios equipos e instalaciones.</p></div>
+   <div class="area acc"><div class="ico" style="color:#fff"><svg><use href="#i-alert"/></svg></div><h3>Atención de urgencias</h3><p>Respuesta a las fallas que se presentaron.</p></div>
+   <div class="area alt"><div class="ico" style="color:#fff"><svg><use href="#i-roll"/></svg></div><h3>Renovación de maquinaria</h3><p>La planta renovó equipos e incorporó 3 cilindros nuevos.</p></div>
+  </div>
+ </div>
+ <div class="foot"><span>Vortice E&amp;C S.A.S · Informe de gestión 2026</span><span>Productos El Campo · 2</span></div>
+</section>
+
+<!-- PÁGINA 3: DETALLE -->
+<section class="page">
+ <div class="pad">
+  <div class="kicker">2 · Trabajos realizados</div>
+  <h2 class="sec">Qué se hizo y por qué importa</h2>
+  <div class="rows">
+   <div class="row"><div class="ico" style="color:#1f6fd1"><svg><use href="#i-gear"/></svg></div><div><h3>Mantenimiento constante de la maquinaria</h3><ul><li>Revisión, ajuste y lubricación periódica de los equipos de producción.</li><li>Corrección temprana de desgastes en partes móviles y transmisiones.</li></ul><div class="why">Resultado: reducción importante de las paradas de producción.</div></div></div>
+   <div class="row"><div class="ico" style="color:#1f6fd1"><svg><use href="#i-hoist"/></svg></div><div><h3>Malacate</h3><ul><li>Mantenimiento general del equipo.</li><li>Cambio de las guayas (cables de acero).</li></ul><div class="why">Por qué importa: la guaya es el elemento crítico de seguridad en la elevación de carga.</div></div></div>
+   <div class="row"><div class="ico" style="color:#1f6fd1"><svg><use href="#i-fence"/></svg></div><div><h3>Cerramientos, rejas y malla</h3><ul><li>Cerramiento completo de todo el balcón de la planta.</li><li>Fabricación e instalación de rejas.</li><li>Cerramientos en malla.</li></ul><div class="why">Por qué importa: seguridad del personal, control de acceso y protección de las áreas de trabajo.</div></div></div>
+   <div class="row"><div class="ico" style="color:#1f6fd1"><svg><use href="#i-room"/></svg></div><div><h3>Cuarto de herramientas en panel sándwich</h3><ul><li>Construcción de un espacio cerrado para herramientas y repuestos.</li></ul><div class="why">Por qué importa: orden, control del inventario y herramientas a la mano para responder más rápido.</div></div></div>
+   <div class="row"><div class="ico" style="color:#1f6fd1"><svg><use href="#i-motor"/></svg></div><div><h3>Motores</h3><ul><li>Mantenimiento de motores de la maquinaria.</li><li>Reemplazo de los motores que lo requerían.</li></ul></div></div>
+   <div class="row"><div class="ico" style="color:#1f6fd1"><svg><use href="#i-paint"/></svg></div><div><h3>Pintura de equipos y mantenimiento locativo</h3><ul><li>Pintura de equipos para su protección y presentación.</li><li>Mantenimiento locativo en varios equipos e instalaciones.</li></ul></div></div>
+   <div class="row"><div class="ico" style="color:#f5a623"><svg><use href="#i-alert"/></svg></div><div><h3>Atención de urgencias</h3><ul><li>Atención de las fallas imprevistas que se presentaron durante el año.</li></ul></div></div>
+   <div class="row"><div class="ico" style="color:#1f6fd1"><svg><use href="#i-roll"/></svg></div><div><h3>Renovación de maquinaria</h3><ul><li>La planta renovó parte de su maquinaria.</li><li>Se incorporaron 3 cilindros nuevos, fabricados por un taller externo.</li></ul><div class="why">Para 2027: incluirlos en el plan de mantenimiento preventivo desde el inicio.</div></div></div>
+  </div>
+ </div>
+ <div class="foot"><span>Vortice E&amp;C S.A.S · Informe de gestión 2026</span><span>Productos El Campo · 3</span></div>
+</section>
+
+<!-- PÁGINA 4: RESULTADOS Y 2027 -->
+<section class="page">
+ <div class="pad">
+  <div class="kicker">3 · Resultados</div>
+  <h2 class="sec">Lo que ganó la planta</h2>
+  <div class="impact">
+   <div class="imp"><span class="tag">Producción</span><h3>Menos paradas</h3><p>Reducción importante de las paradas no programadas gracias al mantenimiento constante.</p></div>
+   <div class="imp"><span class="tag">Seguridad</span><h3>Planta más segura</h3><p>Malacate con guayas nuevas, balcón cerrado por completo, rejas y cerramientos en malla.</p></div>
+   <div class="imp"><span class="tag">Orden</span><h3>Herramientas controladas</h3><p>Cuarto de herramientas en panel sándwich para tener todo en un solo lugar.</p></div>
+   <div class="imp"><span class="tag">Equipos</span><h3>Maquinaria renovada y protegida</h3><p>Motores atendidos y reemplazados, equipos pintados y nueva maquinaria en la línea.</p></div>
+  </div>
+
+  <div class="kicker" style="margin-top:7mm">4 · Recomendaciones para 2027</div>
+  <div class="recs">
+   <div class="rec"><div class="n">1</div><div><b>Plan de mantenimiento anual firmado</b><p>Cronograma por equipo con sus tareas y frecuencias, incluidos los 3 cilindros nuevos y la maquinaria renovada.</p></div></div>
+   <div class="rec"><div class="n">2</div><div><b>Inspección mensual del malacate</b><p>Revisión de guayas, gancho, freno y finales de carrera, con registro del desgaste.</p></div></div>
+   <div class="rec"><div class="n">3</div><div><b>Reporte con fotos en cada visita</b><p>Para medir con números las paradas, las fallas y los tiempos de respuesta del próximo año.</p></div></div>
+   <div class="rec"><div class="n">4</div><div><b>Repuestos críticos en el cuarto de herramientas</b><p>Correas, rodamientos, contactores y guayas de reserva para resolver urgencias en el mismo día.</p></div></div>
+   <div class="rec"><div class="n">5</div><div><b>Protección anticorrosiva anual</b><p>Retoque de pintura en rejas, cerramientos y estructuras para conservar la inversión de este año.</p></div></div>
+  </div>
+
+  <div class="close">
+   <div><b>Sigamos cuidando su planta en 2027</b><p>Gracias por la confianza en Vortice E&amp;C. Estamos listos para continuar con el mantenimiento y las mejoras de Productos El Campo.</p></div>
+   <div class="tel">WhatsApp<br>+57 314 615 3559</div>
+  </div>
+
+ </div>
+ <div class="foot"><span>Vortice E&amp;C S.A.S · Informe de gestión 2026</span><span>Productos El Campo · 4</span></div>
+</section>
+</body>
+</html>

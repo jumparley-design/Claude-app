@@ -352,7 +352,7 @@ const TIPOS={
   rc:{n:"Recibo de pago",h:"RECIBO DE PAGO",i:"✅",d:"Comprobante de que el cliente ya pagó"}
 };
 const DEF={
-  empresa:"Vortice E&C S.A.S",nit:"",tel:"+57 314 615 3559",email:"",dir:"",ciudad:"Medellín, Antioquia",
+  empresa:"Vortice E&C S.A.S",nit:"",tel:"+57 311 667 6799",email:"",instagram:"@vorticefrio",facebook:"Vortice E&C",dir:"",ciudad:"Medellín, Antioquia",
   web:"vortice-ec.netlify.app",lema:"Refrigeración · Aire acondicionado · Construcción · Electricidad",
   color:"#1f6fd1",logo:null,firma:null,firmaNombre:"",
   pago:"",pie:"Gracias por confiar en Vortice E&C.",
@@ -792,7 +792,7 @@ function tplText(id,j){
   const emp=empresa();const nom=(j.cliente||"").split(" ")[0]||"";const e=eq(j.equipo);
   const L=(ic,k,v)=>v?`${ic} *${k}:* ${v}\n`:"";
   const det=L("📅","Fecha",j.fecha?longD(j.fecha).replace(/^./,c=>c.toUpperCase()):"")+L("🕐","Hora",hora12(j.hora))+L("🛠️","Servicio",j.servicio)+L(e.i,"Equipo",e.n)+L("📍","Dirección",j.dir)+L("👨‍🔧","Técnico",j.tecnico)+(num(j.valor)?L("💵","Valor estimado",money(j.valor)):"");
-  const firma=`\n— *${emp}*${S.tel?"\n📞 "+S.tel:""}`;
+  const firma=`\n— *${emp}*${S.tel?"\n📞 "+S.tel:""}${S.instagram?"\n📷 Instagram "+S.instagram:""}`;
   const cuando=j.fecha===today()?"hoy":j.fecha===addDays(today(),1)?"mañana":longD(j.fecha);
   switch(id){
    case "conf":return `✅ *Servicio agendado*\n\nHola ${nom} 👋, tu servicio quedó programado:\n\n${det}\n📝 Ten el equipo despejado y con acceso a la toma eléctrica.\n🔁 Si necesitas cambiar la hora, responde este mensaje.\n\n¡Gracias por confiar en nosotros! 🙌${firma}`;
@@ -1159,7 +1159,7 @@ function drawView(ctx,v,imgs){
   ctx.textAlign="left";ctx.textBaseline="alphabetic";
   ctx.fillStyle=DARK;font(24,1);ctx.fillText(S.empresa,M,ly+20,640);ly+=32;
   ctx.fillStyle=MUT;font(19);
-  const comp=[S.lema,[S.nit&&"NIT "+S.nit,S.tel&&"Tel. "+S.tel].filter(Boolean).join(" · "),[S.email,S.web].filter(Boolean).join(" · "),[S.dir,S.ciudad].filter(Boolean).join(", ")].filter(Boolean);
+  const comp=[S.lema,[S.nit&&"NIT "+S.nit,S.tel&&"Tel. "+S.tel].filter(Boolean).join(" · "),[S.email,S.web].filter(Boolean).join(" · "),[S.instagram&&"IG "+S.instagram,S.facebook&&"FB "+S.facebook].filter(Boolean).join(" · "),[S.dir,S.ciudad].filter(Boolean).join(", ")].filter(Boolean);
   for(const l of comp){ctx.fillText(l,M,ly+20,640);ly+=27}
   ctx.textAlign="right";ctx.fillStyle=C;font(44,1);ctx.fillText(v.title,W-M,y+48,460);
   let ry=y+92;ctx.fillStyle=DARK;font(26,1);ctx.fillText(v.num,W-M,ry,460);ry+=36;
@@ -1344,9 +1344,9 @@ function vAjustes(){
   <div class="grid2"><button class="btn sm" type="button" id="lgUp">Cambiar logo</button>${S.logo?`<button class="btn sm" type="button" id="lgRst">Usar el de Vortice</button>`:""}</div>
   <label class="f">Color principal del documento<input type="color" data-s="color" value="${esc(S.color)}" style="height:46px;padding:4px"></label></div>
   <h3>Datos de la empresa</h3>
-  <div class="card fg">${f("empresa","Nombre / razón social")}${f("nit","NIT","900.000.000-0")}${f("tel","Teléfono")}${f("email","Correo","","email")}${f("dir","Dirección","Opcional")}${f("ciudad","Ciudad")}${f("web","Página web")}${f("lema","Lema o servicios (debajo del nombre)")}</div>
+  <div class="card fg">${f("empresa","Nombre / razón social")}${f("nit","NIT","900.000.000-0")}${f("tel","Teléfono / WhatsApp")}${f("instagram","Instagram","@usuario")}${f("facebook","Facebook","Nombre de la página")}${f("email","Correo","","email")}${f("dir","Dirección","Opcional")}${f("ciudad","Ciudad")}${f("web","Página web")}${f("lema","Lema o servicios (debajo del nombre)")}</div>
   <h3>Pagos y textos</h3>
-  <div class="card fg">${ta("pago","Datos para que te paguen","Ej.: Nequi 314 615 3559 · Bancolombia ahorros 000-000000-00 a nombre de …")}${ta("cond","Condiciones / garantía por defecto (cotizaciones)")}${f("pie","Mensaje al pie")}${ta("legal","Nota legal al pie (cobros y recibos)")}
+  <div class="card fg">${ta("pago","Datos para que te paguen","Ej.: Nequi 311 667 6799 · Bancolombia ahorros 000-000000-00 a nombre de …")}${ta("cond","Condiciones / garantía por defecto (cotizaciones)")}${f("pie","Mensaje al pie")}${ta("legal","Nota legal al pie (cobros y recibos)")}
   <div class="fg2">${f("ivaPct","IVA por defecto (%)")}${f("validez","Validez cotización (días)")}</div></div>
   <h3>Firma</h3>
   <div class="card fg"><div class="muted">Firma con el dedo dentro del recuadro.</div><canvas class="sig" id="sig"></canvas>
@@ -1466,7 +1466,7 @@ function leadsDue(){return D.leads.filter(l=>{const n=nextStep(l);return n&&(!n.
 function proxDias(){const out=[];const d=new Date();while(out.length<2){d.setDate(d.getDate()+1);if(d.getDay()!==0)out.push(isoOf(d))}return out}
 function vText(id,l){
   const emp=empresa(),nom=(l.nombre||"").split(" ")[0]||"";const vc=VC();
-  const firma=`\n— *${emp}*${S.tel?"\n📞 "+S.tel:""}`;
+  const firma=`\n— *${emp}*${S.tel?"\n📞 "+S.tel:""}${S.instagram?"\n📷 Instagram "+S.instagram:""}`;
   const [d1,d2]=proxDias();const fechas=`📅 Tengo disponible *${longD(d1)} 9:00 a. m.* o *${longD(d2)} 2:00 p. m.*\n¿Cuál te sirve más para dejarlo agendado? 🙌`;
   const incluye=`🛠️ *Qué incluye nuestra instalación y por qué importa:*\n✅ *Vacío con vacuómetro:* sacamos la humedad y el aire del sistema; sin esto el compresor se daña antes de tiempo.\n✅ *Prueba de fugas:* si hay una fuga, el equipo pierde gas y deja de enfriar en semanas.\n✅ *Instalación según el manual del fabricante:* muchas marcas condicionan la garantía del equipo a una instalación correcta.\n✅ *Garantía por escrito* y cuenta de cobro formal.\n📸 Te enviamos fotos del trabajo terminado.`;
   switch(id){
@@ -1982,7 +1982,7 @@ function drawProp(ctx,c,imgs){
   ctx.fillStyle="#fff";ctx.fillRect(0,0,W,ctx.canvas.height);ctx.fillStyle=C;ctx.fillRect(0,0,W,14);
   let ly=y;if(imgs.logo){let lh=120,lw=imgs.logo.width*lh/imgs.logo.height;if(lw>460){lw=460;lh=imgs.logo.height*lw/imgs.logo.width}ctx.drawImage(imgs.logo,M,y,lw,lh);ly=y+lh+16}
   ctx.textAlign="left";ctx.fillStyle=DARK;font(24,1);ctx.fillText(S.empresa,M,ly+20,620);ly+=30;ctx.fillStyle=MUT;font(19);
-  [S.lema,[S.nit&&"NIT "+S.nit,S.tel&&"Tel. "+S.tel].filter(Boolean).join(" · "),[S.email,S.web].filter(Boolean).join(" · "),S.ciudad].filter(Boolean).forEach(l=>{ctx.fillText(l,M,ly+20,620);ly+=27});
+  [S.lema,[S.nit&&"NIT "+S.nit,S.tel&&"Tel. "+S.tel].filter(Boolean).join(" · "),[S.email,S.web].filter(Boolean).join(" · "),[S.instagram&&"IG "+S.instagram,S.facebook&&"FB "+S.facebook].filter(Boolean).join(" · "),S.ciudad].filter(Boolean).forEach(l=>{ctx.fillText(l,M,ly+20,620);ly+=27});
   ctx.textAlign="right";ctx.fillStyle=C;font(36,1);ctx.fillText("PROPUESTA DE",W-M,y+40,520);ctx.fillText("MANTENIMIENTO INTEGRAL",W-M,y+82,520);
   ctx.fillStyle=MUT;font(21);ctx.fillText("Fecha: "+fmtD(today()),W-M,y+122,520);ctx.fillText("Válida hasta: "+fmtD(addDays(today(),num(S.validez)||15)),W-M,y+152,520);
   y=Math.max(ly,y+170)+10;ctx.fillStyle=C;ctx.fillRect(M,y,W-2*M,4);y+=30;
@@ -2124,7 +2124,7 @@ function folletoP2(f){
   ${incs}
   <rect x="0" y="1540" width="${W}" height="214" fill="${FC.red}"/><circle cx="120" cy="1760" r="140" fill="${FC.org}" opacity=".5"/>
   ${t(70,1615,f.diag?"Agenda tu diagnóstico GRATIS":"Pide tu cotización hoy",46,"#fff",900)}
-  ${S.tel?t(70,1672,"WhatsApp "+S.tel,36,"#FFE3B3",800):""}${t(70,1712,"Escanea el código o escríbenos",22,"#fff",500)}
+  ${S.tel?t(70,1672,"WhatsApp "+S.tel,36,"#FFE3B3",800):""}${t(70,1712,[S.instagram&&"Instagram "+S.instagram,S.facebook&&"Facebook "+S.facebook].filter(Boolean).join("   ·   ")||"Escanea el código o escríbenos",22,"#fff",600)}
   ${wa?qrSvg("https://wa.me/"+wa,1030,1560,175):""}
   </svg>`;
 }
@@ -2151,7 +2151,7 @@ function folletoSheet(){
         const pdf=new Blob([buildPdf([new Uint8Array(await j1.arrayBuffer()),new Uint8Array(await j2.arrayBuffer())],1240,1754)],{type:"application/pdf"});
         const base=("Mantenimiento panaderias "+empresa()).replace(/[^\w\- áéíóúñÁÉÍÓÚÑ]/g,"").trim().replace(/\s+/g,"_");
         const F={pdf:new File([pdf],base+".pdf",{type:"application/pdf"}),i1:new File([j1],base+"_1.jpg",{type:"image/jpeg"}),i2:new File([j2],base+"_2.jpg",{type:"image/jpeg"})};
-        const msg=`🥖 ¡Hola! ¿Hablo con el administrador de la panadería? Soy ${D.cfg.tecnico||""}${D.cfg.tecnico?" de ":""}*${empresa()}* 👋\n\nNos encargamos del mantenimiento de *hornos, mojadoras, cilindros, batidoras, neveras y vitrinas* de panaderías${nf.zona?" en "+nf.zona:""}.\n\n✅ 2 visitas al mes: mantenimiento y seguimiento\n🚨 Fallas atendidas en máximo 4 horas\n📋 Plan de mantenimiento firmado y reporte con fotos\n\nTe comparto nuestro portafolio 👇${nf.diag?"\n¿Te gustaría un *diagnóstico gratis* de tus equipos esta semana?":""}`;
+        const msg=`🥖 ¡Hola! ¿Hablo con el administrador de la panadería? Soy ${D.cfg.tecnico||""}${D.cfg.tecnico?" de ":""}*${empresa()}* 👋\n\nNos encargamos del mantenimiento de *hornos, mojadoras, cilindros, batidoras, neveras y vitrinas* de panaderías${nf.zona?" en "+nf.zona:""}.\n\n✅ 2 visitas al mes: mantenimiento y seguimiento\n🚨 Fallas atendidas en máximo 4 horas\n📋 Plan de mantenimiento firmado y reporte con fotos\n\nTe comparto nuestro portafolio 👇${nf.diag?"\n¿Te gustaría un *diagnóstico gratis* de tus equipos esta semana?":""}${S.instagram?"\n\n📷 Mira nuestros trabajos en Instagram: "+S.instagram:""}${S.facebook?"\n👍 Facebook: "+S.facebook:""}`;
         out.innerHTML=`<div class="prev"><img src="${URL.createObjectURL(j1)}" alt="Folleto página 1"></div><div class="prev"><img src="${URL.createObjectURL(j2)}" alt="Folleto página 2"></div>
          <button class="btn g w" type="button" id="fP">📤 Folleto en PDF</button><div class="grid2"><button class="btn" type="button" id="fI1">🖼️ Página 1</button><button class="btn" type="button" id="fI2">🖼️ Página 2</button></div>
          <label class="f">Mensaje para enviar en frío<textarea id="fM" style="min-height:220px">${esc(msg)}</textarea></label><button class="btn w" type="button" id="fC">📋 Copiar mensaje</button>

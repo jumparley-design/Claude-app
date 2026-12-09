@@ -3,23 +3,20 @@
 **A quién:** negocios pequeños de un solo local. No tienen empresa de mantenimiento: cuando algo se daña llaman "al que conozcan".
 **Desde:** tu WhatsApp, el 311 667 6799.
 **Qué envías:** primero el texto, después el folleto (`folleto-carnicerias.png` o `folleto-panaderias.png`).
-**Objetivo:** quedar guardado como **su técnico de confianza** y, si se puede, cerrar un plan preventivo pequeño.
+**Objetivo:** cerrar planes desde $1.000.000/mes. Quien no pueda pagarlo queda como cliente de servicio por llamada.
 
 > La lista de negocios grandes quedó guardada en `prospectos-grandes-despues.csv`, para más adelante.
 
 ---
 
-## Qué les ofreces (sin contratos gigantes)
+## La oferta: planes desde $1.000.000 al mes (es el filtro)
 
-Un negocio de barrio no paga $1.000.000 al mes. Ofrece tres niveles (**los precios los pones tú**):
+El precio va **en el folleto y en el mensaje**, a propósito. Así solo te responde quien puede pagarlo, y no pierdes tiempo con quien no.
 
-| Opción | Qué incluye | Para quién |
-|---|---|---|
-| **Servicio por llamada** | Reparación cuando se daña, con garantía de 90 días | El que no quiere plan |
-| **Preventivo trimestral** | 1 visita cada 3 meses: limpieza de condensador, revisión de gas, amperajes, empaques y eléctrico + reporte con fotos | Carnicería o panadería con 2–4 equipos |
-| **Plan mensual pequeño** | 1 visita al mes + prioridad en fallas (máximo 4 horas) + descuento en mano de obra | El que ya sufrió una falla y no quiere repetir |
-
-La entrada más fácil es el **servicio por llamada**: lo que buscas es que guarden tu número. El plan llega después de la primera reparación bien hecha.
+- **Incluye:** visitas preventivas programadas, fallas atendidas en máximo 4 horas, reporte con fotos y garantía de 90 días en mano de obra.
+- **El valor exacto** sale de la lista de equipos (te la mandan por WhatsApp) con la fórmula de `skills/vortice-taller/references/contratos-panaderias.md`.
+- **Si alguien dice "muy caro":** ofrécele servicio por llamada (reparación cobrada aparte). No bajes el plan.
+- **Quién sí suele pagarlo:** carnicerías y panaderías con cuarto frío propio, varias vitrinas o 2–3 locales. Los negocios muy pequeños sirven como trabajos sueltos, no como plan.
 
 ---
 
@@ -32,7 +29,7 @@ La entrada más fácil es el **servicio por llamada**: lo que buscas es que guar
 Mensaje (cambia `{negocio}` y `{barrio}`):
 > Hola, buen día. Soy {tu nombre}, técnico de refrigeración de Vortice E&C. Atiendo carnicerías en {Bello / Itagüí}: cuartos fríos, vitrinas, congeladores y neveras.
 >
-> Les comparto mis datos 👇 para que me tengan guardado. Si algún equipo les falla, respondo en máximo 4 horas. También hago mantenimiento preventivo para que no se dañe en temporada.
+> Les comparto mis datos 👇 para que me tengan guardado. Hacemos planes de mantenimiento desde $1.000.000 al mes: visitas preventivas y fallas atendidas en máximo 4 horas.
 >
 > ¿Cómo están sus equipos ahorita? ¿Alguno les está dando lata?
 >
@@ -47,7 +44,7 @@ Mensaje (cambia `{negocio}` y `{barrio}`):
 ## Panaderías (mismo estilo)
 > Hola, buen día. Soy {tu nombre}, técnico de Vortice E&C. Atiendo panaderías en {barrio}: hornos, mojadoras, neveras y vitrinas.
 >
-> Les comparto mis datos 👇 para que me tengan guardado. Si algo les falla, respondo en máximo 4 horas.
+> Les comparto mis datos 👇 para que me tengan guardado. Hacemos planes de mantenimiento desde $1.000.000 al mes: visitas preventivas y fallas atendidas en máximo 4 horas.
 >
 > ¿Cómo están sus equipos ahorita? ¿Alguno les está dando lata?
 >
@@ -87,9 +84,9 @@ Con 3 servicios a la semana, son 9 negocios nuevos visitados sin desplazamiento 
 ---
 
 ## Seguimientos
-- **+3 días hábiles:** "{nombre}, ¿alcanzó a ver mis datos? Si quiere, le hago una revisión preventiva para que la vitrina no le falle en diciembre. El valor es de ${precio}."
+- **+3 días hábiles:** "{nombre}, ¿alcanzó a ver mis datos? Si me cuenta qué equipos tiene (con fotos basta), le envío en 24 horas la propuesta del plan."
 - **+7 días hábiles (el último):** "Le dejo mis datos guardados por si algún día lo necesita. ¡Buena temporada!"
 
 ## Qué anotar
 En `growth/tracker-prospectos.csv`: enviado, respondió, problema detectado, trabajo cobrado y plan.
-**Meta:** 3 trabajos cobrados y 1 plan preventivo antes del 23 de diciembre.
+**Meta:** 1 plan nuevo desde $1.000.000/mes antes del 23 de diciembre (y los trabajos sueltos que salgan).

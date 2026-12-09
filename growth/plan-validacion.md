@@ -216,7 +216,7 @@ Lo que ya está instalado en este chat sirve para producir cada servicio rápido
 ---
 
 ## 10. Lo siguiente que puedo armar (cuando lo pidas)
-- Una página de una hoja con tu oferta, para mandar como link después del primer mensaje.
-- Lista inicial de prospectos de un nicho, con sus señales, buscando en la web.
+- ✅ Página de oferta publicada: https://claude.ai/artifact/19otGPvtpdiE8tX27nSREV (fuente en `growth/oferta/index.html`)
+- ✅ Lista inicial de prospectos (estética y odontología): `growth/prospectos-estetica.csv`
 - La propuesta comercial en PDF que se manda después del diagnóstico.
 - El contrato de servicio con anticipo.

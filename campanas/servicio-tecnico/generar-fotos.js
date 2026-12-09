@@ -93,6 +93,35 @@ const adHtml = (h) => base(1080, h, adCss(h), `<div class="w">
 <div class="foot"><div><div class="l">Escríbenos por WhatsApp</div><div class="num">${wa}311 667 6799</div><div class="z">De La Estrella a Bello · @vorticefrio</div></div><div class="g">90 días<br>de garantía</div></div>
 </div>`);
 
+
+// ---------- Carrusel 2: reparación paso a paso + posts de dos fotos ----------
+const slides2 = [
+  { f: 'compresor-quemado.jpg', pos: '50% 45%', k: '1 · DIAGNÓSTICO', t: 'Encontramos el compresor quemado', s: 'Retiramos el compresor y la tubería dañada' },
+  { f: 'prueba-nitrogeno.jpg', pos: '50% 42%', k: '2 · PRUEBA DE FUGAS', t: 'Presurizamos con nitrógeno', s: 'Así encontramos fugas antes de cargar gas' },
+  { f: 'vacio-carga.jpg', pos: '50% 50%', k: '3 · VACÍO Y CARGA', t: 'Hacemos vacío y cargamos el gas', s: 'Bomba de vacío, manómetros y refrigerante según el equipo' },
+  { f: 'unidad-nueva.jpg', pos: '50% 55%', k: '4 · UNIDAD NUEVA', t: 'Compresor y condensador nuevos', s: 'Tubería en cobre y filtro secador nuevo' },
+  { f: 'escarcha-evaporador.jpg', pos: '50% 50%', k: '5 · VUELVE EL FRÍO', t: 'El evaporador vuelve a enfriar', s: 'Revisamos que el frío llegue a todo el cuarto' },
+];
+const duoCss = slideCss + `
+.d{width:1080px;height:1350px;background:#2B1D14;color:#fff;position:relative}
+.d .hd{padding:44px 56px 0;display:flex;justify-content:space-between;align-items:center}
+.d h1{font-family:Montserrat;font-weight:900;font-size:64px;line-height:1.04;padding:26px 56px 0}
+.d .sb{color:#f3e6d6;font-size:30px;font-weight:600;padding:12px 56px 0}
+.d .ph2{position:absolute;left:24px;right:24px;top:400px;height:780px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.d .ph2 div{position:relative;border-radius:24px;overflow:hidden}
+.d .ph2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.d .ph2 b{position:absolute;left:16px;top:16px;font-family:Montserrat;font-weight:900;font-size:32px;padding:8px 18px;border-radius:999px}
+.d .ft{position:absolute;left:56px;right:56px;bottom:40px;display:flex;align-items:center;gap:12px;color:#FFC531;font-family:Montserrat;font-weight:800;font-size:32px}
+.d .ft svg{width:36px;height:36px}
+.d .n{color:#fff;font-family:Montserrat;font-weight:800;font-size:26px;background:rgba(255,255,255,.15);padding:8px 18px;border-radius:999px}`;
+const duoHtml = (t, sb, a, b2, cnt) => base(1080, 1350, duoCss, `<div class="d">
+<div class="hd"><div class="pill"><img src="${logo}"></div>${cnt ? `<div class="n">${cnt}</div>` : '<div class="tag">SIN CONTRATOS</div>'}</div>
+<h1>${t}</h1><div class="sb">${sb}</div>
+<div class="ph2">${[a, b2].map(([f, pos, lab, bg, fg]) => `<div><img src="${img(f)}" style="object-position:${pos}"><b style="background:${bg};color:${fg}">${lab}</b></div>`).join('')}</div>
+<div class="ft">${wa}311 667 6799 · @vorticefrio</div></div>`);
+const antes = ['compresor-quemado.jpg', '50% 55%', 'ANTES', '#D7352B', '#fff'];
+const despues = ['unidad-nueva.jpg', '60% 55%', 'DESPUÉS', '#1F9D55', '#fff'];
+
 (async () => {
   const b = await chromium.launch();
   const shot = async (html, w, h, out) => {
@@ -107,6 +136,12 @@ const adHtml = (h) => base(1080, h, adCss(h), `<div class="w">
   for (let i = 0; i < slides.length; i++) await shot(slideHtml(slides[i], i + 1, n), 1080, 1350, `carrusel-${i + 1}.png`);
   await shot(ctaHtml(n, n), 1080, 1350, `carrusel-${n}.png`);
   await shot(adHtml(1350), 1080, 1350, 'anuncio-fotos-feed.png');
+  const n2 = slides2.length + 2;
+  await shot(duoHtml('Compresor quemado → cuarto frío funcionando', 'Así reparamos una unidad condensadora · desliza 👉', antes, despues, `1/${n2}`), 1080, 1350, 'reparacion-1.png');
+  for (let i = 0; i < slides2.length; i++) await shot(slideHtml(slides2[i], i + 2, n2), 1080, 1350, `reparacion-${i + 2}.png`);
+  await shot(ctaHtml(n2, n2), 1080, 1350, `reparacion-${n2}.png`);
+  await shot(duoHtml('Antes y después de una reparación', 'Reparamos cuartos fríos y neveras · Pagas solo el trabajo', antes, despues), 1080, 1350, 'antes-despues.png');
+  await shot(duoHtml('También hornos y tableros eléctricos', 'Quemadores, válvulas de gas y control eléctrico', ['horno-quemadores.jpg', '50% 40%', 'HORNOS', '#FFC531', '#2B1D14'], ['tablero-electrico.jpg', '50% 45%', 'TABLEROS', '#FFC531', '#2B1D14']), 1080, 1350, 'hornos-tableros.png');
   await shot(adHtml(1920), 1080, 1920, 'anuncio-fotos-historia.png');
   await b.close();
 })();

@@ -85,3 +85,20 @@ Archivos: `carrusel-1..6.png`, `anuncio-fotos-feed.png`, `anuncio-fotos-historia
 > Cuarto de congelación bajo cero ❄️ con control de temperatura y deshielo automático. Fabricamos y reparamos cuartos fríos y neveras de La Estrella a Bello. Escríbenos: 311 667 6799.
 
 Para pauta usa `anuncio-fotos-feed.png` en lugar del anuncio con íconos: con fotos reales suele generar más confianza. Prueba los dos 3 días cada uno y deja el que traiga más chats.
+
+## Segunda tanda de fotos
+
+**Carrusel "Reparación paso a paso"** (`reparacion-1..7.png`): copy para pegar:
+
+> Compresor quemado → cuarto frío funcionando otra vez 🔧❄️
+> 1️⃣ Diagnóstico y retiro de lo dañado
+> 2️⃣ Prueba de fugas con nitrógeno
+> 3️⃣ Vacío y carga de gas
+> 4️⃣ Compresor y condensador nuevos
+> 5️⃣ El evaporador vuelve a enfriar
+> ¿Tu cuarto frío no enfría? Mándanos fotos por WhatsApp 📲 311 667 6799. Sin contratos.
+> #cuartofrio #refrigeracionmedellin #compresor #carniceria #restaurantesmedellin
+
+**Antes y después** (`antes-despues.png`): post suelto o anuncio. Copy: "Así llegó y así quedó. Reparamos cuartos fríos y neveras de La Estrella a Bello. Pagas solo el trabajo. WhatsApp 311 667 6799."
+
+**Hornos y tableros** (`hornos-tableros.png`): copy para panaderías: "No solo frío 🔥 También revisamos hornos a gas (quemadores y válvulas) y tableros eléctricos. Si el horno te falla en la madrugada, escríbenos: 311 667 6799."

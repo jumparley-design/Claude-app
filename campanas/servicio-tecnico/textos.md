@@ -102,3 +102,11 @@ Para pauta usa `anuncio-fotos-feed.png` en lugar del anuncio con íconos: con fo
 **Antes y después** (`antes-despues.png`): post suelto o anuncio. Copy: "Así llegó y así quedó. Reparamos cuartos fríos y neveras de La Estrella a Bello. Pagas solo el trabajo. WhatsApp 311 667 6799."
 
 **Hornos y tableros** (`hornos-tableros.png`): copy para panaderías: "No solo frío 🔥 También revisamos hornos a gas (quemadores y válvulas) y tableros eléctricos. Si el horno te falla en la madrugada, escríbenos: 311 667 6799."
+
+## Reels con fotos (reel-fuente/generar-reels.js)
+
+Van sin música a propósito: al subirlos en Instagram, toca "Agregar audio" y escoge uno en tendencia (con la flechita ↗). Eso ayuda a que Instagram los muestre a más gente.
+
+**reel-reparacion.mp4**: "Así encontramos este compresor… y así quedó 🔧 Reparamos cuartos fríos y neveras de La Estrella a Bello. Sin contratos. WhatsApp 311 667 6799 #cuartofrio #refrigeracionmedellin #compresor"
+
+**reel-fabricacion.mp4**: "Así fabricamos un cuarto frío, de los paneles a bajo cero ❄️ A la medida de tu negocio. WhatsApp 311 667 6799 #cuartofrio #carniceriamedellin #refrigeracion"

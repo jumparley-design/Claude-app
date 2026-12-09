@@ -63,3 +63,25 @@ Hola, buen día. Soy {tu nombre}, de Vortice E&C. Hacemos fabricación y reparac
 | Es pequeño, o solo necesita un arreglo puntual | **Este anuncio** (sin contratos) |
 
 > Cuando un cliente sin contrato te llame **dos veces o más**, ofrécele el plan mensual.
+
+---
+
+## Publicaciones con fotos reales (generar-fotos.js)
+
+Archivos: `carrusel-1..6.png`, `anuncio-fotos-feed.png`, `anuncio-fotos-historia.png`, `reel-congelacion.mp4` (overlays en `reel-fuente/`).
+
+**Carrusel "Trabajos reales"**: copy para pegar:
+
+> Así trabajamos en Vortice 👇 Fotos reales, no de internet.
+> 1️⃣ Montamos el cuarto en panel aislado, a la medida
+> 2️⃣ Unidad condensadora, control y ganchos para la carne
+> 3️⃣ Evaporadores que enfrían todo el cuarto
+> 4️⃣ Reparaciones: revisamos presiones antes de cargar gas
+> ¿Tu cuarto frío o tu nevera te está fallando? Mándanos fotos por WhatsApp 📲 311 667 6799. Sin contratos: pagas solo el trabajo.
+> #cuartofrio #refrigeracionmedellin #carniceriamedellin #neveras #bello #itagui #envigado
+
+**Reel congelación**: copy para pegar:
+
+> Cuarto de congelación bajo cero ❄️ con control de temperatura y deshielo automático. Fabricamos y reparamos cuartos fríos y neveras de La Estrella a Bello. Escríbenos: 311 667 6799.
+
+Para pauta usa `anuncio-fotos-feed.png` en lugar del anuncio con íconos: con fotos reales suele generar más confianza. Prueba los dos 3 días cada uno y deja el que traiga más chats.

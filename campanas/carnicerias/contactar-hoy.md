@@ -1,103 +1,95 @@
-# Carnicerías y panaderías — mensajes para contactar
+# Carnicerías y panaderías de barrio — cómo contactarlas
 
-**Desde:** tu WhatsApp de siempre, el 311 667 6799.
-**Cómo enviar:** primero el texto y después el folleto (`folleto-carnicerias.png` o `folleto-panaderias.png`).
-**Objetivo de cada mensaje:** que te digan qué equipos tienen (o te manden fotos) para enviarles la propuesta. Sin visitas gratis.
+**A quién:** negocios pequeños de un solo local. No tienen empresa de mantenimiento: cuando algo se daña llaman "al que conozcan".
+**Desde:** tu WhatsApp, el 311 667 6799.
+**Qué envías:** primero el texto, después el folleto (`folleto-carnicerias.png` o `folleto-panaderias.png`).
+**Objetivo:** quedar guardado como **su técnico de confianza** y, si se puede, cerrar un plan preventivo pequeño.
 
----
-
-## 🔥 HOY — los 3 primeros
-
-**1. AP3 Carnes** · WhatsApp **320 615 8178**
-> Hola, buen día. Vi que AP3 tiene sedes en Envigado, Itagüí (mayorista) y La Estrella: son muchos cuartos fríos y vitrinas trabajando todo el día.
->
-> Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos, vitrinas y congeladores para carnicerías de La Estrella a Bello, y atendemos fallas en máximo 4 horas.
->
-> Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (cuartos fríos, vitrinas, congeladores) y le envío la propuesta del plan en 24 horas? ¿Con quién lo coordino?
->
-> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
-
-*(enviar folleto-carnicerias.png)*
-
-**2. Districarnes Las Mercedes** · WhatsApp **300 593 0197**
-> Hola, buen día. Vi que en Districarnes tienen granja, punto de venta y distribución para negocios: ahí el frío no puede fallar ni un día.
->
-> Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos, vitrinas y congeladores para carnicerías de La Estrella a Bello, y atendemos fallas en máximo 4 horas.
->
-> Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (o me manda fotos) y le envío la propuesta del plan en 24 horas?
->
-> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
-
-*(enviar folleto-carnicerias.png)*
-
-**3. Carnes 360** · WhatsApp **+57 305 271 3245**
-> Hola, buen día. Vi que en Carnes 360 trabajan cortes porcionados con domicilio en toda el área metropolitana: con ese volumen, una falla de frío sale carísima.
->
-> Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos, vitrinas y congeladores para carnicerías de La Estrella a Bello, y atendemos fallas en máximo 4 horas.
->
-> Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (o me manda fotos) y le envío la propuesta del plan en 24 horas?
->
-> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
-
-*(enviar folleto-carnicerias.png)*
-
-> 💡 Si quien contesta es un empleado, pregúntale: "¿Con quién hablo el tema del mantenimiento de los equipos? ¿Me compartes su número?"
+> La lista de negocios grandes quedó guardada en `prospectos-grandes-despues.csv`, para más adelante.
 
 ---
 
-## Del jueves en adelante: 5 por día
+## Qué les ofreces (sin contratos gigantes)
 
-La lista está en `prospectos.csv`, con el día, el canal, el contacto y la **primera línea ya escrita** para cada negocio. Arma el mensaje así:
+Un negocio de barrio no paga $1.000.000 al mes. Ofrece tres niveles (**los precios los pones tú**):
 
-**Carnicerías:**
-> Hola, buen día. {primera línea del CSV}
->
-> Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos, vitrinas y congeladores para carnicerías de La Estrella a Bello, y atendemos fallas en máximo 4 horas.
->
-> Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (o me manda fotos) y le envío la propuesta del plan en 24 horas?
->
-> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
+| Opción | Qué incluye | Para quién |
+|---|---|---|
+| **Servicio por llamada** | Reparación cuando se daña, con garantía de 90 días | El que no quiere plan |
+| **Preventivo trimestral** | 1 visita cada 3 meses: limpieza de condensador, revisión de gas, amperajes, empaques y eléctrico + reporte con fotos | Carnicería o panadería con 2–4 equipos |
+| **Plan mensual pequeño** | 1 visita al mes + prioridad en fallas (máximo 4 horas) + descuento en mano de obra | El que ya sufrió una falla y no quiere repetir |
 
-**Panaderías:**
-> Hola, buen día. {primera línea del CSV}
->
-> Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de hornos, mojadoras, neveras y vitrinas para panaderías de La Estrella a Bello: un solo técnico para todo y fallas atendidas en máximo 4 horas.
->
-> Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (o me manda fotos) y le envío la propuesta del plan en 24 horas?
->
-> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
+La entrada más fácil es el **servicio por llamada**: lo que buscas es que guarden tu número. El plan llega después de la primera reparación bien hecha.
 
-**Números fijos (604…): llama.** WhatsApp no funciona con fijos.
-> "Buenos días, habla {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos para carnicerías de la zona. ¿Con quién puedo hablar el tema de los equipos de frío? … ¿Me regala un WhatsApp para mandarle el folleto y una propuesta según sus equipos?"
+---
+
+## 🔥 HOY — 3 por WhatsApp
+
+**1. Super Tienda de Carnes Rayfer (Bello)** · **310 383 9477**
+**2. Market Cerdo (Bello)** · **317 657 9186**
+**3. Tecnicarnes (Itagüí)** · **310 372 0591**
+
+Mensaje (cambia `{negocio}` y `{barrio}`):
+> Hola, buen día. Soy {tu nombre}, técnico de refrigeración de Vortice E&C. Atiendo carnicerías en {Bello / Itagüí}: cuartos fríos, vitrinas, congeladores y neveras.
+>
+> Les comparto mis datos 👇 para que me tengan guardado. Si algún equipo les falla, respondo en máximo 4 horas. También hago mantenimiento preventivo para que no se dañe en temporada.
+>
+> ¿Cómo están sus equipos ahorita? ¿Alguno les está dando lata?
+>
+> PD: también manejamos páginas web, redes y publicidad para negocios, por si quieren vender más.
+
+*(enviar folleto-carnicerias.png)*
+
+**Por qué funciona este mensaje:** no le pide nada grande. La pregunta "¿alguno les está dando lata?" casi siempre saca un problema real: la vitrina que no enfría bien, el congelador que suena o la nevera que gotea. Ese problema es tu primer trabajo.
+
+---
+
+## Panaderías (mismo estilo)
+> Hola, buen día. Soy {tu nombre}, técnico de Vortice E&C. Atiendo panaderías en {barrio}: hornos, mojadoras, neveras y vitrinas.
+>
+> Les comparto mis datos 👇 para que me tengan guardado. Si algo les falla, respondo en máximo 4 horas.
+>
+> ¿Cómo están sus equipos ahorita? ¿Alguno les está dando lata?
+>
+> PD: también manejamos páginas web, redes y publicidad para negocios, por si quieren vender más.
+
+## Números fijos (604…): llamada de 1 minuto
+> "Buenos días, habla {tu nombre}, técnico de refrigeración. Estoy atendiendo carnicerías aquí en {barrio}. ¿Quién les hace el mantenimiento a las neveras y vitrinas? … ¿Me regala un WhatsApp para mandarle mis datos, por si algún día se les daña algo?"
+
+Si responden "ya tenemos técnico": "¡Perfecto! Igual le dejo mis datos por si un día él no puede ir. Respondo en máximo 4 horas."
+
+---
+
+## Calendario (lista completa en `prospectos-barrio.csv`)
 
 | Día | A quién |
 |---|---|
-| Jue 10 | Los López · Carnes Aragón · Tecnicarnes · Aymará · Berpa |
-| Vie 11 | Zalema · Coffee Pan · Oveja Negra · La 33 · Rayfer |
-| Lun 14 | Rikatas · Campo Noble · Catalan · Sabropan · Doménico |
-| Mar 15 | La Cava del Brangus · Samasi · Panadería Venezolana · La Fabryka · Carnexpress |
-| Mié 16 | Market Cerdo · La Hacienda · Carnes Sabaneta · La Estación de Bello · Carnes y Filetes Bello |
-| Jue 17 | Molido · Pastello · 3 referidos de tus clientes actuales |
+| **Hoy** | Rayfer · Market Cerdo · Tecnicarnes (WhatsApp) |
+| Jue 10 | La Hacienda · Pan Kché (WhatsApp) · Los López (WhatsApp) · El Niño · Eficarnes (llamar) |
+| Vie 11 | Cardiso · Carnicería Robledo · Distribuidora de Carnes Envigado · Trigo y Miel · Panadería Envigado (llamar) |
+| Lun 14 | Carnes Sabaneta · La Estación · Carnes y Filetes Bello · Tulipán · Tortas y Tortas (llamar) |
+| Mar 15 | Samasi (Instagram) · Sabropan · Pastello · Molido · La Ermita (visitar) |
+
+---
+
+## 🚶 La fuente más grande: la cuadra donde ya estás trabajando
+
+Los negocios de barrio casi no están en internet: están en la calle. Y tú ya andas en la calle haciendo servicios.
+
+**Regla:** cada vez que termines un servicio, entra a las **3 carnicerías o panaderías más cercanas** (10 minutos en total):
+> "Buenas, soy técnico de refrigeración. Acabo de terminar un trabajo aquí al lado, en {negocio}. Le dejo mi número por si algún día se le daña la vitrina o el cuarto frío. ¿Cómo le están funcionando?"
+
+- Lleva **folletos impresos o tarjetas**, o pide el WhatsApp y envía el folleto ahí mismo.
+- Si te dicen "ya que está aquí, ¿me mira esta nevera?": ese es tu trabajo del día. Cóbralo.
+
+Con 3 servicios a la semana, son 9 negocios nuevos visitados sin desplazamiento extra.
 
 ---
 
 ## Seguimientos
-
-**+3 días hábiles:**
-> {nombre}, ¿pudo ver el folleto? Para enviarle el valor exacto del plan solo necesito saber qué equipos tienen: cuántos cuartos fríos, vitrinas y congeladores (con unas fotos basta). Se lo mando en 24 horas.
-
-**+7 días hábiles (el último):**
-> Último mensaje para no molestar 🙏 Si en algún momento necesita un técnico para los equipos de frío, aquí estoy. ¡Buena temporada!
-
----
-
-## Cuando digan "sí"
-1. Pide la lista de equipos y fotos por WhatsApp. **No hay visita previa gratis.**
-2. Calcula el precio con la fórmula de `skills/vortice-taller/references/contratos-panaderias.md`, que sirve igual para carnicerías, y envía la propuesta en 24 horas.
-3. Si quieren que vayas antes de firmar, ofrece una **visita técnica paga** y descuéntala del primer mes si firman (tú pones el valor).
-4. La revisión completa de cada equipo se hace en la **primera visita del plan**, ya pagada.
-5. Cuando ya confíen en ti, ofreces lo de vender más (pedidos por WhatsApp, Google y reactivar clientes). Está en `growth/`.
+- **+3 días hábiles:** "{nombre}, ¿alcanzó a ver mis datos? Si quiere, le hago una revisión preventiva para que la vitrina no le falle en diciembre. El valor es de ${precio}."
+- **+7 días hábiles (el último):** "Le dejo mis datos guardados por si algún día lo necesita. ¡Buena temporada!"
 
 ## Qué anotar
-En `growth/tracker-prospectos.csv`: enviado, respondió, seguimientos, diagnóstico agendado y contrato.
-**Meta: 1 contrato nuevo antes del 23 de diciembre.**
+En `growth/tracker-prospectos.csv`: enviado, respondió, problema detectado, trabajo cobrado y plan.
+**Meta:** 3 trabajos cobrados y 1 plan preventivo antes del 23 de diciembre.

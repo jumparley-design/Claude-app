@@ -4,12 +4,12 @@ const page=(kind)=>{
  const C = kind==='carn' ? {
   kick:'MANTENIMIENTO PARA CARNICERÍAS',
   h:'Si el cuarto frío falla un viernes, se pierde la carne del fin de semana.',
-  sub:'Un solo técnico que responde por todos tus equipos de frío, con visitas programadas y plan firmado.',
+  sub:'Un técnico de confianza para tu carnicería: mantenimiento preventivo y reparaciones, sin pagar una empresa grande.',
   eq:['Cuartos fríos','Vitrinas refrigeradas','Congeladores y neveras','Electricidad y soldadura']
  } : {
   kick:'MANTENIMIENTO PARA PANADERÍAS',
   h:'Si el horno se para en la madrugada, no hay pan para vender.',
-  sub:'Un solo técnico que responde por todos los equipos de tu panadería, con visitas programadas y plan firmado.',
+  sub:'Un técnico de confianza para tu panadería: mantenimiento preventivo y reparaciones, sin pagar una empresa grande.',
   eq:['Hornos','Mojadoras y cilindros','Neveras, vitrinas y cuartos fríos','Electricidad y soldadura']
  };
  return `<div class="wrap">
@@ -18,11 +18,11 @@ const page=(kind)=>{
  <div class="eq">${C.eq.map(e=>`<span>${e}</span>`).join('')}</div>
  <div class="ben">
   <div>${ck}<span><b>Fallas atendidas en máximo 4 horas</b></span></div>
-  <div>${ck}<span><b>Visitas programadas</b> con cronograma por equipo</span></div>
+  <div>${ck}<span><b>Mantenimiento preventivo</b> para que no falle en temporada</span></div>
   <div>${ck}<span><b>Reporte con fotos</b> de cada visita</span></div>
-  <div>${ck}<span><b>Plan anual firmado</b> y garantía de 90 días en mano de obra</span></div>
+  <div>${ck}<span><b>Garantía de 90 días</b> en mano de obra</span></div>
  </div>
- <div class="price"><div><div class="pl">Planes desde</div><div class="pv">$1.000.000<small>/mes</small></div></div><div class="free">Cotización<br><b>en 24 h</b></div></div>
+ <div class="price"><div><div class="pl">Sin contratos gigantes</div><div class="pv2">Planes a la medida de tu negocio</div></div><div class="free">Cotización<br><b>en 24 h</b></div></div>
  <div class="extra"><span>+</span><div>También manejamos tu <b>página web, redes y publicidad</b> para que vendas más.</div></div>
  <div class="foot"><div class="wa"><svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.2 1.3z"/></svg>311 667 6799</div><div class="zone">De La Estrella a Bello · @vorticefrio</div></div>
  </div>`;};
@@ -34,12 +34,12 @@ const css=`<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@
 .kick{color:#FFC531;font-family:Montserrat;font-weight:800;font-size:22px;letter-spacing:2px;text-align:right;max-width:420px}
 h1{font-family:Montserrat;font-weight:900;color:#fff;font-size:66px;line-height:1.04;margin-top:44px}
 .sub{color:#ffe7e3;font-size:29px;line-height:1.35;margin-top:20px;max-width:900px}
-.eq{display:flex;flex-wrap:wrap;gap:12px;margin-top:64px}
+.eq{display:flex;flex-wrap:wrap;gap:12px;margin-top:52px}
 .eq span{background:#2B1D14;color:#fff;font-weight:700;font-size:26px;padding:12px 22px;border-radius:999px}
 .ben{margin-top:42px;display:grid;gap:24px}.ben div{display:flex;gap:16px;align-items:center;font-size:31px}
 .price{margin-top:42px;display:flex;gap:20px}
 .price>div:first-child{flex:1;background:#2B1D14;color:#fff;border-radius:24px;padding:22px 30px}
-.pl{font-size:26px;color:#FFC531;font-weight:700}.pv{font-family:Montserrat;font-weight:900;font-size:68px;line-height:1.05}.pv small{font-size:30px;font-weight:700}
+.pl{font-size:26px;color:#FFC531;font-weight:700}.pv2{font-family:Montserrat;font-weight:900;font-size:40px;line-height:1.08;margin-top:4px}.pv{font-family:Montserrat;font-weight:900;font-size:68px;line-height:1.05}.pv small{font-size:30px;font-weight:700}
 .free{background:#FFC531;border-radius:24px;padding:22px 28px;font-family:Montserrat;font-weight:800;font-size:30px;line-height:1.15;display:flex;flex-direction:column;justify-content:center}.free b{font-size:46px;font-weight:900}
 .extra{margin-top:24px;font-size:27px;line-height:1.25;display:flex;gap:14px;align-items:center}.extra span{flex:none;width:40px;height:40px;border-radius:50%;background:#D7352B;color:#fff;font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center;line-height:1}
 .foot{margin:auto -64px 0;background:#1F9D55;color:#fff;padding:26px 64px;display:flex;justify-content:space-between;align-items:center}

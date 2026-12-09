@@ -220,3 +220,6 @@ Lo que ya está instalado en este chat sirve para producir cada servicio rápido
 - ✅ Lista inicial de prospectos (estética y odontología): `growth/prospectos-estetica.csv`
 - La propuesta comercial en PDF que se manda después del diagnóstico.
 - El contrato de servicio con anticipo.
+
+## Agenda de contacto
+Calendario de 5 contactos/día, mensajes personalizados y seguimientos: `growth/agenda-contacto.md`.

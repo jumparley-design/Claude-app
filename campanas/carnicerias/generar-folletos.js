@@ -22,7 +22,7 @@ const page=(kind)=>{
   <div>${ck}<span><b>Reporte con fotos</b> de cada visita</span></div>
   <div>${ck}<span><b>Plan anual firmado</b> y garantía de 90 días en mano de obra</span></div>
  </div>
- <div class="price"><div><div class="pl">Planes desde</div><div class="pv">$1.000.000<small>/mes</small></div></div><div class="free">Diagnóstico<br><b>GRATIS</b></div></div>
+ <div class="price"><div><div class="pl">Planes desde</div><div class="pv">$1.000.000<small>/mes</small></div></div><div class="free">Cotización<br><b>en 24 h</b></div></div>
  <div class="foot"><div class="wa"><svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.2 1.3z"/></svg>311 667 6799</div><div class="zone">De La Estrella a Bello · @vorticefrio</div></div>
  </div>`;};
 const css=`<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet"><style>

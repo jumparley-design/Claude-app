@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mantenimiento para panaderías</title>
+<meta name="claude:search" content="Página de aterrizaje de un servicio de mantenimiento integral para panaderías y plantas de panificación en el Valle de Aburrá. Muestra los equipos que se cubren, cómo se trabaja, tres planes desde un millón de pesos al mes, la zona de La Estrella a Bello y un botón para pedir un diagnóstico gratis por WhatsApp. Ilustración de un horno rotativo, una mojadora y una vitrina sobre fondo rojo y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a trade landing page, warm and direct, like a baker's shop sign
+   IDEA the bakery's own world: red awning, wheat, bread, stainless ovens; a printed shop flyer
+   PICTURE an illustrated bakery workroom: rotary oven glowing, spiral mixer, refrigerated case, bread
+   COLOUR tomato red dominant, wheat and cream support, sharp yellow accent; coffee ink; night = coffee ground
+   TYPE Montserrat 800 (matches the logo) + Inter
+   LAYOUT title across the top of the red band, scene full width beneath, CTA and facts under it; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ee,#1c130d);--ink:light-dark(#2b1d14,#f6e3c1);--soft:light-dark(#6b5546,#cdb79a);--red:#d7352b;--red2:#b3271f;--yel:#ffc531;--wheat:light-dark(#f6e3c1,#2e2118);--card:light-dark(#ffffff,#261a12);--line:light-dark(#ead6b8,#3d2c20);--wa:#1f9d55}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,64px);font-weight:800}
+h2{font-size:clamp(28px,4vw,44px);font-weight:800}
+h3{font-size:20px;font-weight:800}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #ead6b8;padding:10px max(5vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.nav img{height:40px;width:auto;display:block}
+.nav nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.nav nav a{text-decoration:none;color:#2b1d14;font-weight:600;font-size:15px;padding:10px 0}
+.nav nav a:hover{color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;background:var(--wa);color:#fff;font-weight:600;text-decoration:none;font-size:17px;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.nav a:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.btn svg{width:22px;height:22px;fill:currentColor}
+.btn.sm{min-height:44px;font-size:15px;padding:10px 18px}
+.hero{background:linear-gradient(to top,#2b1d14 18px,var(--red) 18px);color:#fff8ee;padding-bottom:0}
+.hero .tag{display:inline-block;background:var(--yel);color:#2b1d14;font-weight:600;border-radius:6px;padding:4px 10px;margin-bottom:18px;font-size:15px}
+.hero .lead{font-size:clamp(18px,2vw,21px);max-width:44ch;margin-top:16px;color:#ffe9dc}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero .act{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.hero .act small{font-size:15px;color:#ffe9dc}
+.scene{position:relative;height:clamp(240px,34vw,400px);margin-top:32px;overflow:hidden;margin-left:calc(-1*max(5vw,16px));margin-right:calc(-1*max(5vw,16px))}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.facts{background:#2b1d14;color:#f6e3c1}
+.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:20px}
+.facts b{display:block;font:800 clamp(30px,4vw,42px)/1 Montserrat,sans-serif;color:var(--yel);white-space:nowrap}
+.facts span{font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.sub{color:var(--soft);font-size:18px;margin-top:14px;max-width:52ch}
+.calls{display:grid;gap:10px;margin-top:22px}
+.calls div{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.calls i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--soft)}
+.calls div:last-child{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.calls div:last-child i{background:var(--yel)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:Montserrat,sans-serif;font-size:15px}
+th:last-child,td:last-child{background:color-mix(in srgb,var(--yel) 18%,transparent)}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.eq{background:var(--wheat)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:28px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.box h3{margin-bottom:6px}
+.box p{color:var(--soft);font-size:15px;margin-bottom:10px}
+.box ul{margin:0;padding-left:18px;font-size:15px}
+.box li{margin:3px 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:32px;position:relative}
+.steps::before{content:"";position:absolute;left:12%;right:12%;top:27px;height:6px;background:var(--yel);border-radius:3px}
+.step{position:relative;text-align:center;padding:0 12px}
+.step b{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:var(--red);color:#fff;font:800 24px Montserrat,sans-serif;border:5px solid var(--bg)}
+.step h3{font-size:18px;margin-bottom:6px}
+.step p{font-size:15px;color:var(--soft)}
+.plans .price{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-top:14px}
+.plans .price strong{font:800 clamp(32px,4vw,44px)/1.1 Montserrat,sans-serif;color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.plan.star{border:3px solid var(--red);position:relative}
+.plan.star::before{content:"Más elegido";position:absolute;top:-14px;left:20px;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:3px 12px;border-radius:999px}
+.plan dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.plan dt{color:var(--soft)}
+.plan dd{margin:0;font-weight:600;text-align:right}
+.inc{margin-top:22px;background:var(--wheat);border-radius:14px;padding:18px 20px}
+.inc ul{display:flex;flex-wrap:wrap;gap:8px 22px;margin:8px 0 0;padding-left:18px}
+.zone{background:#2b1d14;color:#f6e3c1}
+.zone .sub{color:#cdb79a}
+.route{display:flex;align-items:flex-start;margin-top:34px;position:relative}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:12px;height:6px;background:var(--yel);border-radius:3px}
+.stop{flex:1;text-align:center;position:relative;font-weight:600;font-size:15px}
+.stop i{display:block;width:30px;height:30px;margin:0 auto 10px;border-radius:50%;background:var(--red);border:5px solid #2b1d14;box-shadow:0 0 0 3px var(--yel)}
+.no{margin-top:22px;font-size:15px;color:#cdb79a}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+summary{cursor:pointer;padding:16px 18px;font-weight:600;min-height:44px;list-style-position:outside}
+details p{padding:0 18px 16px;color:var(--soft)}
+.cta{background:var(--red);color:#fff8ee;text-align:left}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.cta p{font-size:18px;margin-top:10px;color:#ffe9dc}
+footer{background:#1c130d;color:#cdb79a;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.hero .top{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr);gap:22px}.steps::before{left:27px;right:auto;top:10px;bottom:10px;width:6px;height:auto}.step{display:grid;grid-template-columns:60px 1fr;gap:4px 16px;text-align:left;padding:0}.step b{margin:0;grid-row:span 2}.route{flex-direction:column;gap:14px}.route::before{left:12px;right:auto;top:6px;bottom:6px;width:6px;height:auto}.stop{display:flex;gap:14px;align-items:center;text-align:left}.stop i{margin:0}.nav nav{display:none}}
+@media(prefers-reduced-motion:no-preference){.glow{animation:glow 3s ease-in-out infinite alternate}@keyframes glow{from{opacity:.55}to{opacity:1}}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <img src="logo.png" alt="Vortice E&C S.A.S">
+  <nav><a href="#equipos">Equipos</a><a href="#planes">Planes</a><a href="#zona">Zona</a><a href="#preguntas">Preguntas</a></nav>
+  <a class="btn sm wa" href="#">WhatsApp</a>
+</header>
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <span class="tag">Mantenimiento para panaderías</span>
+        <h1>Tu panadería no puede parar.</h1>
+        <p class="lead">Un solo técnico responsable de todos tus equipos: hornos, refrigeración, maquinaria, electricidad y soldadura. Con plan firmado, visitas programadas y reporte con fotos.</p>
+      </div>
+      <div class="act">
+        <a class="btn wa" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-2.1-.9-3.1-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.1-.3Z"/></svg>Pide tu diagnóstico gratis</a>
+        <small>WhatsApp 311 667 6799 · De La Estrella a Bello</small>
+      </div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#c9ccd1"/><stop offset=".5" stop-color="#eef0f2"/><stop offset="1" stop-color="#a9adb4"/></linearGradient>
+          <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#f28c28"/></linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4f7" stop-opacity=".9"/><stop offset="1" stop-color="#bfe0e8" stop-opacity=".6"/></linearGradient>
+          <g id="loaf"><ellipse cx="0" cy="0" rx="34" ry="16" fill="#c97a2c"/><ellipse cx="0" cy="-4" rx="30" ry="11" fill="#e2a052"/><path d="M-16-8q6 6 0 10M-2-10q6 6 0 10M12-8q6 6 0 10" stroke="#a8601f" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+          <g id="bun"><circle r="13" fill="#e8b25e"/><circle cx="-3" cy="-4" r="7" fill="#f3cd83"/></g>
+        </defs>
+        <circle cx="600" cy="400" r="330" fill="#ffc531"/>
+        <circle cx="600" cy="400" r="250" fill="#f28c28" opacity=".35"/>
+        <rect x="0" y="372" width="1200" height="28" fill="#2b1d14"/>
+        <!-- rotary oven -->
+        <g transform="translate(400 60)">
+          <rect x="0" y="0" width="230" height="312" rx="8" fill="url(#steel)"/>
+          <rect x="0" y="0" width="230" height="40" rx="8" fill="#8d9299"/>
+          <circle cx="30" cy="20" r="8" fill="#d7352b"/><circle cx="56" cy="20" r="8" fill="#ffc531"/>
+          <rect x="140" y="12" width="70" height="16" rx="3" fill="#2b1d14"/><rect x="146" y="16" width="34" height="8" fill="#ffc531"/>
+          <rect x="22" y="58" width="186" height="226" rx="10" fill="#2b1d14"/>
+          <rect class="glow" x="30" y="66" width="170" height="210" rx="6" fill="url(#fire)"/>
+          <g fill="#8d4a17">
+            <rect x="48" y="90" width="134" height="6"/><rect x="48" y="140" width="134" height="6"/><rect x="48" y="190" width="134" height="6"/><rect x="48" y="240" width="134" height="6"/>
+            <rect x="48" y="80" width="6" height="176"/><rect x="176" y="80" width="6" height="176"/>
+          </g>
+          <use href="#loaf" x="86" y="82"/><use href="#loaf" x="146" y="82"/><use href="#loaf" x="86" y="132"/><use href="#loaf" x="146" y="132"/><use href="#loaf" x="86" y="182"/><use href="#loaf" x="146" y="182"/><use href="#loaf" x="116" y="232"/>
+          <rect x="214" y="120" width="8" height="90" rx="4" fill="#6b7077"/>
+          <rect x="0" y="300" width="230" height="12" fill="#6b7077"/>
+        </g>
+        <!-- spiral mixer -->
+        <g transform="translate(180 170)">
+          <rect x="20" y="170" width="170" height="32" rx="6" fill="#6b7077"/>
+          <rect x="120" y="0" width="70" height="180" rx="10" fill="url(#steel)"/>
+          <rect x="40" y="10" width="150" height="54" rx="14" fill="#d9dce0"/>
+          <rect x="140" y="22" width="36" height="12" rx="3" fill="#2b1d14"/><circle cx="150" cy="48" r="6" fill="#1f9d55"/><circle cx="168" cy="48" r="6" fill="#d7352b"/>
+          <path d="M70 64v40q0 6 4 12" stroke="#8d9299" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M10 100h130l-14 70H24Z" fill="#c9ccd1"/>
+          <path d="M10 100h130l-3 14H13Z" fill="#eef0f2"/>
+          <ellipse cx="75" cy="108" rx="58" ry="10" fill="#f6e3c1"/>
+        </g>
+        <!-- refrigerated case -->
+        <g transform="translate(690 190)">
+          <rect x="0" y="120" width="330" height="62" rx="6" fill="#d7352b"/>
+          <rect x="0" y="120" width="330" height="10" fill="#b3271f"/>
+          <path d="M10 120 40 20h270l20 100Z" fill="url(#glass)" stroke="#8d9299" stroke-width="4"/>
+          <rect x="40" y="14" width="270" height="10" rx="3" fill="#8d9299"/>
+          <rect x="30" y="74" width="290" height="5" fill="#8d9299"/>
+          <g transform="translate(70 66)"><use href="#bun"/><use href="#bun" x="32"/><use href="#bun" x="64"/></g>
+          <g transform="translate(200 60) scale(.8)"><use href="#loaf"/><use href="#loaf" x="80"/></g>
+          <g transform="translate(70 112)"><use href="#bun"/><use href="#bun" x="32"/><use href="#bun" x="64"/><use href="#bun" x="96"/><use href="#bun" x="128"/><use href="#bun" x="160"/><use href="#bun" x="192"/></g>
+          <rect x="18" y="140" width="80" height="22" rx="4" fill="#fff8ee"/><text x="58" y="156" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#2b1d14">3 °C</text>
+        </g>
+        <!-- basket in front -->
+        <g transform="translate(1060 340)">
+          <path d="M-70-20h140l-14 52H-56Z" fill="#a8601f"/>
+          <path d="M-62-6h124M-58 10h116" stroke="#8d4a17" stroke-width="3"/>
+          <use href="#loaf" x="-30" y="-26"/><use href="#loaf" x="30" y="-30"/>
+        </g>
+        <g transform="translate(90 350)"><use href="#bun"/><use href="#bun" x="28"/><use href="#bun" x="14" y="-18"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band facts">
+  <div class="wrap">
+    <div><b>1 técnico</b><span>para hornos, refrigeración, maquinaria, electricidad y soldadura</span></div>
+    <div><b>4 horas</b><span>máximo para atender una falla, de lunes a sábado de 6 a. m. a 6 p. m.</span></div>
+    <div><b>2 visitas</b><span>al mes en el plan Integral: mantenimiento y seguimiento</span></div>
+    <div><b>Con fotos</b><span>el reporte de cada visita, y garantía de 90 días en mano de obra</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Deja de llamar a cuatro técnicos.</h2>
+      <p class="sub">Uno para la nevera, otro para el horno, otro para la mojadora y otro para soldar el carro. Cuando algo falla en la madrugada, ninguno responde por todo.</p>
+      <div class="calls">
+        <div><i></i>Técnico de refrigeración</div>
+        <div><i></i>Técnico de hornos</div>
+        <div><i></i>Técnico de maquinaria</div>
+        <div><i></i>Soldador</div>
+        <div><i></i>Vortice E&amp;C: uno solo, responsable de todo</div>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:14px">Antes de contratar un técnico de planta, haz la cuenta</h3>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>Técnico de nómina</th><th>Plan Vortice</th></tr></thead>
+        <tbody>
+          <tr><td>Costo al mes</td><td>Más de $&nbsp;2.300.000 + prestaciones</td><td><b>Desde $&nbsp;1.000.000</b></td></tr>
+          <tr><td>Qué cubre</td><td>Lo que él sepa hacer</td><td>Hornos, refrigeración, maquinaria, electricidad y soldadura</td></tr>
+          <tr><td>Incapacidad o vacaciones</td><td>Te quedas sin técnico</td><td>Siempre hay respuesta</td></tr>
+          <tr><td>Reporte</td><td>Depende</td><td>Con fotos, en cada visita</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Salario de referencia: vacantes publicadas de técnico de mantenimiento en plantas de alimentos de Medellín, 2026.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band eq" id="equipos">
+  <div class="wrap">
+    <h2>Cuidamos todos tus equipos</h2>
+    <p class="sub">Cada equipo entra en un cronograma anual firmado, con sus tareas y su frecuencia.</p>
+    <div class="grid" id="eqgrid"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Así trabajamos</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Diagnóstico gratis</h3><p>Revisamos todos tus equipos, más o menos en 1 hora, y te dejamos por escrito cómo están.</p></div>
+      <div class="step"><b>2</b><h3>Propuesta a tu medida</h3><p>Con tus equipos, el plan que te conviene y el valor exacto al mes.</p></div>
+      <div class="step"><b>3</b><h3>Plan anual firmado</h3><p>Cronograma de 12 meses por equipo, con condiciones claras para los dos.</p></div>
+      <div class="step"><b>4</b><h3>Visitas y reporte</h3><p>Visitas programadas que no paran tu producción, y reporte con fotos de cada una.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band plans eq" id="planes">
+  <div class="wrap">
+    <h2>Elige tu plan</h2>
+    <div class="price"><strong>Desde <span style="white-space:nowrap">$&nbsp;1.000.000</span> al mes</strong><span class="sub" style="margin:0">El valor exacto depende de tus equipos y se da después del diagnóstico.</span></div>
+    <div class="cards" id="cards"></div>
+    <div class="inc"><b>Todos los planes incluyen</b>
+      <ul><li>Plan de mantenimiento firmado</li><li>Cronograma anual por equipo</li><li>Reporte con fotos</li><li>Garantía de 90 días en mano de obra</li><li>Cuenta de cobro formal</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band zone" id="zona">
+  <div class="wrap">
+    <h2>Atendemos de La Estrella a Bello</h2>
+    <p class="sub">Trabajamos en una sola ruta para poder cumplir la respuesta a fallas en máximo 4 horas.</p>
+    <div class="route" id="route"></div>
+    <p class="no">Por ahora no atendemos Caldas ni municipios fuera de esta ruta.</p>
+  </div>
+</section>
+
+<section class="band" id="preguntas">
+  <div class="wrap" style="max-width:860px">
+    <h2>Preguntas frecuentes</h2>
+    <div id="faq" style="margin-top:20px"></div>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap">
+    <div>
+      <h2>Agenda tu diagnóstico gratis</h2>
+      <p>Escríbenos por WhatsApp al 311 667 6799 y te damos dos horarios esta misma semana.</p>
+    </div>
+    <a class="btn wa" href="#" style="background:#fff;color:#1f9d55">Escribir por WhatsApp</a>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <span><b>Vortice E&amp;C S.A.S</b> · Medellín</span>
+    <span>WhatsApp 311 667 6799 · Instagram @vorticefrio · Facebook Vortice E&amp;C</span>
+  </div>
+</footer>
+
+<script>
+{
+const WA = "https://wa.me/573116676799?text=" + encodeURIComponent("Hola, quiero el diagnóstico gratis para mi panadería.");
+for (const a of document.querySelectorAll("a.wa")) { a.href = WA; a.target = "_blank"; a.rel = "noopener"; }
+
+const equipos = [
+  ["Hornos", "Rotativos, tótem, pandeboneros y de pisos.", ["Quemadores y llama", "Ventilador, motor y giro", "Sensor de llama e ignición", "Fugas de gas", "Calibración de temperatura"]],
+  ["Maquinaria", "Mojadoras, cilindros, batidoras y divisoras.", ["Lubricación", "Correas, cadenas, rodillos y ganchos", "Revisión eléctrica y paros", "Aceite del reductor"]],
+  ["Refrigeración", "Neveras, congeladores, vitrinas y nevera de tortas.", ["Limpieza de condensador y evaporador", "Temperatura, empaques y puertas", "Presiones y amperaje", "Refrigerante y fugas"]],
+  ["Fritadoras y gaveteros", "Para que no se pierda ni la masa ni el aceite.", ["Tubos, quemador y termostatos", "Fugas de gas", "Resistencias y humidificación", "Empaques y control"]],
+  ["Soldadura y estructuras", "Carros, bandejeros y mesas.", ["Revisión de carros y mesas", "Soldaduras y anclajes", "Anticorrosivo"]],
+  ["Electricidad", "Tableros y conexiones de toda la panadería.", ["Tableros", "Borneras y protecciones", "Revisión eléctrica de cada equipo"]]
+];
+document.getElementById("eqgrid").innerHTML = equipos.map(([t, d, l]) =>
+  `<div class="box"><h3>${t}</h3><p>${d}</p><ul>${l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+
+const planes = [
+  ["Esencial", false, [["Visitas", "1 al mes"], ["Mano de obra de reparaciones", "Con descuento"], ["Soldadura de carros y mesas", "Aparte"], ["Respuesta a fallas", "Prioridad"]]],
+  ["Integral", true, [["Visitas", "2 al mes"], ["Mano de obra de reparaciones", "Incluida"], ["Soldadura de carros y mesas", "Incluida"], ["Respuesta a fallas", "4 horas"]]],
+  ["Total", false, [["Visitas", "Semanal"], ["Mano de obra de reparaciones", "Incluida"], ["Soldadura de carros y mesas", "Incluida"], ["Respuesta a fallas", "2 horas"], ["Extra", "Técnico asignado y repuestos a precio preferencial"]]]
+];
+document.getElementById("cards").innerHTML = planes.map(([n, s, rows]) =>
+  `<div class="plan${s ? " star" : ""}"><h3>${n}</h3><dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></div>`).join("");
+
+const paradas = ["La Estrella", "Itagüí", "Sabaneta", "Envigado", "Medellín", "Bello"];
+document.getElementById("route").innerHTML = paradas.map(p => `<div class="stop"><i></i>${p}</div>`).join("");
+
+const faq = [
+  ["¿El diagnóstico de verdad es gratis?", "Sí. Revisamos todos tus equipos, más o menos en 1 hora, y te dejamos por escrito qué está bien y qué hay que atender. No te comprometes a nada."],
+  ["¿Los repuestos están incluidos?", "Los repuestos van aparte, con cotización y tu aprobación antes de comprarlos. También se puede pactar un tope mensual de repuestos incluido en el plan."],
+  ["¿Cuánto dura el contrato?", "12 meses, con renovación automática. Se puede terminar avisando por escrito con 30 días de anticipación."],
+  ["¿Qué pasa si un equipo falla entre visitas?", "Nos escribes y lo atendemos en máximo 4 horas (2 horas en el plan Total), de lunes a sábado de 6:00 a. m. a 6:00 p. m."],
+  ["¿Qué no cubre el plan?", "Daños por mal uso, golpes, variaciones de voltaje, fuerza mayor, obras civiles mayores y equipos que no estén en el plan firmado."],
+  ["¿Atienden plantas de panificación?", "Sí. Además de los equipos de panadería, cubrimos selladoras, bandas, malacate, compresor de aire, extracción y mantenimiento locativo."]
+];
+document.getElementById("faq").innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+}
+</script>
+</body>
+</html>

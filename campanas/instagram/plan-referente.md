@@ -201,3 +201,26 @@ Los seguidores van a llegar, pero no son la meta; la meta son los mensajes.
 - Solo recomienda negocios y productos que de verdad usarías o que conoces.
 - Si te pagan, dilo en el post ("Publicidad", "Colaboración pagada"). Instagram tiene la etiqueta "Colaboración pagada" para eso.
 - Nunca compres seguidores ni likes: Instagram lo detecta, te esconde y los negocios se dan cuenta.
+
+## 10. Reels ya grabados
+
+### Reel 11 · ¿Compresor muerto o se puede salvar?
+**Material:** clip de 5 s probando el arranque con pinza (chispas en el segundo 2). **Serie:** Visita técnica.
+
+| Parte | Lo que dices (tu voz) | Lo que se ve |
+|---|---|---|
+| Gancho | "¿Este compresor está muerto o se puede salvar?" | Clip de las chispas en cámara lenta. Texto fijo: "⚠️ Prueba con tensión. Solo técnicos." |
+| 2 | "Nevera industrial, compresor de un tercio de caballo. No arrancaba." | Clip normal + "Nevera industrial · Compresor 1/3 HP" |
+| 3 | "Lo forcé a arrancar con la pinza puesta. Mira: casi 17 amperios." | Zoom a la pinza |
+| 4 | "Trabajando bien, este compresor jala entre 4,8 y 5 amperios. Al arrancar es normal que suba un instante, pero este se quedó en más de 3 veces eso y nunca giró. Está pegado o tiene el motor dañado." | "Normal: 4,8–5 A" en verde · "Este: 17 A y no gira" en rojo |
+| 5 | "No tenía arreglo. Lo cambiamos por uno nuevo y la nevera volvió a enfriar." | Compresor nuevo andando / termómetro bajando |
+| Cierre | "Antes de cambiar un compresor, hay que probarlo. A veces es solo el relé o el capacitor, y sale mucho más barato. Si tu nevera no arranca, escríbeme." | Tú de frente + WhatsApp |
+
+**Texto de la publicación:**
+```
+¿Compresor muerto o se puede salvar? 🔧❄️
+Trabajando bien jala 5 A. Este se quedó en 17 A y nunca giró: no tenía arreglo.
+Antes de cambiar un compresor, hay que probarlo. A veces es solo el relé o el capacitor 👉 pide diagnóstico antes de pagar.
+📍 De La Estrella a Bello · WhatsApp 311 667 6799
+#refrigeracion #neveraindustrial #compresor #medellin #tecnicoenrefrigeracion
+```

@@ -14,6 +14,8 @@
 > Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos, vitrinas y congeladores para carnicerías de La Estrella a Bello, y atendemos fallas en máximo 4 horas.
 >
 > Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (cuartos fríos, vitrinas, congeladores) y le envío la propuesta del plan en 24 horas? ¿Con quién lo coordino?
+>
+> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
 
 *(enviar folleto-carnicerias.png)*
 
@@ -23,6 +25,8 @@
 > Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos, vitrinas y congeladores para carnicerías de La Estrella a Bello, y atendemos fallas en máximo 4 horas.
 >
 > Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (o me manda fotos) y le envío la propuesta del plan en 24 horas?
+>
+> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
 
 *(enviar folleto-carnicerias.png)*
 
@@ -32,6 +36,8 @@
 > Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos, vitrinas y congeladores para carnicerías de La Estrella a Bello, y atendemos fallas en máximo 4 horas.
 >
 > Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (o me manda fotos) y le envío la propuesta del plan en 24 horas?
+>
+> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
 
 *(enviar folleto-carnicerias.png)*
 
@@ -49,6 +55,8 @@ La lista está en `prospectos.csv`, con el día, el canal, el contacto y la **pr
 > Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos, vitrinas y congeladores para carnicerías de La Estrella a Bello, y atendemos fallas en máximo 4 horas.
 >
 > Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (o me manda fotos) y le envío la propuesta del plan en 24 horas?
+>
+> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
 
 **Panaderías:**
 > Hola, buen día. {primera línea del CSV}
@@ -56,6 +64,8 @@ La lista está en `prospectos.csv`, con el día, el canal, el contacto y la **pr
 > Soy {tu nombre}, de Vortice E&C. Hacemos mantenimiento de hornos, mojadoras, neveras y vitrinas para panaderías de La Estrella a Bello: un solo técnico para todo y fallas atendidas en máximo 4 horas.
 >
 > Le comparto nuestro folleto 👇 ¿Me cuenta qué equipos tienen (o me manda fotos) y le envío la propuesta del plan en 24 horas?
+>
+> PD: además del servicio técnico, también manejamos páginas web, redes y publicidad para negocios. Si quieren vender más, con gusto les cuento.
 
 **Números fijos (604…): llama.** WhatsApp no funciona con fijos.
 > "Buenos días, habla {tu nombre}, de Vortice E&C. Hacemos mantenimiento de cuartos fríos para carnicerías de la zona. ¿Con quién puedo hablar el tema de los equipos de frío? … ¿Me regala un WhatsApp para mandarle el folleto y una propuesta según sus equipos?"

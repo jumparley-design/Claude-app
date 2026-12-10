@@ -1,4 +1,5 @@
 <title>Barbería Agenda</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
@@ -11,6 +12,7 @@
    LAYOUT laptop: héroe a todo ancho con sillón a la derecha; móvil: título, ilustración, reservar */
 :root{color-scheme:dark;--accent:#c9a45c;--bg:#0c0b09;--bg2:#13110e;--panel:#181510;--line:#2d281f;--ink:#f3ece0;--soft:#a99f8f;--gold:var(--accent);--goldsoft:color-mix(in srgb,var(--accent) 22%,transparent);--red:#e57461;--ok:#86c493;--warn:#e6b551;--blue:#93b6e2}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip;margin:0}
 a{color:var(--gold)}
 h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.1;margin:0}
@@ -666,7 +668,8 @@ function route(){const h=location.hash.slice(1);$('#links').classList.remove('op
   if(st.view!=='site'){st.view='site';render()}
   const el=h&&document.getElementById(h);if(el)el.scrollIntoView();}
 addEventListener('hashchange',route);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&bk.open&&!$('#dlg').open)wizClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&bk.open&&!$('#dlg').open)wizClose();
+  if(e.key==='Enter'&&e.target.closest&&e.target.closest('#bkForm')){e.preventDefault();if(bk.name.trim()&&digits(bk.phone).length>=8)wizGo(4);else toast('Faltan datos','Escribe tu nombre y un teléfono de 10 dígitos.')}});
 $('#menuBtn').addEventListener('click',()=>{const o=$('#links').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o)});
 
 /* ============ diálogos ============ */

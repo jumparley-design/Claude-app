@@ -165,7 +165,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .fwd{animation:inR .36s cubic-bezier(.2,.8,.2,1)}.back{animation:inL .36s cubic-bezier(.2,.8,.2,1)}
 @keyframes inR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.fwd,.back,.lcard,.seal{animation:none!important}.prog i{transition:none}}
+@media(prefers-reduced-motion:reduce){.fwd,.back,.lcard,.seal,.opt .svpic{animation:none!important}.prog i{transition:none}}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);color:var(--ink);padding:16px 18px;margin-bottom:10px;cursor:pointer;font:16px var(--ft),sans-serif;transition:border-color .15s,background .15s,transform .15s}
 .opt:hover{border-color:var(--accent);transform:translateY(-1px)}
 .opt[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
@@ -205,6 +205,48 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .total{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:16px;font-weight:700;font-size:20px}
 .total span:last-child{color:var(--accent)}
 .done{text-align:center;padding-top:8px}
+.done h2.big{font-size:clamp(40px,8vw,64px);text-transform:uppercase;margin-bottom:6px}
+.mini-tk{display:flex;gap:14px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;max-width:460px;margin:20px auto 10px}
+.mini-tk .av{width:56px;height:56px;border-radius:14px;position:relative}
+.mini-tk b{display:block;font:var(--dw) 26px/1.1 var(--fd),sans-serif}
+.mini-tk small{color:var(--soft);font-size:14px}
+.av svg{width:100%;height:100%}
+.bh{display:grid;gap:14px;max-width:520px;margin:0 auto}
+.bh-track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:calc(var(--r) * 1.4);scrollbar-width:none;overscroll-behavior-x:contain}
+.bh-track::-webkit-scrollbar{display:none}
+.bh-slide{position:relative;scroll-snap-align:start;height:min(56svh,560px);min-height:340px;overflow:hidden;background:radial-gradient(circle at 62% 32%,color-mix(in srgb,var(--accent) 60%,var(--surface)),var(--surface) 78%)}
+.bh-pic{position:absolute;inset:0}
+.bh-pic svg>rect:first-child,.tk-pic svg>rect:first-child{fill:transparent}
+.bh-pic img,.bh-pic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bh-slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 88%,transparent));pointer-events:none}
+.bh-name{position:absolute;left:6px;top:14px;bottom:14px;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);font:var(--dw) clamp(60px,15vw,96px)/1 var(--fd),sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--ink);text-shadow:0 6px 30px rgb(0 0 0/.35);white-space:nowrap;overflow:hidden;text-align:right}
+.bh-cap{position:absolute;right:16px;bottom:14px;z-index:2;color:var(--ink);font-size:14px;font-weight:500;text-align:right}
+.bh-slide .fav{left:auto;right:12px;top:12px}
+.bh h2{text-align:center;margin:4px 0 0;text-transform:uppercase}
+.bh-pager{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.bh-pager button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--soft);font:700 16px var(--ft),sans-serif;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.bh-pager button[aria-current=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);transform:scale(1.12)}
+.bh-any{background:none;border:0;color:var(--soft);font:500 14px var(--ft),sans-serif;text-decoration:underline;cursor:pointer;justify-self:center}
+.mine-b{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:18px}
+.mine-b .av{width:46px;height:46px;border-radius:12px;position:relative}
+.mine-b small{display:block;color:var(--soft);font-size:12px}
+.mine-b b{font:var(--dw) 20px/1.1 var(--fd),sans-serif;text-transform:uppercase}
+.mine-b .ed{margin-left:auto}
+.opt .svpic{grid-column:1/-1;display:block;position:relative;height:160px;border-radius:calc(var(--r) * .7);overflow:hidden;margin-top:12px;background:var(--surface2);animation:grow .35s cubic-bezier(.2,.8,.2,1)}
+.opt .svpic img,.opt .svpic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@keyframes grow{from{height:0;opacity:0}to{height:160px;opacity:1}}
+.mon{font:var(--dw) 15px var(--ft),sans-serif;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+.sel.off{text-decoration:line-through}
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--r) * 1.3);overflow:hidden}
+.tk-top{display:grid;grid-template-columns:minmax(0,1fr) 36%;min-height:230px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#000));color:var(--on-accent)}
+.tk-info{padding:20px 18px;display:grid;align-content:end;gap:2px}
+.tk-info small{font-size:13px;opacity:.85}
+.tk-name{font:var(--dw) clamp(28px,6vw,40px)/1 var(--fd),sans-serif;text-transform:uppercase}
+.tk-time{font:var(--dw) clamp(42px,11vw,84px)/1 var(--fd),sans-serif;letter-spacing:-.03em;margin-top:12px;white-space:nowrap}
+.tk-time span{font-size:.26em;margin-left:6px;letter-spacing:0}
+.tk-pic{position:relative}
+.tk-pic img,.tk-pic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ticket .review{border:0;border-radius:0;background:none}
 .seal{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent);display:grid;place-items:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
 .seal svg{width:48px;height:48px}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
@@ -345,11 +387,12 @@ const PRESETS={
   grafito:{n:'Grafito',dark:1,bg:'#101216',surface:'#171a20',surface2:'#1e222a',line:'#2a2f39',ink:'#eef1f5',soft:'#95a0b0',accent:'#6fd3bd'},
   medianoche:{n:'Medianoche',dark:1,bg:'#090e1c',surface:'#10172b',surface2:'#162038',line:'#243050',ink:'#eef2ff',soft:'#9aa5c4',accent:'#f0b64e'},
   burdeos:{n:'Burdeos',dark:1,bg:'#130a0c',surface:'#1c1013',surface2:'#25161a',line:'#3a2329',ink:'#f7eeee',soft:'#b59ca0',accent:'#e0a868'},
+  naranja:{n:'Naranja',dark:1,bg:'#0d0b0a',surface:'#171310',surface2:'#211a15',line:'#30271f',ink:'#fbf6f1',soft:'#ab9f95',accent:'#f26b1d'},
   marfil:{n:'Marfil',dark:0,bg:'#f6f3ec',surface:'#ffffff',surface2:'#efeae0',line:'#e2dccf',ink:'#17140e',soft:'#6e685c',accent:'#a87b2c'},
   blanco:{n:'Blanco',dark:0,bg:'#fafafa',surface:'#ffffff',surface2:'#f1f1f3',line:'#e4e4e7',ink:'#0c0c0e',soft:'#6b6b73',accent:'#111113'}};
 const FONTS={moderna:{n:'Moderna',d:'Sora',t:'Inter',w:700,tt:'none',ls:'-.02em'},elegante:{n:'Elegante',d:'Playfair Display',t:'Inter',w:700,tt:'none',ls:'-.01em'},urbana:{n:'Urbana',d:'Bebas Neue',t:'Inter',w:400,tt:'uppercase',ls:'.01em'},geometrica:{n:'Geométrica',d:'Outfit',t:'Outfit',w:600,tt:'none',ls:'-.02em'}};
 const RADII={recto:['Recto',4],suave:['Suave',14],redondo:['Redondo',24]};
-const ACCENTS=['#d4a85a','#e8c98a','#c27a45','#6fd3bd','#79a8ff','#e66a5c','#b48cf2','#f5f3ef','#111113'];
+const ACCENTS=['#d4a85a','#f26b1d','#e8c98a','#c27a45','#6fd3bd','#79a8ff','#e66a5c','#b48cf2','#f5f3ef','#111113'];
 const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=parseInt(m[1],16);const c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 function themeOf(c){const t=c.theme||{};return{preset:PRESETS[t.preset]?t.preset:'noir',accent:t.accent||'',font:FONTS[t.font]?t.font:'moderna',radius:RADII[t.radius]?t.radius:'suave'}}
 function applyTheme(c){const t=themeOf(c),P=PRESETS[t.preset],F=FONTS[t.font];const acc=t.accent||P.accent;const s=document.documentElement.style;
@@ -402,7 +445,7 @@ const DEF={shop:'Mi Barbería',slogan:'Tu estilo, a tu hora',about:'',highlights
 let D={cfg:clone(DEF),barbers:[],services:[],gallery:[],busy:[],appts:[],clients:[],log:[],bookings:{},profiles:{},mine:[],profile:null};
 let store=null,assets=null,me=null,meInfo={name:'',avatarUrl:''},isAdmin=false,canWrite=true,mode='connecting',pending=false;
 const st={view:'site',tab:'agenda',date:today(),barber:'all',edit:null,q:'',draft:null,menu:false};
-const bk={open:false,step:0,shown:-1,dir:1,service:null,barber:'any',barberPicked:false,date:null,time:null,slotBarber:null,notes:'',done:null};
+const bk={slide:null,open:false,step:0,shown:-1,dir:1,service:null,barber:'any',barberPicked:false,date:null,time:null,slotBarber:null,notes:'',done:null};
 const lg={open:false,step:0,name:'',phone:'',barberId:'',prefs:''};
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let reminded={};try{reminded=JSON.parse(LS.get('barberia-avisados'))||{}}catch(e){}
@@ -569,10 +612,11 @@ function cuentaHTML(){const p=D.profile||{};const nm=myName();
       <div class="row"><button class="btn" type="submit">Guardar perfil</button><span class="note">Tu perfil solo lo ven tú y el equipo de la barbería.</span></div></form></section></div></div></section>`}
 
 /* asistente */
-const WSTEPS=[['Servicio','Empecemos: ¿qué te hacemos hoy?'],['Barbero','Buena elección. ¿Con quién te atiendes?'],['Día y hora','Vas muy bien: elige cuándo vienes'],['Tus datos','¡Ya casi! Confirma tus datos'],['Confirmar','Último paso: revisa y confirma']];
+const WSTEPS=[['Barbero','Empecemos: ¿quién te atiende hoy?'],['Servicio','Buena elección. ¿Qué te hacemos?'],['Día y hora','Vas muy bien: elige cuándo vienes'],['Tus datos','¡Ya casi! Confirma tus datos'],['Confirmar','Último paso: revisa y confirma']];
 const bkName=()=>(D.profile&&D.profile.name)||'';const bkPhone=()=>(D.profile&&D.profile.phone)||'';
 const bkReady=()=>bk.service&&bk.time&&profileOk();
-function firstOpen(){if(!bk.service)return 0;if(!bk.barberPicked)return 1;if(!bk.time)return 2;if(!profileOk())return 3;return 4}
+const t12=t=>{let[h,m]=String(t).split(':').map(Number);const ap=h<12?'a. m.':'p. m.';h=h%12||12;return[h+':'+pad(m),ap]};
+function firstOpen(){if(!bk.barberPicked)return 0;if(!bk.service)return 1;if(!bk.time)return 2;if(!profileOk())return 3;return 4}
 function wizOpen(step){if(!loggedIn()){openLogin(0);toast('Inicia sesión','Así guardamos tu cita y tus datos.');return}
   bk.open=true;bk.done=null;if(!bk.barberPicked&&D.profile&&D.profile.barberId&&D.barbers.some(b=>b.id===D.profile.barberId))bk.barber=D.profile.barberId;
   bk.step=step??firstOpen();bk.shown=-1;bk.dir=1;document.body.style.overflow='hidden';renderWiz()}
@@ -580,7 +624,11 @@ function wizClose(){bk.open=false;$('#wiz').hidden=true;$('#wiz').innerHTML='';d
 function wizGo(n){if(n===bk.step)return;bk.dir=n>bk.step?1:-1;bk.step=n;renderWiz();const b=$('#wiz .wz-body');if(b)b.scrollTop=0}
 function wizAuto(){setTimeout(()=>{if(bk.open&&!bk.done)wizGo(firstOpen())},230)}
 function renderWiz(){const w=$('#wiz');if(!bk.open){w.hidden=true;return}w.hidden=false;const key=bk.done?'done':bk.step;const anim=bk.shown!==key?(bk.dir>0?'fwd':'back'):'';bk.shown=key;
-  const y=$('#wiz .wz-body')?$('#wiz .wz-body').scrollTop:0;w.innerHTML=wizHTML(anim);if(!anim){const b=$('#wiz .wz-body');if(b)b.scrollTop=y}}
+  const y=$('#wiz .wz-body')?$('#wiz .wz-body').scrollTop:0;w.innerHTML=wizHTML(anim);if(!anim){const b=$('#wiz .wz-body');if(b)b.scrollTop=y}
+  const tr=$('#bhTrack');if(tr){tr.scrollLeft=bk.slide*tr.clientWidth;tr.addEventListener('scroll',()=>{const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(i!==bk.slide){bk.slide=i;bhSync()}},{passive:true});bhSync()}}
+function bhSync(){const sl=[...document.querySelectorAll('#bhTrack .bh-slide')];const cur=sl[bk.slide];if(!cur)return;
+  document.querySelectorAll('.bh-pager button').forEach((b,i)=>b.setAttribute('aria-current',i===bk.slide));const c=$('.bh-cta');if(c)c.innerHTML='Agendar con '+esc(cur.dataset.nm)+' <span aria-hidden="true">→</span>'}
+function pickBarber(id){if(bk.barber!==id)bk.time=null;bk.barber=id;bk.barberPicked=true;renderWiz();wizAuto()}
 function wizHTML(anim){
   const sv=D.services.find(s=>s.id===bk.service),dur=sv?Number(sv.dur):30;const fav=D.profile&&D.profile.barberId;
   const barberName=bk.barber==='any'?(bk.time&&bk.slotBarber?byId('barbers',bk.slotBarber).name:'Cualquiera'):byId('barbers',bk.barber).name;
@@ -588,35 +636,42 @@ function wizHTML(anim){
   if(bk.done){const a=bk.done,s2=byId('services',a.serviceId),b=byId('barbers',a.barberId);const wa=waShop(`Hola, reservé ${s2.name} con ${b.name} el ${longDate(a.date)} a las ${a.time}. A nombre de ${a.name}.`);
     return `<div class="wz-top"><div class="w"><div class="wz-head"><span class="lbl">Reserva completa</span>${close}</div><div class="prog"><i style="width:100%"></i></div><p class="cheer">¡Listo! Te esperamos</p></div></div>
     <div class="wz-body"><div class="w done ${anim}"><div class="seal"><span class="art" style="color:var(--accent);display:block;width:48px;height:48px">${ICON.check}</span></div>
-      <h2>Tu cita está reservada, ${esc(a.name.split(' ')[0])}</h2><p class="lede" style="margin:0 auto">${esc(s2.name)} con ${esc(b.name)}</p><div class="when">${esc(cap(longDate(a.date)))} · ${esc(a.time)}</div>
+      <h2 class="big">¡Listo, ${esc(a.name.split(' ')[0])}!</h2><p class="lede" style="margin:0 auto">Tu cita quedó agendada.</p>
+      <div class="mini-tk"><span class="av">${portrait(b)}</span><div><b>${t12(a.time).join(' ')}</b><small>${esc(cap(longDate(a.date)))} · ${esc(s2.name)} con ${esc(b.name)} · ${money(a.price)}</small></div></div>
       <p class="note">${esc(D.cfg.shop)}${D.cfg.address?' · '+esc(D.cfg.address):''}. La barbería la confirmará pronto.</p>
-      <div class="row"><a class="btn" href="${esc(gcal(a))}" target="_blank" rel="noopener">${ICON.cal} Agregar a Google Calendar</a><button class="btn ghost" data-act="ics" data-id="${esc(a.id)}">Apple / Outlook</button>${wa?`<a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`:''}</div></div></div>
+      <div class="row"><a class="btn" href="${esc(gcal(a))}" target="_blank" rel="noopener">${ICON.cal} Agregar a Google Calendar</a><button class="btn ghost" data-act="ics" data-id="${esc(a.id)}">Apple / Outlook</button></div>
+      ${wa?`<div class="row" style="margin-top:10px"><a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">${ICON.wa.replace('<svg','<svg width="18" height="18"')} Enviar confirmación por WhatsApp</a></div>`:''}</div></div>
     <div class="wz-foot"><div class="w"><button class="btn ghost" data-act="bkNew">Reservar otra</button><span class="sp"></span><a class="btn" href="#mis-citas">Ver mis citas</a></div></div>`}
   const pct=Math.round((bk.step/WSTEPS.length)*100)+6;const left=WSTEPS.length-bk.step-1;
-  const crumbs=[sv&&[0,sv.name],bk.barberPicked&&[1,barberName],bk.time&&[2,shortDate(bk.date)+' · '+bk.time]].filter(Boolean);
+  const crumbs=[bk.barberPicked&&[0,barberName],sv&&[1,sv.name],bk.time&&[2,shortDate(bk.date)+' · '+bk.time]].filter(Boolean);
   let body='';
   if(!D.services.length||!D.barbers.length)body='<h2>Reservas no disponibles</h2><p class="lede">La barbería aún no ha agregado servicios o barberos.</p>';
-  else if(bk.step===0)body=`<h2>Elige tu servicio</h2>${sortBy(D.services,'order').map(s=>`<button class="opt" data-act="bkSvc" data-id="${esc(s.id)}" aria-pressed="${s.id===bk.service}"><b>${esc(s.name)}</b><span class="pr">${money(s.price)}<span>${Number(s.dur)} min</span></span><small>${esc(s.desc||'')}</small></button>`).join('')}`;
-  else if(bk.step===1)body=`<h2>¿Con quién?</h2><div class="bgrid"><button class="bopt" data-act="bkBarber" data-id="any" aria-pressed="${bk.barberPicked&&bk.barber==='any'}"><div class="pic">${S('0 0 100 100','<circle cx="50" cy="50" r="26"/><path d="M50 34v16l11 7"/><circle cx="50" cy="50" r="34" stroke-dasharray="2 5" opacity=".6"/>')}</div><div class="tx"><b>Cualquiera</b><small>El primero disponible</small></div></button>${sortBy(D.barbers,'order').map(x=>`<button class="bopt" data-act="bkBarber" data-id="${esc(x.id)}" aria-pressed="${bk.barberPicked&&x.id===bk.barber}">${x.id===fav?'<span class="fav">Tu favorito</span>':''}<div class="pic">${portrait(x)}</div><div class="tx"><b>${esc(x.name)}</b><small>${esc(x.spec||'Barbero')}</small></div></button>`).join('')}</div>`;
+  else if(bk.step===0){const opts=[...sortBy(D.barbers,'order').map(x=>({id:x.id,name:x.name,spec:x.spec||'Barbero',pic:portrait(x)})),{id:'any',name:'Cualquiera',spec:'El primero disponible',pic:S('0 0 100 100','<circle cx="50" cy="50" r="22"/><path d="M50 36v14l10 6"/><circle cx="50" cy="50" r="30" stroke-dasharray="2 5" opacity=".6"/>')}];
+    if(bk.slide==null||bk.slide>=opts.length){const k=opts.findIndex(o=>o.id===(bk.barberPicked?bk.barber:(fav||'')));bk.slide=k<0?0:k}
+    body=`<div class="bh"><div class="bh-track" id="bhTrack" aria-label="Barberos">${opts.map(o=>`<article class="bh-slide" data-id="${esc(o.id)}" data-nm="${esc(o.name.split(' ')[0])}"><div class="bh-pic">${o.pic}</div><div class="bh-name" aria-hidden="true">${esc(o.name.split(' ')[0])}</div>${o.id===fav?'<span class="fav">Tu favorito</span>':''}<div class="bh-cap">${esc(o.spec)}</div></article>`).join('')}</div>
+    <h2>Elige tu barbero</h2><div class="bh-pager">${opts.map((o,i)=>`<button data-act="bhGo" data-n="${i}" aria-label="${esc(o.name)}" aria-current="${i===bk.slide}">${o.id==='any'?'?':i+1}</button>`).join('')}</div>
+    <button class="btn block bh-cta" data-act="bhPick">Agendar</button></div>`}
+  else if(bk.step===1){const bb=bk.barber==='any'?null:D.barbers.find(x=>x.id===bk.barber);const ILL=['tijeras','barra','sillon','espejo','productos'];
+    body=`<div class="mine-b"><span class="av">${bb?portrait(bb):'?'}</span><div><small>Tu barbero</small><b>${esc(barberName)}</b></div><button class="ed" data-act="wizGo" data-n="0">Cambiar</button></div><h2>Elige tu servicio</h2>${sortBy(D.services,'order').map((s,i)=>`<button class="opt" data-act="bkSvc" data-id="${esc(s.id)}" aria-pressed="${s.id===bk.service}"><b>${esc(s.name)}</b><span class="pr">${money(s.price)}<span>${Number(s.dur)} min</span></span><small>${esc(s.desc||'')}</small>${s.id===bk.service?`<span class="svpic">${imgSrc(s.photo)?`<img src="${esc(imgSrc(s.photo))}" alt="">`:ILLOS[ILL[i%5]]()}</span>`:''}</button>`).join('')}`}
   else if(bk.step===2){const dates=[...Array(21)].map((_,i)=>addDays(today(),i));if(!bk.date||!hoursFor(bk.date)||bk.date<today())bk.date=dates.find(d=>hoursFor(d)&&slots(d,bk.barber,dur).some(x=>x.b))||dates.find(d=>hoursFor(d))||dates[0];
-    const sl=slots(bk.date,bk.barber,dur).filter(x=>x.b);const G=[['Mañana',0,720],['Tarde',720,1080],['Noche',1080,1440]];
-    body=`<h2>¿Cuándo vienes?</h2><div class="dstrip">${dates.map(d=>{const dd=new Date(d+'T12:00');return `<button class="sel" data-act="bkDate" data-d="${d}" aria-pressed="${d===bk.date}" ${hoursFor(d)?'':'disabled'}><small>${d===today()?'hoy':DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><small>${dd.toLocaleDateString('es-MX',{month:'short'}).replace('.','')}</small></button>`}).join('')}</div>
+    const all=slots(bk.date,bk.barber,dur),sl=all.filter(x=>x.b);const G=[['Mañana',0,720],['Tarde',720,1080],['Noche',1080,1440]];
+    body=`<h2>¿Cuándo vienes?</h2><p class="mon">${esc(new Date(bk.date+'T12:00').toLocaleDateString('es-MX',{month:'long',year:'numeric'}))}</p><div class="dstrip">${dates.map(d=>{const dd=new Date(d+'T12:00');return `<button class="sel" data-act="bkDate" data-d="${d}" aria-pressed="${d===bk.date}" ${hoursFor(d)?'':'disabled'}><small>${d===today()?'hoy':DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><small>${dd.toLocaleDateString('es-MX',{month:'short'}).replace('.','')}</small></button>`}).join('')}</div>
     <p class="note" style="margin-top:0">${esc(cap(longDate(bk.date)))} · ${sl.length} horarios libres</p>
-    ${sl.length?G.map(([n,a,z])=>{const g=sl.filter(x=>toMin(x.t)>=a&&toMin(x.t)<z);return g.length?`<div class="tgroup"><h4>${n}</h4><div class="times">${g.map(x=>`<button class="sel" data-act="bkTime" data-t="${x.t}" data-b="${esc(x.b)}" aria-pressed="${x.t===bk.time}">${x.t}</button>`).join('')}</div></div>`:''}).join(''):'<p class="msg">No quedan horarios este día. Prueba otra fecha.</p>'}`}
+    ${sl.length?G.map(([n,a,z])=>{const g=all.filter(x=>toMin(x.t)>=a&&toMin(x.t)<z);return g.length?`<div class="tgroup"><h4>${n}</h4><div class="times">${g.map(x=>x.b?`<button class="sel" data-act="bkTime" data-t="${x.t}" data-b="${esc(x.b)}" aria-pressed="${x.t===bk.time}">${x.t}</button>`:`<button class="sel off" disabled aria-label="${x.t} ocupado">${x.t}</button>`).join('')}</div></div>`:''}).join(''):'<p class="msg">No quedan horarios este día. Prueba otra fecha.</p>'}`}
   else if(bk.step===3){const p=D.profile||{};body=`<h2>¿A nombre de quién?</h2><form id="bkForm" style="max-width:520px"><label>Nombre<input id="bkName" autocomplete="name" value="${esc(p.name||meInfo.name||'')}" placeholder="Tu nombre"></label><label>Teléfono / WhatsApp<input id="bkPhone" inputmode="tel" autocomplete="tel" value="${esc(p.phone||'')}" placeholder="10 dígitos"></label><p class="note" style="margin:0">Se guardan en tu perfil para la próxima vez.</p></form>`}
-  else body=`<h2>Revisa tu cita</h2><div class="review"><dl>
-    <dt>Servicio</dt><dd>${esc(sv?sv.name:'')}</dd><dd><button class="ed" data-act="wizGo" data-n="0">Cambiar</button></dd>
-    <dt>Barbero</dt><dd>${esc(barberName)}</dd><dd><button class="ed" data-act="wizGo" data-n="1">Cambiar</button></dd>
+  else{const bb=byId('barbers',bk.barber==='any'?bk.slotBarber:bk.barber);const[hm,ap]=t12(bk.time||'0:0');body=`<h2>Revisa tu cita</h2><div class="ticket"><div class="tk-top"><div class="tk-info"><small>Tu barbero</small><b class="tk-name">${esc(String(bb.name).split(' ')[0])}</b><div class="tk-time">${hm}<span>${ap}</span></div></div><div class="tk-pic">${portrait(bb)}</div></div><div class="review"><dl>
+    <dt>Barbero</dt><dd>${esc(barberName)}</dd><dd><button class="ed" data-act="wizGo" data-n="0">Cambiar</button></dd>
+    <dt>Servicio</dt><dd>${esc(sv?sv.name:'')}</dd><dd><button class="ed" data-act="wizGo" data-n="1">Cambiar</button></dd>
     <dt>Cuándo</dt><dd>${esc(cap(longDate(bk.date)))}, ${esc(bk.time||'')}</dd><dd><button class="ed" data-act="wizGo" data-n="2">Cambiar</button></dd>
     <dt>A nombre de</dt><dd>${esc(bkName())} · ${esc(bkPhone())}</dd><dd><button class="ed" data-act="wizGo" data-n="3">Cambiar</button></dd></dl>
     <label style="margin-top:16px">Comentario para tu barbero (opcional)<input id="bkNotes" value="${esc(bk.notes||(D.profile&&D.profile.prefs)||'')}" placeholder="Ej. degradado bajo, solo tijera"></label>
-    <div class="total"><span>Total · ${dur} min</span><span>${sv?money(sv.price):''}</span></div><p class="note" style="margin-bottom:0">Pago en la barbería.</p></div>
-    ${!canWrite?'<p class="msg err">Tu acceso es de solo lectura: pide a la barbería acceso de colaborador o reserva por WhatsApp.</p>':''}`;
-  const nextBtn=bk.step===3?`<button class="btn" data-act="bkSaveData">Continuar</button>`:bk.step===4?`<button class="btn" data-act="bkGo" ${bkReady()&&canWrite?'':'disabled'}>Confirmar cita</button>`:(bk.step===0&&bk.service)||(bk.step===1&&bk.barberPicked)||(bk.step===2&&bk.time)?'<button class="btn" data-act="wizNext">Continuar</button>':'';
+    <div class="total"><span>Total · ${dur} min</span><span>${sv?money(sv.price):''}</span></div><p class="note" style="margin-bottom:0">Pago en la barbería.</p></div></div>
+    ${!canWrite?'<p class="msg err">Tu acceso es de solo lectura: pide a la barbería acceso de colaborador o reserva por WhatsApp.</p>':''}`}
+  const nextBtn=bk.step===3?`<button class="btn" data-act="bkSaveData">Continuar</button>`:bk.step===4?`<button class="btn" data-act="bkGo" ${bkReady()&&canWrite?'':'disabled'}>Confirmar cita</button>`:bk.step===1&&sv?`<button class="btn" data-act="wizNext">Continuar · ${money(sv.price)}</button>`:bk.step===2&&bk.time?'<button class="btn" data-act="wizNext">Continuar</button>':'';
   return `<div class="wz-top"><div class="w"><div class="wz-head"><span class="lbl">Paso ${bk.step+1} de ${WSTEPS.length} · ${left===0?'¡último paso!':left===1?'falta 1':'faltan '+left}</span>${close}</div>
     <div class="prog"><i style="width:${pct}%"></i></div><p class="cheer">${WSTEPS[bk.step][1]}</p>${crumbs.length?`<div class="crumbs">${crumbs.map(([n,t])=>`<button data-act="wizGo" data-n="${n}">${esc(t)}</button>`).join('')}</div>`:''}</div></div>
   <div class="wz-body"><div class="w ${anim}">${body}</div></div>
-  <div class="wz-foot"><div class="w">${bk.step>0?'<button class="btn ghost" data-act="wizBack">Atrás</button>':''}<span class="sum">${sv?`<b>${money(sv.price)}</b>${esc(sv.name)}${bk.time?' · '+esc(shortDate(bk.date))+' '+esc(bk.time):''}`:'Elige un servicio para empezar'}</span>${nextBtn}</div></div>`}
+  <div class="wz-foot"><div class="w">${bk.step>0?'<button class="btn ghost" data-act="wizBack">Atrás</button>':''}<span class="sum">${sv?`<b>${money(sv.price)}</b>${esc(sv.name)}${bk.time?' · '+esc(shortDate(bk.date))+' '+esc(bk.time):''}`:bk.barberPicked?'Con '+esc(barberName):'Desliza para conocer al equipo'}</span>${nextBtn}</div></div>`}
 
 /* panel */
 function conflicts(a,ignore){const s=toMin(a.time),e=s+Number(a.dur);return allAppts().filter(x=>x.id!==ignore&&x.date===a.date&&x.barberId===a.barberId&&ACTIVE.includes(x.status)&&toMin(x.time)<e&&toMin(x.time)+Number(x.dur)>s)}
@@ -681,7 +736,7 @@ function pAlertas(){const al=computeAlerts();const perm='Notification' in window
   <section class="box"><h3>Historial</h3>${D.log.slice(0,15).map(l=>`<div class="alert ${esc(l.kind)}"><div>${esc(l.text)}<small>${new Date(l.at).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}</small></div></div>`).join('')||'<p class="note">Sin eventos.</p>'}</section></aside></div>`}
 const photoBtn=(list,id,field,label)=>assets||!store?`<label class="btn ghost sm" style="cursor:pointer">${label||'Subir foto'}<input type="file" accept="image/*" hidden data-up="${list}" data-id="${esc(id||'')}" data-f="${field}"></label>`:'<span class="note">Las fotos las suben los editores.</span>';
 function pServicios(){return `<section class="box"><div class="row"><h3 style="margin:0">Servicios</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="services">+ Servicio</button></div>
-  ${sortBy(D.services,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="services" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="services" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Minutos<input type="number" min="5" step="5" data-l="services" data-id="${esc(s.id)}" data-f="dur" value="${Number(s.dur)}"></label><label>Precio<input type="number" min="0" data-l="services" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="services" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end"><button class="btn red sm" data-act="rm" data-l="services" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')}
+  ${sortBy(D.services,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="services" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="services" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Minutos<input type="number" min="5" step="5" data-l="services" data-id="${esc(s.id)}" data-f="dur" value="${Number(s.dur)}"></label><label>Precio<input type="number" min="0" data-l="services" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="services" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="services" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('services',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="services" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')}
   <p class="note">Los cambios se guardan al salir de cada campo y se ven al instante en el sitio.</p></section>`}
 function pBarberos(){return `<section class="box"><div class="row"><h3 style="margin:0">Barberos</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="barbers">+ Barbero</button></div>
   ${sortBy(D.barbers,'order').map(b=>`<div class="edit"><div><div class="thumb">${portrait(b)}</div><div style="margin-top:8px;display:grid;gap:6px">${photoBtn('barbers',b.id,'photo')}${imgSrc(b.photo)?`<button class="btn ghost sm" data-act="unphoto" data-l="barbers" data-id="${esc(b.id)}">Quitar foto</button>`:''}</div></div><div class="f2"><label>Nombre<input data-l="barbers" data-id="${esc(b.id)}" data-f="name" value="${esc(b.name)}"></label><label>Especialidad<input data-l="barbers" data-id="${esc(b.id)}" data-f="spec" value="${esc(b.spec||'')}"></label><label>Instagram<input data-l="barbers" data-id="${esc(b.id)}" data-f="instagram" value="${esc(b.instagram||'')}" placeholder="@usuario"></label><label>Color en agenda<input type="color" data-l="barbers" data-id="${esc(b.id)}" data-f="color" value="${esc(b.color||'#d4a85a')}"></label><label style="grid-column:1/-1">Biografía<textarea data-l="barbers" data-id="${esc(b.id)}" data-f="bio">${esc(b.bio||'')}</textarea></label><label>Orden<input type="number" data-l="barbers" data-id="${esc(b.id)}" data-f="order" value="${Number(b.order||0)}"></label><div style="align-self:end"><button class="btn red sm" data-act="rm" data-l="barbers" data-id="${esc(b.id)}">Quitar</button></div></div></div>`).join('')}</section>`}
@@ -772,11 +827,13 @@ document.addEventListener('click',async e=>{
   case 'wizNext':wizGo(Math.min(4,bk.step===2&&!bk.time?2:bk.step+1));break;
   case 'wizGo':wizGo(+b.dataset.n);break;
   case 'bkSaveData':saveBkData();break;
-  case 'bkSvc':{if(bk.service!==id)bk.time=null;bk.service=id;renderWiz();wizAuto();break}
-  case 'bkBarber':{if(bk.barber!==id)bk.time=null;bk.barber=id;bk.barberPicked=true;renderWiz();wizAuto();break}
+  case 'bkSvc':{if(bk.service!==id)bk.time=null;bk.service=id;renderWiz();break}
+  case 'bkBarber':pickBarber(id);break;
+  case 'bhGo':{const t=$('#bhTrack');if(t)t.scrollTo({left:+b.dataset.n*t.clientWidth,behavior:'smooth'});break}
+  case 'bhPick':{const sl=document.querySelectorAll('#bhTrack .bh-slide')[bk.slide];if(sl)pickBarber(sl.dataset.id);break}
   case 'bkDate':bk.date=b.dataset.d;bk.time=null;renderWiz();break;
   case 'bkTime':bk.time=b.dataset.t;bk.slotBarber=b.dataset.b;renderWiz();wizAuto();break;
-  case 'bkNew':bk.done=null;bk.time=null;bk.service=null;bk.step=0;bk.shown=-1;bk.dir=-1;renderWiz();break;
+  case 'bkNew':bk.done=null;bk.time=null;bk.service=null;bk.step=1;bk.shown=-1;bk.dir=-1;renderWiz();break;
   case 'bkGo':{const sv=byId('services',bk.service);const barberId=bk.barber==='any'?bk.slotBarber:bk.barber;const nt=$('#bkNotes')?$('#bkNotes').value.trim():'';
     if(!isFree(barberId,bk.date,toMin(bk.time),Number(sv.dur))){bk.time=null;wizGo(2);toast('Ese horario se acaba de ocupar','Elige otro, por favor.');return}
     const a={id:uid(),name:bkName(),phone:bkPhone(),notes:nt,barberId,serviceId:sv.id,date:bk.date,time:bk.time,dur:Number(sv.dur),price:Number(sv.price),status:'pendiente',remind:60,createdAt:new Date().toISOString()};

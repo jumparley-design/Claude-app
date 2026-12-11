@@ -28,14 +28,14 @@ Sitio web y sistema de citas para una barbería, con diseño moderno y personali
 - **Barberos:** retrato, especialidad, biografía, Instagram y «Reservar con…».
 - **Recorrido:** carrusel por la barbería, con fotos reales o ilustraciones.
 - **Ubicación:** dirección, botón «Cómo llegar» (Google Maps), horario semanal y redes sociales.
-- **Reserva paso a paso:** servicio → barbero → día y hora (solo horarios libres) → datos → confirmar. Barra de progreso, avance automático y botones para agregar la cita a Google Calendar o a Apple/Outlook (.ics).
+- **Reserva paso a paso:** barbero (tarjeta a pantalla completa que se desliza, con su nombre en grande) → servicio (el elegido muestra su foto) → día y hora (los ocupados aparecen tachados) → datos → confirmar (tarjeta con la hora en grande). Barra de progreso, avance automático y botones para agregar la cita a Google Calendar o a Apple/Outlook (.ics).
 
 ## Panel de administración (enlace «Panel»)
 
 - **Agenda:** por día y por barbero, con huecos libres, ocupación y cobros. Junta las citas del panel con las reservas en línea.
 - **Nueva cita**, **Clientes** (historial, visitas, gasto) y **Alertas** (reservas nuevas, citas sin confirmar o sin cerrar, choques de horario, clientes que no vuelven).
-- **Servicios, Barberos y Recorrido:** se editan y se suben fotos.
-- **Diseño:** seis temas (Noir, Grafito, Medianoche, Burdeos, Marfil y Blanco), color de acento, cuatro tipografías, esquinas, logo, foto de portada y qué secciones se muestran. Los cambios se ven al instante en una vista previa y solo se publican al pulsar «Guardar diseño».
+- **Servicios, Barberos y Recorrido:** se editan y se suben fotos (también una foto por servicio).
+- **Diseño:** siete temas (Noir, Grafito, Medianoche, Burdeos, Naranja, Marfil y Blanco), color de acento, cuatro tipografías, esquinas, logo, foto de portada y qué secciones se muestran. Los cambios se ven al instante en una vista previa y solo se publican al pulsar «Guardar diseño».
 - **Contenido:** nombre, frase, historia, puntos fuertes, dirección, redes y horario por día.
 - **Datos:** exportar e importar respaldos, y borrar citas y clientes.
 

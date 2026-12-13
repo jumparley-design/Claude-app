@@ -65,3 +65,15 @@ begin
 end $$;
 drop trigger if exists docs_bookings_guard on public.docs;
 create trigger docs_bookings_guard before insert or update on public.docs for each row execute function public.bookings_guard();
+
+-- El celular queda a nombre de quien tiene la sesión abierta (p. ej. entró como cliente y luego como dueño).
+-- El endpoint es una URL secreta del propio celular, así que quien lo tiene es ese celular.
+create or replace function public.claim_push(p_endpoint text, p_sub jsonb, p_ua text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'sin_sesion'; end if;
+  insert into public.push_subs(endpoint, uid, sub, ua) values (p_endpoint, auth.uid(), p_sub, left(p_ua, 180))
+  on conflict (endpoint) do update set uid = auth.uid(), sub = excluded.sub, ua = excluded.ua;
+end $$;
+revoke all on function public.claim_push(text, jsonb, text) from public;
+grant execute on function public.claim_push(text, jsonb, text) to authenticated;

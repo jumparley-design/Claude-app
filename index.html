@@ -543,7 +543,15 @@ async function saveRoles(){if(!store)return saveLocal();try{await store.doc('tea
 const inviteCode=()=>[...Array(6)].map(()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
 
 function toast(t,x){const el=document.createElement('div');el.className='toast';el.innerHTML='<b>'+esc(t)+'</b>'+esc(x||'');$('#toasts').append(el);setTimeout(()=>el.remove(),6000)}
-function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.value=.07;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.3)}catch(e){}}
+const SND={get on(){return LS.get('barberia-sonido')!=='0'},get voz(){return LS.get('barberia-voz')!=='0'}};
+let actx=null,pendAlarm=null;
+function chime(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime;[[784,0],[988,.18],[1319,.36]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.2,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.6);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.65)});return actx.state==='running'}catch(e){return false}}
+function say(txt){try{if(!SND.voz||!txt||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-CO';const vs=speechSynthesis.getVoices();const v=vs.find(v=>/^es-(CO|MX|US|419)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function buzz(){try{if(navigator.vibrate)navigator.vibrate([250,120,250,120,450])}catch(e){}}
+function alarm(txt){buzz();if(!SND.on)return;if(chime())setTimeout(()=>say(txt),1000);else pendAlarm=txt}
+function beep(){alarm('')}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}if(pendAlarm!==null){const t=pendAlarm;pendAlarm=null;buzz();chime();setTimeout(()=>say(t),1000)}},{capture:true}));
+const sysNote=(t,b)=>{try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:b,tag:t})}catch(e){}};
 function writeErr(e){const c=e&&e.code;if(c==='invalid_argument')toast('Sin permiso','Tu acceso no permite este cambio.');else if(c==='quota_exceeded')toast('Espacio lleno','Se alcanzó el límite de datos.');else toast('No se guardó','Revisa tu conexión e intenta de nuevo.')}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Sin espacio','No se pudo guardar en este navegador.')}}
 const strip=a=>{const o={...a};Object.keys(o).forEach(k=>k[0]==='_'&&delete o[k]);return o};
@@ -558,7 +566,8 @@ async function syncBusy(a){const live=ACTIVE.includes(a.status);const b={barberI
   if(!store)return saveLocal();try{live?await store.collection('busy').doc(a.id).set(b):await store.collection('busy').doc(a.id).delete()}catch(e){}}
 async function saveBookings(u,items){if(u===me)D.mine=items;D.bookings[u]=items;if(!store)return saveLocal();try{await store.collection('bookings').doc(u).set({items,profile:(u===me?D.profile:D.profiles[u])||null})}catch(e){writeErr(e)}}
 function allAppts(){const out=D.appts.map(a=>({...a,_src:'appts'}));Object.entries(D.bookings).forEach(([u,items])=>(items||[]).forEach(i=>out.push({...i,_src:'bk',_u:u})));return out}
-async function saveAppt(a){if(a._src==='bk'){const items=(D.bookings[a._u]||[]).map(x=>x.id===a.id?strip(a):x);await saveBookings(a._u,items)}else await put('appts',a);await syncBusy(a);if(a.status==='confirmada'||a.status==='completada')ensureClient(a)}
+const savedHere=new Set();
+async function saveAppt(a){savedHere.add(a.id);if(a._src==='bk'){const items=(D.bookings[a._u]||[]).map(x=>x.id===a.id?strip(a):x);await saveBookings(a._u,items)}else await put('appts',a);await syncBusy(a);if(a.status==='confirmada'||a.status==='completada')ensureClient(a)}
 function ensureClient(a){if(a.clientId||!a.phone)return;if(D.clients.find(c=>digits(c.phone)===digits(a.phone)))return;put('clients',{id:uid(),name:a.name,phone:a.phone,notes:a.notes||'',created:today()})}
 const apptName=a=>a.clientId?byId('clients',a.clientId).name:(a.name||'Cliente');
 const apptPhone=a=>a.clientId?byId('clients',a.clientId).phone:(a.phone||'');
@@ -605,7 +614,7 @@ async function boot(){
     s=store}
   if(!C&&!SBC){clearTimeout(timer);mode='local';isAdmin=!/^https?:$/.test(location.protocol)||/[?&]admin\b/.test(location.search);me='local';
     try{const l=JSON.parse(LS.get(KEY));if(l&&l.cfg)D={...D,...l,cfg:{...clone(DEF),...l.cfg,theme:{...DEF.theme,...(l.cfg.theme||{})},sections:{...DEF.sections,...(l.cfg.sections||{})}}}}catch(e){}
-    D.roles={...clone(DEFR),...(D.roles||{})};D.finance=D.finance||[];rolesReady=true;D.mine=D.bookings.local||[];applyTheme(D.cfg);render();maybeLogin();return}
+    D.roles={...clone(DEFR),...(D.roles||{})};D.finance=D.finance||[];rolesReady=true;D.mine=D.bookings.local||[];seen.appts=seen.bookings=1;applyTheme(D.cfg);render();maybeLogin();setTimeout(maybeGreet,800);return}
   if(!s){clearTimeout(timer);mode='guest';canWrite=false;render();maybeLogin();return}
   store=s;
   if(!SBC)try{isAdmin=u?!!(await u.canEdit()):false;me=u?await u.id():null;const w=u?await u.can('data.write'):null;canWrite=w!==false&&!!me;const v=u?await u.me():null;if(v)meInfo={name:v.name||'',avatarUrl:v.avatarUrl||''}}catch(e){}
@@ -618,8 +627,8 @@ async function boot(){
   else maybeLogin();
   if(isAdmin){store.doc('team/roles').onSnapshot(d=>{D.roles=d.exists?{...clone(DEFR),...d.data()}:clone(DEFR);rolesReady=true;refresh()},()=>{rolesReady=true;refresh()});
     store.collection('finance').onSnapshot(q=>{D.finance=q.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
-    ['appts','clients'].forEach(l=>store.collection(l).onSnapshot(q=>{D[l]=q.docs.map(d=>({...d.data(),id:d.id}));refresh();checkReminders()},()=>{}));
-    store.collection('bookings').onSnapshot(q=>{const prev=Object.values(D.bookings).flat().length;D.bookings={};q.docs.forEach(d=>{D.bookings[d.id]=(d.data().items||[]).map(x=>({...x}));D.profiles[d.id]=d.data().profile||null});const now=Object.values(D.bookings).flat().length;if(prev&&now>prev){toast('Nueva reserva en línea','Revisa la agenda.');beep()}refresh();checkReminders()},()=>{});
+    ['appts','clients'].forEach(l=>store.collection(l).onSnapshot(q=>{D[l]=q.docs.map(d=>({...d.data(),id:d.id}));seen[l]=1;if(l==='appts')announce(fresh('appts',D.appts));refresh();checkReminders()},()=>{seen[l]=1}));
+    store.collection('bookings').onSnapshot(q=>{D.bookings={};q.docs.forEach(d=>{D.bookings[d.id]=(d.data().items||[]).map(x=>({...x}));D.profiles[d.id]=d.data().profile||null});seen.bookings=1;announce(fresh('bookings',Object.values(D.bookings).flat()),true);refresh();checkReminders()},()=>{seen.bookings=1});
     store.collection('log').orderBy('at','desc').limit(40).onSnapshot(q=>{D.log=q.docs.map(d=>d.data());refresh()},()=>{})}
 }
 
@@ -837,12 +846,33 @@ function computeAlerts(){const now=new Date(),out=[];
 const endOf=a=>new Date(when(a).getTime()+Number(a.dur||30)*60000);
 function toClose(){const now=new Date();return allAppts().filter(a=>ACTIVE.includes(a.status)&&canAct(a)&&endOf(a)<=now).sort((a,b)=>when(a)-when(b))}
 function closeBox(){const l=toClose();if(!l.length)return '';return `<section class="box" id="attBox" style="border-color:var(--accent);margin-bottom:18px"><h3>¿Atendiste estas citas? <span class="note">(${l.length})</span></h3><p class="note">Marca cada una para que cuente en tu resumen y en finanzas.</p>${l.slice(0,8).map(a=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line);gap:8px"><div style="flex:1;min-width:12em"><b>${esc(apptName(a))}</b><br><span class="note">${esc(cap(DOW[new Date(a.date+'T12:00').getDay()]))} ${shortDate(a.date)} · ${esc(a.time)} · ${esc(byId('services',a.serviceId).name)}${isMaster()?' · '+esc(byId('barbers',a.barberId).name):''}</span></div><button class="btn sm" data-act="st" data-id="${esc(a.id)}" data-s="completada">Sí, la atendí</button><button class="btn ghost sm" data-act="st" data-id="${esc(a.id)}" data-s="no-asistio">No vino</button></div>`).join('')}${l.length>8?`<p class="note">Y ${l.length-8} más.</p>`:''}</section>`}
-function checkReminders(){if(!isAdmin||role()==='pending')return;const now=new Date();let ch=false;
-  toClose().forEach(a=>{const k='att|'+a.id;if(reminded[k]||now-endOf(a)>6*3600e3)return;const t=`${apptName(a)} · ${byId('services',a.serviceId).name} de las ${a.time}`;toast('¿Atendiste esta cita?',t);beep();
-    try{if('Notification' in window&&Notification.permission==='granted')new Notification('¿Atendiste esta cita?',{body:t})}catch(e){}reminded[k]=1;ch=true});
+const seen={},known={};let greetedAt=0,greetT=null,hiddenAt=0;
+function fresh(src,arr){const k=known[src];known[src]=new Set(arr.map(a=>a.id));return k?arr.filter(a=>!k.has(a.id)&&!savedHere.has(a.id)):[]}
+const forMe=a=>isMaster()||(!!myBarber()&&a.barberId===myBarber());
+const isStaff=()=>isAdmin&&rolesReady&&['master','barber'].includes(realRole());
+const hora=t=>{const[h,m]=String(t).split(':').map(Number);const h12=h%12||12;return h12+(m?':'+pad(m):'')+(h<12?' de la mañana':h<19?' de la tarde':' de la noche')};
+const diaTxt=d=>d===today()?'hoy':d===addDays(today(),1)?'mañana':DOWL[new Date(d+'T12:00').getDay()].toLowerCase()+' '+Number(d.slice(8));
+function announce(list,online){if(!isStaff())return;const L=list.filter(a=>ACTIVE.includes(a.status)&&forMe(a));if(L.length>1)setTimeout(()=>alarm(`Tienes ${L.length} citas nuevas.`),50);L.forEach(a=>{const b=byId('barbers',a.barberId).name,s=byId('services',a.serviceId).name;
+  const t=`${apptName(a)} · ${s} · ${cap(diaTxt(a.date))} a las ${a.time}${isMaster()?' con '+b:''}`;toast(online?'Nueva reserva en línea':'Nueva cita en tu agenda',t);sysNote(online?'Nueva reserva':'Nueva cita',t);
+  if(L.length===1)alarm(`Nueva cita. ${apptName(a)}, ${diaTxt(a.date)} a las ${hora(a.time)}${isMaster()?', con '+b:''}.`)})}
+function myPending(){const now=new Date(),td=today();const mine=allAppts().filter(a=>ACTIVE.includes(a.status)&&forMe(a));
+  const hoy=mine.filter(a=>a.date===td&&endOf(a)>now).sort((a,b)=>when(a)-when(b));const conf=mine.filter(a=>a.status==='pendiente'&&when(a)>now&&a.date!==td).sort((a,b)=>when(a)-when(b));const cerrar=toClose();
+  return{hoy,conf,cerrar,n:new Set([...hoy,...conf,...cerrar].map(a=>a.id)).size}}
+function maybeGreet(){if(greetedAt||greetT||!isStaff()||!seen.appts||!seen.bookings)return;greetT=setTimeout(()=>{greetT=null;greet()},1200)}
+function greet(force){if(!isStaff())return;if(!force&&(bk.open||lg.open||$('#dlg').open)){greetT=setTimeout(()=>{greetT=null;greet()},4000);return}greetedAt=Date.now();const p=myPending();
+  if(!p.n){if(force)toast('Todo al día','No tienes citas pendientes.');return}
+  const row=a=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.time)}</b> · ${esc(apptName(a))}<br><span class="note">${a.date!==today()?esc(cap(diaTxt(a.date)))+' · ':''}${esc(byId('services',a.serviceId).name)}${isMaster()?' · '+esc(byId('barbers',a.barberId).name):''}</span></div>`;
+  const sec=(t,l)=>l.length?`<h4 style="margin:14px 0 4px">${t} <span class="note">(${l.length})</span></h4>${l.slice(0,5).map(row).join('')}${l.length>5?`<p class="note">Y ${l.length-5} más.</p>`:''}`:'';
+  const pl=p.n===1?'cita pendiente':'citas pendientes';
+  openDialog(`<form method="dialog"><h3 style="margin:0">🔔 Tienes ${p.n} ${pl}</h3>${sec('Hoy',p.hoy)}${sec('Por confirmar',p.conf)}${sec('¿Las atendiste?',p.cerrar)}<div class="row" style="margin-top:18px"><button class="btn" value="agenda">Ver agenda</button><button class="btn ghost" value="cancel">Cerrar</button></div></form>`,
+    (f,v)=>{if(v==='agenda'){st.tab='agenda';st.edit=null;if(location.hash!=='#panel')location.hash='panel';else render()}});
+  const nx=p.hoy[0];sysNote(`Tienes ${p.n} ${pl}`,nx?`La próxima: ${apptName(nx)} a las ${nx.time}`:'Abre la agenda para revisarlas.');
+  alarm(`Tienes ${p.n} ${pl}.${nx?` La próxima es a las ${hora(nx.time)}, con ${apptName(nx)}.`:p.cerrar.length?' Marca si las atendiste.':''}`)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60e3&&greetedAt){greetedAt=0;maybeGreet()}});
+function checkReminders(){if(!isAdmin||role()==='pending')return;maybeGreet();const now=new Date();let ch=false;
+  toClose().forEach(a=>{const k='att|'+a.id;if(reminded[k]||now-endOf(a)>6*3600e3)return;const t=`${apptName(a)} · ${byId('services',a.serviceId).name} de las ${a.time}`;toast('¿Atendiste esta cita?',t);sysNote('¿Atendiste esta cita?',t);if(greetedAt&&Date.now()-greetedAt>5000)alarm(`¿Atendiste la cita de ${apptName(a)}?`);reminded[k]=1;ch=true});
   allAppts().filter(a=>isMaster()||a.barberId===myBarber()).forEach(a=>{if(reminded[remKey(a)]||!Number(a.remind)||!ACTIVE.includes(a.status))return;const at=when(a)-a.remind*60000;
-    if(now>=at&&now<when(a)){const t=`${apptName(a)} · ${byId('services',a.serviceId).name} a las ${a.time} con ${byId('barbers',a.barberId).name}`;toast('Recordatorio de cita',t);beep();
-      try{if('Notification' in window&&Notification.permission==='granted')new Notification('Recordatorio de cita',{body:t})}catch(e){}reminded[remKey(a)]=1;ch=true}});
+    if(now>=at&&now<when(a)){const t=`${apptName(a)} · ${byId('services',a.serviceId).name} a las ${a.time} con ${byId('barbers',a.barberId).name}`;toast('Recordatorio de cita',t);sysNote('Recordatorio de cita',t);alarm(`Recordatorio. ${apptName(a)} a las ${hora(a.time)}.`);reminded[remKey(a)]=1;ch=true}});
   if(ch){LS.set('barberia-avisados',JSON.stringify(reminded));refresh()}}
 const alertRow=x=>`<div class="alert ${x.k}"><div>${esc(x.t)}<small>${esc(x.s)}</small>${x.id?`<button class="btn ghost sm" style="margin-top:6px" data-act="edit" data-id="${esc(x.id)}">Abrir</button>`:''}</div></div>`;
 const TABS=[['agenda','Agenda',ICON.cal],['nueva','Nueva cita',ICON.plus.replace(' width="24" height="24"','')],['resumen','Mi resumen',ICON.chart],['clientes','Clientes',ICON.user],['alertas','Alertas',ICON.bell],['finanzas','Finanzas',ICON.cash],['equipo','Equipo',ICON.team],['servicios','Servicios',ICON.list],['barberos','Barberos',ICON.scis],['productos','Productos',ICON.bag],['recorrido','Recorrido',ICON.img],['whatsapp','WhatsApp',ICON.wa],['diseno','Diseño',ICON.brush],['contenido','Contenido',ICON.text],['datos','Datos',ICON.db]];
@@ -895,7 +925,11 @@ function pClientes(){const q=st.q.toLowerCase();const list=sortBy(D.clients,'nam
   <div class="scroll"><table class="t stack"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Visitas</th><th>Gastado</th><th>Última</th><th>Próxima</th><th></th></tr></thead><tbody>${list.map(c=>{const s=clientStats(c);return `<tr><td data-l="Nombre"><b>${esc(c.name)}</b>${c.notes?`<br><span class="note">${esc(c.notes)}</span>`:''}</td><td data-l="Teléfono" class="n">${esc(c.phone)}</td><td data-l="Visitas" class="n">${s.visits}</td><td data-l="Gastado" class="n">${money(s.spent)}</td><td data-l="Última" class="n">${s.last?shortDate(s.last):'—'}</td><td data-l="Próxima" class="n">${s.next?shortDate(s.next.date)+' '+esc(s.next.time):'—'}</td><td><button class="btn ghost sm" data-act="client" data-id="${esc(c.id)}">Editar</button></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Sin resultados.</td></tr>'}</tbody></table></div>
   <p class="note">Los clientes que reservan en línea se agregan solos al confirmar o completar su cita.</p></section>`}
 function pAlertas(){const al=computeAlerts();const perm='Notification' in window?Notification.permission:'na';
-  return `<div class="grid"><section class="box"><h3>Alertas activas</h3>${al.map(alertRow).join('')||'<p class="empty">Sin alertas.</p>'}</section><aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Avisos</h3><p class="note">Con el panel abierto suena un aviso a la hora del recordatorio de cada cita y cuando entra una reserva en línea.</p><div class="row">${perm==='default'?'<button class="btn sm" data-act="perm">Activar avisos del sistema</button>':perm==='granted'?'<span class="msg">Avisos del sistema activados.</span>':''}<button class="btn ghost sm" data-act="test">Probar aviso</button></div></section>
+  return `<div class="grid"><section class="box"><h3>Alertas activas</h3>${al.map(alertRow).join('')||'<p class="empty">Sin alertas.</p>'}</section><aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Avisos en este celular</h3><p class="note">Al abrir la app te mostramos tus citas pendientes. Con la app abierta, el celular vibra y suena cuando entra una cita nueva y a la hora de cada recordatorio.</p>
+  <label class="row" style="gap:10px;margin:10px 0"><input type="checkbox" data-act="sndOn" ${SND.on?'checked':''} style="width:auto"> Sonido y vibración</label>
+  <label class="row" style="gap:10px;margin:0 0 12px"><input type="checkbox" data-act="vozOn" ${SND.voz?'checked':''} ${SND.on?'':'disabled'} style="width:auto"> Voz: «Tienes citas pendientes»</label>
+  <div class="row">${perm==='default'?'<button class="btn sm" data-act="perm">Activar avisos del sistema</button>':perm==='granted'?'<span class="msg">Avisos del sistema activados.</span>':''}<button class="btn ghost sm" data-act="test">Probar aviso</button><button class="btn ghost sm" data-act="greet">Ver pendientes</button></div>
+  <p class="note" style="margin-top:10px">En iPhone el sonido y la voz salen después del primer toque en la pantalla, y la vibración no está disponible en Safari.</p></section>
   <section class="box"><h3>Historial</h3>${D.log.slice(0,15).map(l=>`<div class="alert ${esc(l.kind)}"><div>${esc(l.text)}<small>${new Date(l.at).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})}</small></div></div>`).join('')||'<p class="note">Sin eventos.</p>'}</section></aside></div>`}
 const photoBtn=(list,id,field,label)=>assets||!store||SBC?`<label class="btn ghost sm" style="cursor:pointer">${label||'Subir foto'}<input type="file" accept="image/*" hidden data-up="${list}" data-id="${esc(id||'')}" data-f="${field}"></label>`:'<span class="note">Las fotos las suben los editores.</span>';
 function pServicios(){return `<section class="box"><div class="row"><h3 style="margin:0">Servicios</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="services">+ Servicio</button></div>
@@ -1121,7 +1155,10 @@ document.addEventListener('click',async e=>{
   case 'unpreview':st.preview='';st.barber='all';st.barberInit=false;st.tab='equipo';render();scrollTo(0,0);break;
   case 'client':clientDialog(id);break;
   case 'perm':try{Notification.requestPermission().then(()=>render())}catch(e){}break;
-  case 'test':toast('Recordatorio de prueba','Así se ve un aviso.');beep();break;
+  case 'test':toast('Aviso de prueba','Así suena una cita nueva.');buzz();chime();setTimeout(()=>say('Tienes citas pendientes.'),1000);break;
+  case 'greet':greet(true);break;
+  case 'sndOn':LS.set('barberia-sonido',b.checked?'1':'0');render();break;
+  case 'vozOn':LS.set('barberia-voz',b.checked?'1':'0');break;
   case 'copyWa':{const t=welcomeMsg();try{navigator.clipboard.writeText(t).then(()=>toast('Copiado','Pégalo en WhatsApp Business.'),()=>toast('No se pudo copiar','Mantén presionado el texto para copiarlo.'))}catch(e){}break}
   case 'add':{const l=b.dataset.l,ord=D[l].length+1;put(l,l==='products'?{id:uid(),name:'Producto nuevo',desc:'',price:150,order:ord}:l==='services'?{id:uid(),name:'Servicio nuevo',desc:'',dur:30,price:200,order:ord}:l==='barbers'?{id:uid(),name:'Barbero nuevo',spec:'',bio:'',color:'#d4a85a',order:ord}:{id:uid(),title:'Nueva estación',text:'',illo:'sillon',order:ord});render();break}
   case 'rm':{const l=b.dataset.l;if((l==='services'||l==='barbers')&&allAppts().some(x=>(l==='services'?x.serviceId:x.barberId)===id&&ACTIVE.includes(x.status))){toast('No se puede quitar','Tiene citas próximas asignadas.');return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}del(l,id);render();break}

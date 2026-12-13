@@ -8,6 +8,10 @@
 <title>Billullos</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Billullos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -443,6 +447,7 @@ Responde en español, máximo 6 viñetas cortas con acciones concretas, montos y
 
 /* ---------- arranque ---------- */
 load(readLocal()); route();
+try { navigator.storage?.persist?.(); } catch {}
 if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
 (async () => {
   if (!window.claude?.use) { $('advCard').hidden = true; return; }

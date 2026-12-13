@@ -1,5 +1,5 @@
 // Guarda la app para que abra rápido y sin internet.
-const C = 'billullos-v1', FILES = ['./', './index.html', './manifest.json', './icon.svg'];
+const C = 'billullos-v2', FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))));
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return;

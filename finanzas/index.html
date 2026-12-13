@@ -173,6 +173,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
       <input type="file" id="photoIn" accept="image/*" hidden>
     </div>
   </div>
+  <div id="repBox"></div>
   <div id="fijosBox"></div>
   <div id="alertBox"></div>
   <h2>Últimos movimientos</h2>
@@ -198,7 +199,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
   </div>
   <h2>Casa y empresa</h2>
   <div class="tiles" id="amb"></div>
-  <div class="row" style="margin-top:18px"><button id="csv" type="button">Exportar a Excel (CSV)</button></div>
+  <div class="row" style="margin-top:18px"><button class="ink" id="repBtn" type="button">Ver informe del mes</button><button id="csv" type="button">Exportar a Excel (CSV)</button></div>
 </section>
 
 <!-- PLAN -->
@@ -305,8 +306,8 @@ const KWI = [[/plan|mantenimiento mensual|contrato/, 'Planes de mantenimiento'],
 const REVIEW = ['Mirar el panel juntos: qué entró y qué salió','Registrar lo que faltó de la semana','Repartir las tareas de la semana (quién hace qué)','Agendar los pagos y cobros de la semana','Separar el ahorro antes de gastar'];
 
 // ================= estado =================
-const COLS = ['movs','pends','goals','cuentas','deudas','fijos'];
-const S = {movs:[], pends:[], goals:[], cuentas:[], deudas:[], fijos:[]};
+const COLS = ['movs','pends','goals','cuentas','deudas','fijos','informes'];
+const S = {movs:[], pends:[], goals:[], cuentas:[], deudas:[], fijos:[], informes:[]};
 let cfg = {edad:27, meta:30, obj:0, act:0, ren:8};
 let budgets = {}, review = {done:[]};
 let db = null, sample = null, dict = null, dl = null, local = false;
@@ -662,6 +663,8 @@ function render() {
   $('#trio').innerHTML = `<div><span>Entró en ${MESL[+cur.slice(5) - 1]}</span><b>${short(s.i)}</b></div><div><span>Salió</span><b>${short(s.g)}</b></div><div><span>${S.cuentas.length ? 'Quedó este mes' : 'Ahorro'}</span><b>${S.cuentas.length ? short(s.n) : Math.round(s.r * 100) + '%'}</b></div>`;
   // fijos pendientes
   const fp = fijosPend();
+  const pm = addM(cur, -1), dnum = +t.slice(8);
+  $('#repBox').innerHTML = dnum <= 10 && inMonth(pm).length ? `<button class="li card" data-report="${pm}" type="button" style="margin-top:14px;padding:14px 18px;border-radius:20px"><div><b>Tu informe de ${MESL[+pm.slice(5) - 1]} está listo</b><small>Qué entró, qué salió, en qué se fue y cómo vas hacia la meta</small></div><span class="tag">Ver</span></button>` : '';
   $('#fijosBox').innerHTML = fp.length ? `<h2>Fijos de ${MESL[+cur.slice(5) - 1]} por registrar</h2><div class="card" style="padding:6px 16px"><div class="list">${fp.map(f => `<div class="li"><div>${esc(f.nombre)}<small>${f.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'} · día ${esc(f.dia || 1)} · ${esc(f.cat)}</small></div><div class="row"><b class="amt">${esc(short(+f.monto))}</b><button class="x ink" data-regfijo="${esc(f.id)}" type="button">Registrar</button></div></div>`).join('')}</div></div>` : '';
   // alertas de presupuesto y pendientes vencidos
   const al = [];
@@ -763,6 +766,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.closest('#sheet') || b.closest('#push')) return; const d = b.dataset;
   try {
     if (d.edit) editMov(d.edit);
+    if (d.report) openReport(d.report);
     if (d.regfijo) { const f = S.fijos.find(x => x.id === d.regfijo); if (!f) return; const cur = ym(today()); const dim = new Date(+cur.slice(0, 4), +cur.slice(5, 7), 0).getDate(); await saveMovs([{id: 'fx_' + f.id + '_' + cur, tipo: f.tipo, monto: +f.monto, cat: f.cat, ambito: f.ambito || 'casa', cuenta: defCuenta(), fecha: cur + '-' + pad(Math.min(+f.dia || 1, dim)), nota: f.nombre, fijo: f.id, por: me, creado: Date.now()}]); }
     if (d.ctaEdit) { const c = S.cuentas.find(x => x.id === d.ctaEdit); if (c) formSheet('Ajustar ' + c.nombre, [{k:'nombre', label:'Nombre', v: c.nombre}, {k:'saldo', label:'¿Cuánto tiene hoy de verdad?', type:'money', v: saldo(c)}], async o => { const diff = o.saldo - saldo(c); await put('cuentas', {...c, nombre: o.nombre, inicial: (+c.inicial || 0) + diff}); push('Saldo ajustado', o.nombre + ' · ' + money(o.saldo)); }, async () => { await del('cuentas', c.id); push('Cuenta borrada', c.nombre, [['Deshacer', () => put('cuentas', c)]]); }); }
     if (d.deuEdit) { const x = S.deudas.find(y => y.id === d.deuEdit); if (x) formSheet('Editar deuda', [{k:'nombre', label:'Nombre', v: x.nombre}, {k:'saldo', label:'Saldo', type:'money', v: x.saldo}, {k:'tasa', label:'Interés mensual (%)', type:'n', v: x.tasa}, {k:'cuota', label:'Cuota mensual', type:'money', v: x.cuota}], async o => { await put('deudas', {...x, ...o}); push('Deuda actualizada', o.nombre + ' · ' + money(o.saldo)); }, async () => { await del('deudas', x.id); push('Deuda borrada', x.nombre, [['Deshacer', () => put('deudas', x)]]); }); }
@@ -789,6 +793,50 @@ $('#csv').addEventListener('click', async () => {
   if (!dl) { warn('La descarga no está disponible en esta vista.'); return; }
   try { await dl.save({filename: 'mis-finanzas-' + today() + '.csv', data}); push('Archivo listo', S.movs.length + ' movimientos exportados'); } catch (err) { if (!err || err.code !== 'dismissed') warn('No se pudo descargar el archivo.'); }
 });
+
+// ================= informe del mes =================
+function openReport(k) {
+  W = null;
+  const s = stats(k), p = stats(addM(k, -1)), mn = MESL[+k.slice(5) - 1], pmn = MESL[+addM(k, -1).slice(5) - 1];
+  const ms = inMonth(k), gs = ms.filter(m => m.tipo === 'gasto'), is = ms.filter(m => m.tipo === 'ingreso');
+  const pc = Object.fromEntries(group(inMonth(addM(k, -1)).filter(m => m.tipo === 'gasto'), 'cat'));
+  const cats = group(gs, 'cat'), srcs = group(is, 'cat');
+  const e = ms.filter(m => m.ambito === 'empresa'), util = sum(e, 'ingreso') - sum(e, 'gasto'), casa = sum(ms.filter(m => m.ambito !== 'empresa'), 'gasto');
+  const big = [...gs].sort((a, b) => (+b.monto || 0) - (+a.monto || 0))[0];
+  const over = cats.filter(([c, v]) => +budgets[c] && v > budgets[c]);
+  const chg = (a, b) => !b ? '' : `<span class="delta ${a <= b ? 'good' : 'bad'}">${a > b ? '▲' : '▼'} ${Math.abs((a - b) / b * 100).toFixed(0)}%</span>`;
+  const f = freedom(); const saved = S.informes.find(x => x.id === k);
+  const row = (l, r) => `<div class="li"><div>${l}</div><b class="amt">${r}</b></div>`;
+  const sec = (t, body) => `<h3 style="margin:22px 0 6px">${t}</h3><div class="list">${body}</div>`;
+  let h = head('Informe de ' + mn + ' ' + k.slice(0, 4), 0, 0);
+  if (!ms.length) { openSheet(h + '<div class="empty">No hay movimientos en este mes.</div>'); return; }
+  h += `<div class="sum"><span class="mute small">${s.n >= 0 ? 'Te quedaron' : 'Gastaste de más'}</span><b class="amt">${esc(money(Math.abs(s.n)))}</b><span class="small">${s.i ? 'Ahorraste el ' + Math.round(s.r * 100) + '% de lo que entró' : 'No registraste ingresos'}${p.i || p.g ? ` · en ${pmn} fue ${esc(short(p.n))}` : ''}</span></div>`;
+  h += `<div class="tiles"><div class="tile"><span>Entró</span><b>${esc(short(s.i))}</b>${p.i ? `<span class="delta ${s.i >= p.i ? 'good' : 'bad'}">${s.i >= p.i ? '▲' : '▼'} ${Math.abs((s.i - p.i) / p.i * 100).toFixed(0)}% vs ${pmn}</span>` : ''}</div><div class="tile"><span>Salió</span><b>${esc(short(s.g))}</b>${p.g ? `<span class="delta ${s.g <= p.g ? 'good' : 'bad'}">${s.g > p.g ? '▲' : '▼'} ${Math.abs((s.g - p.g) / p.g * 100).toFixed(0)}% vs ${pmn}</span>` : ''}</div></div>`;
+  h += sec('En qué se fue', cats.slice(0, 6).map(([c, v]) => row(`${esc(c)}<small>${Math.round(v / (s.g || 1) * 100)}% del gasto ${chg(v, pc[c] || 0)}</small>`, esc(short(v)))).join('') || '<div class="empty">Sin gastos.</div>');
+  if (over.length) h += sec('Te pasaste del presupuesto', over.map(([c, v]) => row(`${esc(c)}<small>presupuesto ${esc(short(budgets[c]))}</small>`, '+' + esc(short(v - budgets[c])))).join(''));
+  h += sec('De dónde entró', srcs.map(([c, v]) => row(`${esc(c)}<small>${Math.round(v / (s.i || 1) * 100)}% de lo que entró</small>`, esc(short(v)))).join('') || '<div class="empty">Sin ingresos.</div>');
+  h += sec('Casa y empresa', row('Utilidad de la empresa', esc(short(util))) + row('Gastos de la casa', esc(short(casa))) + (big ? row(`Gasto más grande<small>${esc(big.nota || big.cat)} · ${esc(dlab(big.fecha))}</small>`, esc(short(+big.monto))) : ''));
+  h += sec('Hacia tu meta', row('Patrimonio neto hoy', esc(short(f.start))) + (f.obj ? row(`Necesitas guardar al mes<small>para ${esc(short(f.obj))} a los ${esc(cfg.meta)}</small>`, esc(short(f.need))) + row(`Guardaste en ${mn}`, `<span class="${s.n >= f.need ? '' : 'late'}">${esc(short(s.n))}</span>`) : row('Meta de patrimonio', 'sin definir')) + (S.deudas.length ? row('Deudas pendientes', esc(short(totalDeuda()))) : ''));
+  h += `<h3 style="margin:22px 0 6px">Qué dice Claude</h3><div class="ai" id="repAi">${saved ? esc(saved.texto) : ''}</div>${sample ? `<button class="pri" id="repGo" type="button" style="margin-top:10px">${saved ? 'Analizar de nuevo' : 'Pedir análisis'}</button>` : ''}`;
+  openSheet(h);
+  const go = $('#repGo'); if (!go) return;
+  go.addEventListener('click', async () => {
+    const out = $('#repAi'); go.disabled = true; out.textContent = 'Pensando…';
+    const data = {mes: k, entro: Math.round(s.i), salio: Math.round(s.g), quedo: Math.round(s.n), mesAnterior: {entro: Math.round(p.i), salio: Math.round(p.g)}, gastosPorCategoria: cats, gastosMesAnterior: pc, presupuestos: budgets, ingresosPorFuente: srcs, utilidadEmpresa: Math.round(util), gastosCasa: Math.round(casa), patrimonioNeto: Math.round(f.start), metaPatrimonio: cfg.obj, edad: cfg.edad, edadMeta: cfg.meta, necesitaGuardarAlMes: Math.round(f.need), deudas: S.deudas.map(d => ({nombre: d.nombre, saldo: +d.saldo, interesMensual: +d.tasa}))};
+    const prompt = `Eres el asesor financiero de un técnico de refrigeración de 27 años en Medellín, Colombia, casado y con un hijo, que quiere libertad financiera a los 30 con su empresa (Vortice E&C), cuentas de Instagram y proyectos digitales.
+Cierre del mes ${k} (pesos colombianos, JSON): ${JSON.stringify(data)}
+Escribe el informe del mes en español de Colombia, para leer en el celular, sin markdown ni tablas, máximo 140 palabras:
+1. Cómo le fue en una frase, con números.
+2. Lo que mejoró y lo que empeoró frente al mes anterior.
+3. Tres metas concretas para el mes siguiente, con montos.
+No inventes cifras; si faltan datos, dilo en una línea.`;
+    let txt = '';
+    try { await sample(prompt, {modelTier: 'default', cache: false, onText: ({text}) => { txt = text; out.textContent = text; }}); if (txt) { await put('informes', {id: k, texto: txt, creado: Date.now()}); go.textContent = 'Analizar de nuevo'; } }
+    catch (err) { out.textContent = err && err.code === 'rate_limited' ? 'Demasiadas consultas seguidas. Intenta en unos minutos.' : 'No se pudo hacer el análisis ahora.'; if (err && err.code === 'not_granted') sample = null; }
+    finally { go.disabled = false; }
+  });
+}
+$('#repBtn').addEventListener('click', () => openReport(viewM));
 
 // ================= análisis con Claude =================
 $('#aiGo').addEventListener('click', async () => {

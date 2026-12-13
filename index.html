@@ -7,7 +7,7 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500..900;1,700..900&family=Manrope:wght@400..800&family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,500..900;1,62..125,500..900&family=Manrope:wght@400..800&family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE app de reservas moderna para una barbería premium
    IDEA una app de cliente tipo tarjeta de lealtad: superficies redondeadas, acento metálico, todo personalizable
@@ -253,10 +253,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .bh-pic img.cut{inset:auto 0 0 0;height:94%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 18px 30px rgb(0 0 0/.45))}
 .bh-pic img.cut-right{object-position:right bottom}.bh-pic img.cut-left{object-position:left bottom;left:16%;width:84%}
 .bh-slide.is-cut::before{bottom:6%;-webkit-text-stroke:0;color:color-mix(in srgb,var(--bg) 30%,transparent);opacity:1}
-.bh-slide.is-cut .bh-name{bottom:70px}
+.bh-name{bottom:70px!important}
+.bh-name,.bh h2,.bh-pager button,.bh-cta,#intro .in-t,.bh-slide::before{font-stretch:80%!important}
+.bh-pic img:not(.cut){filter:saturate(1.05) contrast(1.04)}
+.bh-slide:not(.is-cut) .bh-pic::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 85% 75% at 58% 40%,transparent 45%,color-mix(in srgb,var(--bg) 70%,transparent) 85%,var(--bg) 110%),linear-gradient(180deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent 35%)}
+.bh-slide .bh-cap{left:18px;right:auto;bottom:18px;text-align:left;font-style:italic;font-weight:600;padding-bottom:8px;background:linear-gradient(var(--ink),var(--ink)) left bottom/28px 2px no-repeat}
 .bh-slide.is-cut .bh-cap{left:18px;right:auto;bottom:18px;text-align:left;font-style:italic;font-weight:600;padding-bottom:8px;background:linear-gradient(var(--ink),var(--ink)) left bottom/28px 2px no-repeat}
 .bh-slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 88%,transparent));pointer-events:none}
-.bh-name{position:absolute;left:6px;top:14px;bottom:14px;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);font:900 italic min(17vw,96px,calc((var(--h) - 100px) / var(--n) / .74))/1 var(--fd),sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--ink);text-shadow:0 2px 14px rgb(0 0 0/.18);white-space:nowrap;overflow:hidden;text-align:right}
+.bh-name{position:absolute;left:6px;top:14px;bottom:14px;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);font:900 italic min(19vw,110px,calc((var(--h) - 100px) / var(--n) / .6))/1 var(--fd),sans-serif;text-transform:uppercase;letter-spacing:.005em;color:var(--ink);text-shadow:0 2px 18px rgb(0 0 0/.55);white-space:nowrap;overflow:hidden;text-align:right}
 .bh-cap{position:absolute;right:16px;bottom:14px;z-index:2;color:var(--ink);font-size:14px;font-weight:500;text-align:right}
 .bh-slide .fav{left:auto;right:12px;top:12px}
 .bh h2{text-align:left;margin:4px 0 0;text-transform:uppercase;font-style:italic;font-weight:900}

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="img/logo.jpg">
 <meta name="theme-color" content="#0b0b0c">
+<meta name="description" content="The Brothers hub barber, barbería en Buenos Aires, Medellín. Reserva tu cita en línea en 1 minuto: elige barbero, día y hora.">
+<link rel="canonical" href="https://thebrothershub.pages.dev/">
+<meta property="og:url" content="https://thebrothershub.pages.dev/">
 <meta property="og:title" content="The Brothers hub barber">
 <meta property="og:description" content="Reserva tu cita en 1 minuto">
 <meta property="og:image" content="img/portada.jpg">
@@ -423,7 +426,7 @@ svg.art *{vector-effect:non-scaling-stroke}
   <nav class="nav" aria-label="Secciones">
     <a href="#servicios">Servicios</a><a href="#barberos">Barberos</a><a href="#recorrido">Recorrido</a><a href="#ubicacion">Ubicación</a><a href="#reservar" class="btn">Reservar</a>
   </nav>
-  <button class="acct" id="acctBtn" aria-haspopup="menu" aria-expanded="false"></button>
+  <button class="acct" id="acctBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Mi cuenta"></button>
 </div><div class="menu" id="acctMenu" role="menu" hidden></div></header>
 <main id="app"></main>
 <nav class="tabbar" id="tabbar" aria-label="Navegación"></nav>
@@ -475,7 +478,7 @@ const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=p
 function themeOf(c){const t=c.theme||{};return{preset:PRESETS[t.preset]?t.preset:'noir',accent:t.accent||'',font:FONTS[t.font]?t.font:'moderna',radius:RADII[t.radius]?t.radius:'suave'}}
 function applyTheme(c){const t=themeOf(c),P=PRESETS[t.preset],F=FONTS[t.font];const acc=t.accent||P.accent;const s=document.documentElement.style;
   ['bg','surface','surface2','line','ink','soft'].forEach(k=>s.setProperty('--'+k,P[k]));
-  s.setProperty('--accent',acc);s.setProperty('--on-accent',lum(acc)>.42?'#121212':'#ffffff');s.setProperty('--r',RADII[t.radius][1]+'px');
+  s.setProperty('--accent',acc);s.setProperty('--on-accent',(lum(acc)+.05)/.056>1.05/(lum(acc)+.05)?'#121212':'#ffffff');s.setProperty('--r',RADII[t.radius][1]+'px');
   s.setProperty('--fd',`"${F.d}"`);s.setProperty('--ft',`"${F.t}"`);s.setProperty('--dw',F.w);s.setProperty('--dt',F.tt);s.setProperty('--dls',F.ls);s.colorScheme=P.dark?'dark':'light';
   ['--red','--ok','--warn','--blue'].forEach((k,i)=>s.setProperty(k,P.dark?['#f0705e','#5fcf8f','#f2b84b','#79a8ff'][i]:['#c83a28','#1d8a4e','#a86400','#2a5fc7'][i]))}
 
@@ -586,6 +589,19 @@ const sysNote=(t,b)=>{try{if('Notification' in window&&Notification.permission==
 function writeErr(e){const c=e&&e.code;if(c==='invalid_argument')toast('Sin permiso','Tu acceso no permite este cambio.');else if(c==='quota_exceeded')toast('Espacio lleno','Se alcanzó el límite de datos.');else toast('No se guardó','Revisa tu conexión e intenta de nuevo.')}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Sin espacio','No se pudo guardar en este navegador.')}}
 const strip=a=>{const o={...a};Object.keys(o).forEach(k=>k[0]==='_'&&delete o[k]);return o};
+const RANGO={dur:[10,70],price:[10000,90000]};
+const clampN=(v,[a,b])=>Math.min(b,Math.max(a,v));
+function fixDur(v){v=Number(v)||30;while(v>RANGO.dur[1]&&v/10>=RANGO.dur[0])v/=10;return Math.round(clampN(v,RANGO.dur)/5)*5}
+function fixPrice(v){v=Number(v)||0;while(v>RANGO.price[1]&&v/10>=RANGO.price[0])v/=10;if(v>0&&v<1000)v*=100;return Math.round(clampN(v,RANGO.price)/1000)*1000}
+function normSvc(x){const d=fixDur(x.dur),pr=fixPrice(x.price);return Number(x.dur)!==d||Number(x.price)!==pr?{...x,dur:d,price:pr,_fix:{dur:x.dur,price:x.price}}:x}
+let svcFixing=false;
+async function autoFixSvc(){if(svcFixing||!isMaster()||!store)return;const l=D.services.filter(x=>x._fix);if(!l.length)return;svcFixing=true;
+  try{for(const x of l){const{_fix,...c}=x;await put('services',c)}toast(`Ajustamos ${l.length} ${l.length===1?'servicio':'servicios'}`,l.map(x=>`${x.name}: ${x.dur} min · $${Number(x.price).toLocaleString('es-CO')}`).join(' · ')+'. Revísalos en Servicios.')}catch(e){}svcFixing=false}
+function seoLD(){try{if(!SBC)return;const c=D.cfg,u=siteUrl()||location.origin+'/';const ld={'@context':'https://schema.org','@type':'HairSalon',name:c.shop,description:c.slogan||'',url:u,telephone:c.whatsapp||c.phone||undefined,image:imgSrc(c.heroPhoto)?new URL(imgSrc(c.heroPhoto),location.href).href:undefined,
+    address:c.address?{'@type':'PostalAddress',streetAddress:c.address,addressLocality:c.city||'Medellín',addressCountry:'CO'}:undefined,priceRange:'$$',
+    openingHoursSpecification:(c.hours||[]).map((h,i)=>h&&!h.closed&&h.open?{'@type':'OpeningHoursSpecification',dayOfWeek:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i],opens:h.open,closes:h.close}:null).filter(Boolean)};
+  let el=document.getElementById('ld');if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='ld';document.head.append(el)}el.textContent=JSON.stringify(ld);
+  const md=document.querySelector('meta[name=description]');if(md&&c.slogan)md.content=`${c.shop}: ${c.slogan}. Reserva tu cita en línea en 1 minuto.`}catch(e){}}
 async function put(list,obj){const{id,...body}=strip(obj);const i=D[list].findIndex(x=>x.id===id);if(i<0)D[list].push(obj);else D[list][i]=obj;
   if(!store)return saveLocal();try{await store.collection(list).doc(id).set(body)}catch(e){writeErr(e)}}
 async function del(list,id){D[list]=D[list].filter(x=>x.id!==id);if(!store)return saveLocal();try{await store.collection(list).doc(id).delete()}catch(e){writeErr(e)}}
@@ -645,15 +661,15 @@ async function boot(){
     s=store}
   if(!C&&!SBC){clearTimeout(timer);mode='local';isAdmin=!/^https?:$/.test(location.protocol)||/[?&]admin\b/.test(location.search);me='local';
     try{const l=JSON.parse(LS.get(KEY));if(l&&l.cfg)D={...D,...l,cfg:{...clone(DEF),...l.cfg,theme:{...DEF.theme,...(l.cfg.theme||{})},sections:{...DEF.sections,...(l.cfg.sections||{})}}}}catch(e){}
-    D.roles={...clone(DEFR),...(D.roles||{})};D.finance=D.finance||[];rolesReady=true;D.mine=D.bookings.local||[];seen.appts=seen.bookings=1;applyTheme(D.cfg);render();maybeLogin();setTimeout(maybeGreet,800);return}
+    D.roles={...clone(DEFR),...(D.roles||{})};D.finance=D.finance||[];rolesReady=true;D.services=(D.services||[]).map(normSvc);D.mine=D.bookings.local||[];seen.appts=seen.bookings=1;applyTheme(D.cfg);render();maybeLogin();setTimeout(maybeGreet,800);return}
   if(!s){clearTimeout(timer);mode='guest';canWrite=false;render();maybeLogin();return}
   store=s;
   if(!SBC)try{isAdmin=u?!!(await u.canEdit()):false;me=u?await u.id():null;const w=u?await u.can('data.write'):null;canWrite=w!==false&&!!me;const v=u?await u.me():null;if(v)meInfo={name:v.name||'',avatarUrl:v.avatarUrl||''}}catch(e){}
   try{assets=isAdmin&&C?await C.use('assets'):null}catch(e){}
   const live=snap=>{if(!snap.metadata.fromCache&&mode!=='live'){clearTimeout(timer);mode='live'}};
   const fail=()=>{clearTimeout(timer);mode='error';refresh()};
-  store.doc('config/shop').onSnapshot(d=>{if(d.exists){const c=d.data();D.cfg={...clone(DEF),...c,theme:{...DEF.theme,...(c.theme||{})},sections:{...DEF.sections,...(c.sections||{})}};if(!c.theme&&c.accent&&c.accent!=='#c9a45c')D.cfg.theme.accent=c.accent}if(!st.draft)applyTheme(D.cfg);live(d);refresh()},fail);
-  ['barbers','services','gallery','busy','products'].forEach(l=>store.collection(l).onSnapshot(q=>{D[l]=q.docs.map(d=>({...d.data(),id:d.id}));live(q);refresh()},fail));
+  store.doc('config/shop').onSnapshot(d=>{if(d.exists){const c=d.data();D.cfg={...clone(DEF),...c,theme:{...DEF.theme,...(c.theme||{})},sections:{...DEF.sections,...(c.sections||{})}};if(!c.theme&&c.accent&&c.accent!=='#c9a45c')D.cfg.theme.accent=c.accent}if(!st.draft)applyTheme(D.cfg);seoLD();live(d);refresh()},fail);
+  ['barbers','services','gallery','busy','products'].forEach(l=>store.collection(l).onSnapshot(q=>{D[l]=q.docs.map(d=>({...d.data(),id:d.id}));if(l==='services')D.services=D.services.map(normSvc);live(q);refresh()},fail));
   if(me){let first=true;store.collection('bookings').doc(me).onSnapshot(d=>{const x=d.exists?d.data():{};D.mine=(x.items||[]).map(y=>({...y}));D.profile=x.profile?{...x.profile}:null;if(!isAdmin)D.bookings={[me]:D.mine};refresh();if(first){first=false;maybeLogin()}},()=>maybeLogin())}
   else maybeLogin();
   if(isAdmin){store.doc('team/roles').onSnapshot(d=>{D.roles=d.exists?{...clone(DEFR),...d.data()}:clone(DEFR);rolesReady=true;refresh()},()=>{rolesReady=true;refresh()});
@@ -900,7 +916,7 @@ function greet(force){if(!isStaff())return;if(!force&&(bk.open||lg.open||$('#dlg
   const nx=p.hoy[0];sysNote(`Tienes ${p.n} ${pl}`,nx?`La próxima: ${apptName(nx)} a las ${nx.time}`:'Abre la agenda para revisarlas.');
   alarm(`Tienes ${p.n} ${pl}.${nx?` La próxima es a las ${hora(nx.time)}, con ${apptName(nx)}.`:p.cerrar.length?' Marca si las atendiste.':''}`)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60e3&&greetedAt){greetedAt=0;maybeGreet()}});
-function checkReminders(){if(!isAdmin||role()==='pending')return;maybeGreet();const now=new Date();let ch=false;
+function checkReminders(){if(!isAdmin||role()==='pending')return;maybeGreet();autoFixSvc();const now=new Date();let ch=false;
   toClose().forEach(a=>{const k='att|'+a.id;if(reminded[k]||now-endOf(a)>6*3600e3)return;const t=`${apptName(a)} · ${byId('services',a.serviceId).name} de las ${a.time}`;toast('¿Atendiste esta cita?',t);sysNote('¿Atendiste esta cita?',t);if(greetedAt&&Date.now()-greetedAt>5000)alarm(`¿Atendiste la cita de ${apptName(a)}?`);reminded[k]=1;ch=true});
   allAppts().filter(a=>isMaster()||a.barberId===myBarber()).forEach(a=>{if(reminded[remKey(a)]||!Number(a.remind)||!ACTIVE.includes(a.status))return;const at=when(a)-a.remind*60000;
     if(now>=at&&now<when(a)){const t=`${apptName(a)} · ${byId('services',a.serviceId).name} a las ${a.time} con ${byId('barbers',a.barberId).name}`;toast('Recordatorio de cita',t);sysNote('Recordatorio de cita',t);alarm(`Recordatorio. ${apptName(a)} a las ${hora(a.time)}.`);reminded[remKey(a)]=1;ch=true}});
@@ -964,7 +980,7 @@ function pAlertas(){const al=computeAlerts();const perm='Notification' in window
   <section class="box"><h3>Historial</h3>${D.log.slice(0,15).map(l=>`<div class="alert ${esc(l.kind)}"><div>${esc(l.text)}<small>${new Date(l.at).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})}</small></div></div>`).join('')||'<p class="note">Sin eventos.</p>'}</section></aside></div>`}
 const photoBtn=(list,id,field,label)=>assets||!store||SBC?`<label class="btn ghost sm" style="cursor:pointer">${label||'Subir foto'}<input type="file" accept="image/*" hidden data-up="${list}" data-id="${esc(id||'')}" data-f="${field}"></label>`:'<span class="note">Las fotos las suben los editores.</span>';
 function pServicios(){return `<section class="box"><div class="row"><h3 style="margin:0">Servicios</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="services">+ Servicio</button></div>
-  ${sortBy(D.services,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="services" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="services" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Minutos<input type="number" min="5" step="5" data-l="services" data-id="${esc(s.id)}" data-f="dur" value="${Number(s.dur)}"></label><label>Precio<input type="number" min="0" data-l="services" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="services" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="services" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('services',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="services" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')}
+  ${sortBy(D.services,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="services" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="services" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Minutos <small class="note">(10 a 70)</small><input type="number" min="10" max="70" step="5" inputmode="numeric" data-l="services" data-id="${esc(s.id)}" data-f="dur" value="${Number(s.dur)}"></label><label>Precio <small class="note">($10.000 a $90.000)</small><input type="number" min="10000" max="90000" step="1000" inputmode="numeric" data-l="services" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="services" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="services" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('services',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="services" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')}
   <p class="note">Los cambios se guardan al salir de cada campo y se ven al instante en el sitio.</p></section>`}
 function pProductos(){return `<section class="box"><div class="row"><h3 style="margin:0">Productos</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="products">+ Producto</button></div><p class="note">Aparecen en la sección «Productos» del sitio con el botón «Pedir por WhatsApp».</p>
   ${sortBy(D.products,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="products" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="products" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Precio<input type="number" min="0" data-l="products" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="products" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="products" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('products',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="products" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')||'<p class="empty">Aún no hay productos.</p>'}</section>`}
@@ -1137,7 +1153,7 @@ function saveBkData(){const n=$('#bkName').value.trim(),p=$('#bkPhone').value.tr
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;const A=()=>allAppts().find(x=>x.id===id);
   switch(act){
-  case 'lgEnter':LS.set('barberia-sesion','1');if(profileOk()){closeLogin();toast('¡Hola!',myName()?myName().split(' ')[0]+', qué bueno verte.':'');render();if(lg.after){lg.after=false;wizOpen()}}else{lg.step=1;renderLogin()}break;
+  case 'lgEnter':LS.set('barberia-sesion','1');if(SBC&&!isAdmin)lg.after=true;if(profileOk()){closeLogin();toast('¡Hola!',myName()?myName().split(' ')[0]+', qué bueno verte.':'');render();if(lg.after){lg.after=false;wizOpen()}}else{lg.step=1;renderLogin()}break;
   case 'lgGuest':lg.after=false;closeLogin();break;
   case 'lgSkip':lg.after=false;closeLogin();render();break;
   case 'lgOpen':st.menu=false;openLogin(loggedIn()?1:0);break;
@@ -1229,7 +1245,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   else if(t.dataset.up){const f=t.files[0];const lab=t.closest('label');if(lab&&lab.firstChild)lab.firstChild.textContent='Subiendo…';
     try{const src=await upload(f);if(t.dataset.up==='cfg'){D.cfg[t.dataset.f]=src;if(st.draft)st.draft[t.dataset.f]=src;await saveCfg()}else{const x=D[t.dataset.up].find(y=>y.id===t.dataset.id);await put(t.dataset.up,{...x,[t.dataset.f]:src})}toast('Imagen guardada','Ya se ve en el sitio.')}
     catch(err){toast('No se subió la imagen',err&&err.code==='not_granted'?'Solo los editores pueden subir imágenes.':'Usa una imagen JPG o PNG de menos de 20 MB.')}render()}
-  else if(t.dataset.l&&t.dataset.f){const x=D[t.dataset.l].find(y=>y.id===t.dataset.id);if(!x)return;put(t.dataset.l,{...x,[t.dataset.f]:t.type==='number'?Number(t.value):t.value});if(t.tagName==='SELECT')render()}
+  else if(t.dataset.l&&t.dataset.f){const x=D[t.dataset.l].find(y=>y.id===t.dataset.id);if(!x)return;let v=t.type==='number'?Number(t.value):t.value;if(t.dataset.l==='services'&&(t.dataset.f==='dur'||t.dataset.f==='price')){const r=RANGO[t.dataset.f],c=t.dataset.f==='dur'?Math.round(clampN(v,r)/5)*5:Math.round(clampN(v,r)/1000)*1000;if(c!==v){t.value=c;toast('Valor ajustado',t.dataset.f==='dur'?`La duración va de ${r[0]} a ${r[1]} minutos.`:`El precio va de $${r[0].toLocaleString('es-CO')} a $${r[1].toLocaleString('es-CO')}.`)}v=c}const{_fix,...xx}=x;put(t.dataset.l,{...xx,[t.dataset.f]:v});if(t.tagName==='SELECT')render()}
   else if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d.cfg&&!d.appts)throw 0;$('#sMsg').innerHTML='<p class="msg">Importando…</p>';
     if(d.cfg){D.cfg={...clone(DEF),...d.cfg,theme:{...DEF.theme,...(d.cfg.theme||{})},sections:{...DEF.sections,...(d.cfg.sections||{})}};await saveCfg();applyTheme(D.cfg)}if(d.roles&&isMaster()){D.roles={...clone(DEFR),...d.roles};await saveRoles()}for(const l of ['barbers','services','gallery','products','clients','appts','finance'])for(const x of(d[l]||[]))if(x&&x.id){await put(l,x);if(l==='appts')await syncBusy(x)}
     toast('Importado','Respaldo cargado.');render()}catch(err){$('#sMsg').innerHTML='<p class="msg err">El archivo no es un respaldo válido.</p>'}}});

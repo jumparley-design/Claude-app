@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis finanzas</title>
 <meta name="claude:search" content="App personal de finanzas para registrar ingresos, gastos y pendientes tocando un micrófono o en pasos simples con un teclado numérico, con aviso de confirmación. Tiene panel con gráficas por mes y categoría, cuentas, deudas, gastos fijos, presupuestos, metas, tareas de pareja y proyección de libertad financiera. Parecida a un registro de gastos o control de presupuesto.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#151311">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -173,6 +179,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
       <input type="file" id="photoIn" accept="image/*" hidden>
     </div>
   </div>
+  <div id="repBox"></div>
   <div id="fijosBox"></div>
   <div id="alertBox"></div>
   <h2>Últimos movimientos</h2>
@@ -198,11 +205,13 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
   </div>
   <h2>Casa y empresa</h2>
   <div class="tiles" id="amb"></div>
-  <div class="row" style="margin-top:18px"><button id="csv" type="button">Exportar a Excel (CSV)</button></div>
+  <div class="row" style="margin-top:18px"><button class="ink" id="repBtn" type="button">Ver informe del mes</button><button id="csv" type="button">Exportar a Excel (CSV)</button></div>
+  <div class="card" id="backupBox" hidden style="margin-top:14px"><h3>Copia de seguridad</h3><p class="note" id="bkNote" style="margin:6px 0 12px">En esta versión tus datos viven solo en este celular. Descarga una copia cada semana y guárdala en tu correo o en la nube.</p><div class="row"><button class="ink" id="bkOut" type="button">Descargar copia</button><button id="bkIn" type="button">Restaurar copia</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div></div>
 </section>
 
 <!-- PLAN -->
 <section id="plan" hidden>
+  <div class="card" id="acctBox" hidden style="padding:6px 16px;margin-bottom:12px"></div>
   <div class="top"><div><div class="eyebrow">Plan</div><h1>Libertad financiera</h1></div></div>
   <div class="card">
     <div style="font-size:clamp(22px,5.6vw,32px);font-weight:800;line-height:1.1" id="fTitle"></div>
@@ -274,6 +283,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
 <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
 <div class="push" id="push" role="status" aria-live="polite"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div><div><b id="pushT"></b><span id="pushD"></span></div><div class="acts" id="pushA"></div></div>
 
+<script src="config.js"></script>
 <script>
 {
 // ================= utilidades =================
@@ -305,8 +315,8 @@ const KWI = [[/plan|mantenimiento mensual|contrato/, 'Planes de mantenimiento'],
 const REVIEW = ['Mirar el panel juntos: qué entró y qué salió','Registrar lo que faltó de la semana','Repartir las tareas de la semana (quién hace qué)','Agendar los pagos y cobros de la semana','Separar el ahorro antes de gastar'];
 
 // ================= estado =================
-const COLS = ['movs','pends','goals','cuentas','deudas','fijos'];
-const S = {movs:[], pends:[], goals:[], cuentas:[], deudas:[], fijos:[]};
+const COLS = ['movs','pends','goals','cuentas','deudas','fijos','informes'];
+const S = {movs:[], pends:[], goals:[], cuentas:[], deudas:[], fijos:[], informes:[]};
 let cfg = {edad:27, meta:30, obj:0, act:0, ren:8};
 let budgets = {}, review = {done:[]};
 let db = null, sample = null, dict = null, dl = null, local = false;
@@ -662,6 +672,8 @@ function render() {
   $('#trio').innerHTML = `<div><span>Entró en ${MESL[+cur.slice(5) - 1]}</span><b>${short(s.i)}</b></div><div><span>Salió</span><b>${short(s.g)}</b></div><div><span>${S.cuentas.length ? 'Quedó este mes' : 'Ahorro'}</span><b>${S.cuentas.length ? short(s.n) : Math.round(s.r * 100) + '%'}</b></div>`;
   // fijos pendientes
   const fp = fijosPend();
+  const pm = addM(cur, -1), dnum = +t.slice(8);
+  $('#repBox').innerHTML = dnum <= 10 && inMonth(pm).length ? `<button class="li card" data-report="${pm}" type="button" style="margin-top:14px;padding:14px 18px;border-radius:20px"><div><b>Tu informe de ${MESL[+pm.slice(5) - 1]} está listo</b><small>Qué entró, qué salió, en qué se fue y cómo vas hacia la meta</small></div><span class="tag">Ver</span></button>` : '';
   $('#fijosBox').innerHTML = fp.length ? `<h2>Fijos de ${MESL[+cur.slice(5) - 1]} por registrar</h2><div class="card" style="padding:6px 16px"><div class="list">${fp.map(f => `<div class="li"><div>${esc(f.nombre)}<small>${f.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'} · día ${esc(f.dia || 1)} · ${esc(f.cat)}</small></div><div class="row"><b class="amt">${esc(short(+f.monto))}</b><button class="x ink" data-regfijo="${esc(f.id)}" type="button">Registrar</button></div></div>`).join('')}</div></div>` : '';
   // alertas de presupuesto y pendientes vencidos
   const al = [];
@@ -763,6 +775,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.closest('#sheet') || b.closest('#push')) return; const d = b.dataset;
   try {
     if (d.edit) editMov(d.edit);
+    if (d.report) openReport(d.report);
     if (d.regfijo) { const f = S.fijos.find(x => x.id === d.regfijo); if (!f) return; const cur = ym(today()); const dim = new Date(+cur.slice(0, 4), +cur.slice(5, 7), 0).getDate(); await saveMovs([{id: 'fx_' + f.id + '_' + cur, tipo: f.tipo, monto: +f.monto, cat: f.cat, ambito: f.ambito || 'casa', cuenta: defCuenta(), fecha: cur + '-' + pad(Math.min(+f.dia || 1, dim)), nota: f.nombre, fijo: f.id, por: me, creado: Date.now()}]); }
     if (d.ctaEdit) { const c = S.cuentas.find(x => x.id === d.ctaEdit); if (c) formSheet('Ajustar ' + c.nombre, [{k:'nombre', label:'Nombre', v: c.nombre}, {k:'saldo', label:'¿Cuánto tiene hoy de verdad?', type:'money', v: saldo(c)}], async o => { const diff = o.saldo - saldo(c); await put('cuentas', {...c, nombre: o.nombre, inicial: (+c.inicial || 0) + diff}); push('Saldo ajustado', o.nombre + ' · ' + money(o.saldo)); }, async () => { await del('cuentas', c.id); push('Cuenta borrada', c.nombre, [['Deshacer', () => put('cuentas', c)]]); }); }
     if (d.deuEdit) { const x = S.deudas.find(y => y.id === d.deuEdit); if (x) formSheet('Editar deuda', [{k:'nombre', label:'Nombre', v: x.nombre}, {k:'saldo', label:'Saldo', type:'money', v: x.saldo}, {k:'tasa', label:'Interés mensual (%)', type:'n', v: x.tasa}, {k:'cuota', label:'Cuota mensual', type:'money', v: x.cuota}], async o => { await put('deudas', {...x, ...o}); push('Deuda actualizada', o.nombre + ' · ' + money(o.saldo)); }, async () => { await del('deudas', x.id); push('Deuda borrada', x.nombre, [['Deshacer', () => put('deudas', x)]]); }); }
@@ -786,9 +799,66 @@ $('#csv').addEventListener('click', async () => {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const rows = [['Fecha','Tipo','Monto','Categoría','Casa o empresa','Cuenta','Nota','Registró'].map(q).join(',')].concat([...S.movs].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map(m => [m.fecha, m.tipo, Math.round(+m.monto || 0), m.cat, m.ambito, cuentaName(m.cuenta), m.nota, m.por || ''].map(q).join(',')));
   const data = '﻿' + rows.join('\r\n');
-  if (!dl) { warn('La descarga no está disponible en esta vista.'); return; }
+  if (!dl) { if (local) { saveFile('mis-finanzas-' + today() + '.csv', data, 'text/csv'); return; } warn('La descarga no está disponible en esta vista.'); return; }
   try { await dl.save({filename: 'mis-finanzas-' + today() + '.csv', data}); push('Archivo listo', S.movs.length + ' movimientos exportados'); } catch (err) { if (!err || err.code !== 'dismissed') warn('No se pudo descargar el archivo.'); }
 });
+
+// ================= copia de seguridad (versión instalada) =================
+function saveFile(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); push('Archivo listo', name); }
+$('#bkOut').addEventListener('click', async () => { const name = 'copia-finanzas-' + today() + '.json', data = JSON.stringify({app: 'mis-finanzas', v: 2, ...S, cfg, budgets, review}); if (dl) { try { await dl.save({filename: name, data}); push('Copia lista', name); } catch (err) { if (!err || err.code !== 'dismissed') warn('No se pudo descargar.'); } } else saveFile(name, data, 'application/json'); });
+$('#bkIn').addEventListener('click', () => { $('#bkFile').value = ''; $('#bkFile').click(); });
+$('#bkFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try { const o = JSON.parse(await f.text()); if (!o || o.app !== 'mis-finanzas') throw 0;
+    if (!local) { if (!confirm('Esto agrega a tu cuenta los datos de la copia. ¿Seguir?')) return; let n = 0; push('Subiendo la copia…', 'No cierres la app'); for (const c of COLS) for (const x of (Array.isArray(o[c]) ? o[c] : [])) { if (x && x.id) { await put(c, x); n++; } } if (o.cfg) await putDoc('config/main', {...cfg, ...o.cfg}); if (o.budgets) await putDoc('config/budgets', o.budgets); push('Copia restaurada', n + ' registros en la nube'); return; }
+    if (!confirm('Esto reemplaza los datos de este celular por los de la copia. ¿Seguir?')) return;
+    COLS.forEach(c => S[c] = Array.isArray(o[c]) ? o[c] : []); cfg = {...cfg, ...(o.cfg || {})}; budgets = o.budgets || {}; review = o.review || review; saveLocal(); render(); push('Copia restaurada', S.movs.length + ' movimientos'); }
+  catch (err) { warn('Ese archivo no es una copia de Mis finanzas.'); }
+});
+
+// ================= informe del mes =================
+function openReport(k) {
+  W = null;
+  const s = stats(k), p = stats(addM(k, -1)), mn = MESL[+k.slice(5) - 1], pmn = MESL[+addM(k, -1).slice(5) - 1];
+  const ms = inMonth(k), gs = ms.filter(m => m.tipo === 'gasto'), is = ms.filter(m => m.tipo === 'ingreso');
+  const pc = Object.fromEntries(group(inMonth(addM(k, -1)).filter(m => m.tipo === 'gasto'), 'cat'));
+  const cats = group(gs, 'cat'), srcs = group(is, 'cat');
+  const e = ms.filter(m => m.ambito === 'empresa'), util = sum(e, 'ingreso') - sum(e, 'gasto'), casa = sum(ms.filter(m => m.ambito !== 'empresa'), 'gasto');
+  const big = [...gs].sort((a, b) => (+b.monto || 0) - (+a.monto || 0))[0];
+  const over = cats.filter(([c, v]) => +budgets[c] && v > budgets[c]);
+  const chg = (a, b) => !b ? '' : `<span class="delta ${a <= b ? 'good' : 'bad'}">${a > b ? '▲' : '▼'} ${Math.abs((a - b) / b * 100).toFixed(0)}%</span>`;
+  const f = freedom(); const saved = S.informes.find(x => x.id === k);
+  const row = (l, r) => `<div class="li"><div>${l}</div><b class="amt">${r}</b></div>`;
+  const sec = (t, body) => `<h3 style="margin:22px 0 6px">${t}</h3><div class="list">${body}</div>`;
+  let h = head('Informe de ' + mn + ' ' + k.slice(0, 4), 0, 0);
+  if (!ms.length) { openSheet(h + '<div class="empty">No hay movimientos en este mes.</div>'); return; }
+  h += `<div class="sum"><span class="mute small">${s.n >= 0 ? 'Te quedaron' : 'Gastaste de más'}</span><b class="amt">${esc(money(Math.abs(s.n)))}</b><span class="small">${s.i ? 'Ahorraste el ' + Math.round(s.r * 100) + '% de lo que entró' : 'No registraste ingresos'}${p.i || p.g ? ` · en ${pmn} fue ${esc(short(p.n))}` : ''}</span></div>`;
+  h += `<div class="tiles"><div class="tile"><span>Entró</span><b>${esc(short(s.i))}</b>${p.i ? `<span class="delta ${s.i >= p.i ? 'good' : 'bad'}">${s.i >= p.i ? '▲' : '▼'} ${Math.abs((s.i - p.i) / p.i * 100).toFixed(0)}% vs ${pmn}</span>` : ''}</div><div class="tile"><span>Salió</span><b>${esc(short(s.g))}</b>${p.g ? `<span class="delta ${s.g <= p.g ? 'good' : 'bad'}">${s.g > p.g ? '▲' : '▼'} ${Math.abs((s.g - p.g) / p.g * 100).toFixed(0)}% vs ${pmn}</span>` : ''}</div></div>`;
+  h += sec('En qué se fue', cats.slice(0, 6).map(([c, v]) => row(`${esc(c)}<small>${Math.round(v / (s.g || 1) * 100)}% del gasto ${chg(v, pc[c] || 0)}</small>`, esc(short(v)))).join('') || '<div class="empty">Sin gastos.</div>');
+  if (over.length) h += sec('Te pasaste del presupuesto', over.map(([c, v]) => row(`${esc(c)}<small>presupuesto ${esc(short(budgets[c]))}</small>`, '+' + esc(short(v - budgets[c])))).join(''));
+  h += sec('De dónde entró', srcs.map(([c, v]) => row(`${esc(c)}<small>${Math.round(v / (s.i || 1) * 100)}% de lo que entró</small>`, esc(short(v)))).join('') || '<div class="empty">Sin ingresos.</div>');
+  h += sec('Casa y empresa', row('Utilidad de la empresa', esc(short(util))) + row('Gastos de la casa', esc(short(casa))) + (big ? row(`Gasto más grande<small>${esc(big.nota || big.cat)} · ${esc(dlab(big.fecha))}</small>`, esc(short(+big.monto))) : ''));
+  h += sec('Hacia tu meta', row('Patrimonio neto hoy', esc(short(f.start))) + (f.obj ? row(`Necesitas guardar al mes<small>para ${esc(short(f.obj))} a los ${esc(cfg.meta)}</small>`, esc(short(f.need))) + row(`Guardaste en ${mn}`, `<span class="${s.n >= f.need ? '' : 'late'}">${esc(short(s.n))}</span>`) : row('Meta de patrimonio', 'sin definir')) + (S.deudas.length ? row('Deudas pendientes', esc(short(totalDeuda()))) : ''));
+  h += `<h3 style="margin:22px 0 6px">Qué dice Claude</h3><div class="ai" id="repAi">${saved ? esc(saved.texto) : ''}</div>${sample ? `<button class="pri" id="repGo" type="button" style="margin-top:10px">${saved ? 'Analizar de nuevo' : 'Pedir análisis'}</button>` : ''}`;
+  openSheet(h);
+  const go = $('#repGo'); if (!go) return;
+  go.addEventListener('click', async () => {
+    const out = $('#repAi'); go.disabled = true; out.textContent = 'Pensando…';
+    const data = {mes: k, entro: Math.round(s.i), salio: Math.round(s.g), quedo: Math.round(s.n), mesAnterior: {entro: Math.round(p.i), salio: Math.round(p.g)}, gastosPorCategoria: cats, gastosMesAnterior: pc, presupuestos: budgets, ingresosPorFuente: srcs, utilidadEmpresa: Math.round(util), gastosCasa: Math.round(casa), patrimonioNeto: Math.round(f.start), metaPatrimonio: cfg.obj, edad: cfg.edad, edadMeta: cfg.meta, necesitaGuardarAlMes: Math.round(f.need), deudas: S.deudas.map(d => ({nombre: d.nombre, saldo: +d.saldo, interesMensual: +d.tasa}))};
+    const prompt = `Eres el asesor financiero de un técnico de refrigeración de 27 años en Medellín, Colombia, casado y con un hijo, que quiere libertad financiera a los 30 con su empresa (Vortice E&C), cuentas de Instagram y proyectos digitales.
+Cierre del mes ${k} (pesos colombianos, JSON): ${JSON.stringify(data)}
+Escribe el informe del mes en español de Colombia, para leer en el celular, sin markdown ni tablas, máximo 140 palabras:
+1. Cómo le fue en una frase, con números.
+2. Lo que mejoró y lo que empeoró frente al mes anterior.
+3. Tres metas concretas para el mes siguiente, con montos.
+No inventes cifras; si faltan datos, dilo en una línea.`;
+    let txt = '';
+    try { await sample(prompt, {modelTier: 'default', cache: false, onText: ({text}) => { txt = text; out.textContent = text; }}); if (txt) { await put('informes', {id: k, texto: txt, creado: Date.now()}); go.textContent = 'Analizar de nuevo'; } }
+    catch (err) { out.textContent = err && err.code === 'rate_limited' ? 'Demasiadas consultas seguidas. Intenta en unos minutos.' : 'No se pudo hacer el análisis ahora.'; if (err && err.code === 'not_granted') sample = null; }
+    finally { go.disabled = false; }
+  });
+}
+$('#repBtn').addEventListener('click', () => openReport(viewM));
 
 // ================= análisis con Claude =================
 $('#aiGo').addEventListener('click', async () => {
@@ -817,15 +887,71 @@ const TABS = ['inicio', 'panel', 'plan', 'tareas', 'consejos'];
 function route() { const h = location.hash.slice(1); const cur = TABS.includes(h) ? h : 'inicio'; TABS.forEach(id => document.getElementById(id).hidden = id !== cur); document.querySelectorAll('.tabs a').forEach(a => { const on = a.getAttribute('href') === '#' + cur; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); window.scrollTo(0, 0); if (cur === 'panel') drawCols(); if (cur === 'plan') drawProj(); }
 addEventListener('hashchange', route);
 
+// ================= nube con Supabase (versión fuera de Claude) =================
+let supa = null, hogarId = null;
+function supaDb(sb, hogar) {
+  const data = {}, colL = {}, docL = {};
+  const get = c => data[c] || (data[c] = new Map());
+  const colSnap = c => ({docs: [...get(c)].map(([id, d]) => ({id, data: () => d}))});
+  const docSnap = (c, id) => ({exists: get(c).has(id), data: () => get(c).get(id)});
+  const emit = (c, id) => { (colL[c] || []).forEach(f => f(colSnap(c))); (docL[c + '/' + id] || []).forEach(f => f(docSnap(c, id))); };
+  const load = (async () => { for (let from = 0; ; from += 1000) { const {data: rows, error} = await sb.from('docs').select('col,id,data').eq('hogar', hogar).range(from, from + 999); if (error) throw error; rows.forEach(r => get(r.col).set(r.id, r.data)); if (rows.length < 1000) break; } })();
+  sb.channel('docs-' + hogar).on('postgres_changes', {event: '*', schema: 'public', table: 'docs', filter: 'hogar=eq.' + hogar}, p => {
+    if (p.eventType === 'DELETE') { const o = p.old || {}; if (o.col) { get(o.col).delete(o.id); emit(o.col, o.id); } }
+    else if (p.new && p.new.col) { get(p.new.col).set(p.new.id, p.new.data); emit(p.new.col, p.new.id); }
+  }).subscribe();
+  const split = path => { const i = path.indexOf('/'); return [path.slice(0, i), path.slice(i + 1)]; };
+  return {
+    collection: c => ({onSnapshot(cb, err) { (colL[c] = colL[c] || []).push(cb); load.then(() => cb(colSnap(c)), e => err && err(e)); }}),
+    doc: path => { const [c, id] = split(path); return {
+      async set(v) { const {error} = await sb.from('docs').upsert({hogar, col: c, id, data: v, updated_at: new Date().toISOString()}); if (error) throw error; get(c).set(id, v); emit(c, id); },
+      async delete() { const {error} = await sb.from('docs').delete().match({hogar, col: c, id}); if (error) throw error; get(c).delete(id); emit(c, id); },
+      onSnapshot(cb, err) { (docL[c + '/' + id] = docL[c + '/' + id] || []).push(cb); load.then(() => cb(docSnap(c, id)), e => err && err(e)); }
+    }; }
+  };
+}
+async function startSupa() {
+  try { const m = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'); supa = m.createClient(window.FIN_SUPA.url, window.FIN_SUPA.key); }
+  catch (e) { local = true; loadLocal(); render(); warn('Sin conexión. Vuelve a abrir la app cuando tengas internet.'); return; }
+  const {data: {session}} = await supa.auth.getSession();
+  if (!session) return loginSheet();
+  enterHogar();
+}
+function loginSheet(msg) {
+  W = null;
+  openSheet(`<div class="q" id="sheetTitle">Entra a tus finanzas</div><div class="stack" id="lg"><p class="mute" style="margin:0">Tus datos quedan guardados en la nube y los puedes ver desde cualquier celular.</p>${msg ? `<div class="late">${esc(msg)}</div>` : ''}<label>Correo<input id="lgE" type="email" autocomplete="email" inputmode="email"></label><label>Contraseña (mínimo 6)<input id="lgP" type="password" autocomplete="current-password"></label><button class="pri" id="lgIn" type="button" style="min-height:54px">Entrar</button><button id="lgUp" type="button">Crear cuenta nueva</button></div>`, () => setTimeout(() => { if (!hogarId) loginSheet(); }, 0));
+  const go = async up => {
+    const email = $('#lgE').value.trim(), password = $('#lgP').value; if (!email || password.length < 6) return loginSheet('Escribe tu correo y una contraseña de al menos 6 caracteres.');
+    document.querySelectorAll('#lg button').forEach(b => b.disabled = true);
+    const r = up ? await supa.auth.signUp({email, password}) : await supa.auth.signInWithPassword({email, password});
+    if (r.error) return loginSheet(up ? 'No se pudo crear la cuenta: ' + r.error.message : 'Correo o contraseña incorrectos.');
+    if (!r.data.session) return loginSheet('Te enviamos un correo para confirmar la cuenta. Confírmala y vuelve a entrar.');
+    sheetClose = null; closeSheet(); enterHogar();
+  };
+  $('#lgIn').addEventListener('click', () => go(false)); $('#lgUp').addEventListener('click', () => go(true));
+}
+async function enterHogar() {
+  const uid = (await supa.auth.getUser()).data.user?.id;
+  const {data, error} = await supa.from('miembros').select('hogar').eq('user_id', uid).limit(1);
+  if (error) return warn('No se pudo conectar con tu cuenta. Revisa tu conexión.');
+  if (!data.length) return hogarSheet();
+  connectHogar(data[0].hogar);
+}
+function hogarSheet(msg) {
+  openSheet(`<div class="q" id="sheetTitle">Tu hogar</div><div class="stack" id="hg"><p class="mute" style="margin:0">El hogar es donde se guardan las finanzas. Créalo tú, y tu esposa se une con el código.</p>${msg ? `<div class="late">${esc(msg)}</div>` : ''}<button class="pri" id="hgNew" type="button" style="min-height:54px">Crear mi hogar</button><label>¿Ya tienes un código?<input id="hgC" autocomplete="off" autocapitalize="characters" placeholder="Ej: 7F3A9C"></label><button id="hgJoin" type="button">Unirme con el código</button></div>`, () => setTimeout(() => { if (!hogarId) hogarSheet(); }, 0));
+  $('#hgNew').addEventListener('click', async () => { const {data, error} = await supa.rpc('crear_hogar'); if (error || !data) return hogarSheet('No se pudo crear. Intenta de nuevo.'); sheetClose = null; closeSheet(); connectHogar((Array.isArray(data) ? data[0] : data).id); });
+  $('#hgJoin').addEventListener('click', async () => { const c = $('#hgC').value.trim(); if (!c) return; const {data, error} = await supa.rpc('unirse_hogar', {c}); if (error || !data) return hogarSheet('Ese código no existe.'); sheetClose = null; closeSheet(); connectHogar(data); });
+}
+async function connectHogar(h) {
+  hogarId = h; db = supaDb(supa, h); attachDb();
+  const [{data: hg}, {data: u}] = await Promise.all([supa.from('hogares').select('codigo').eq('id', h).single(), supa.auth.getUser()]);
+  const box = $('#acctBox'); box.hidden = false;
+  box.innerHTML = `<div class="li"><div>Cuenta<small>${esc(u.user?.email || '')}</small></div><button class="x" id="acOut" type="button">Salir</button></div><div class="li"><div>Código del hogar<small>Compártelo con tu esposa para que vea y registre lo mismo</small></div><b class="amt">${esc(hg?.codigo || '')}</b></div>`;
+  $('#acOut').addEventListener('click', async () => { await supa.auth.signOut(); location.reload(); });
+}
+
 // ================= arranque =================
-render(); route();
-(async () => {
-  if (!window.claude || !claude.use) { local = true; loadLocal(); render(); warn('Abre esta app desde claude.ai para guardar en la nube. Por ahora se guarda solo en este equipo.'); $('#aiCard').style.display = 'none'; return; }
-  claude.use('dictation').then(d => { dict = d; setupDict(); }).catch(() => {});
-  claude.use('sample').then(async s => { sample = s; if (!s) { $('#aiCard').style.display = 'none'; return; } try { const l = await s.limits(); $('#photoBtn').hidden = !(l && l.images); } catch (e) {} }).catch(() => { $('#aiCard').style.display = 'none'; });
-  claude.use('downloads').then(x => { dl = x; if (!x) $('#csv').hidden = true; }).catch(() => { $('#csv').hidden = true; });
-  try { db = await claude.use('db'); } catch (e) { db = null; }
-  if (!db) { local = true; loadLocal(); render(); warn('No hay conexión con tu base de datos (¿sesión cerrada?). Lo que registres se guarda solo en este equipo.'); return; }
+function attachDb() {
   const timer = setTimeout(() => warn('Está tardando en cargar tus datos. Revisa tu conexión.'), 10000);
   const done = () => clearTimeout(timer);
   let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
@@ -833,6 +959,21 @@ render(); route();
   db.doc('config/main').onSnapshot(s => { if (s.exists) { cfg = {...cfg, ...s.data()}; later(); } }, () => {});
   db.doc('config/budgets').onSnapshot(s => { if (s.exists) { budgets = {...s.data()}; later(); } }, () => {});
   db.doc('revision/actual').onSnapshot(s => { if (s.exists) { review = {...s.data()}; later(); } }, () => {});
+}
+render(); route();
+(async () => {
+  if (!window.claude || !claude.use) {
+    $('#aiCard').style.display = 'none'; $('#backupBox').hidden = false;
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if (window.FIN_SUPA && window.FIN_SUPA.url && window.FIN_SUPA.key) { $('#bkNote').textContent = 'Tus datos están en la nube. Usa «Restaurar copia» para traer los datos que descargaste desde Claude.'; return startSupa(); }
+    local = true; loadLocal(); render(); return;
+  }
+  claude.use('dictation').then(d => { dict = d; setupDict(); }).catch(() => {});
+  claude.use('sample').then(async s => { sample = s; if (!s) { $('#aiCard').style.display = 'none'; return; } try { const l = await s.limits(); $('#photoBtn').hidden = !(l && l.images); } catch (e) {} }).catch(() => { $('#aiCard').style.display = 'none'; });
+  claude.use('downloads').then(x => { dl = x; if (!x) $('#csv').hidden = true; else { $('#backupBox').hidden = false; $('#bkNote').textContent = 'Descarga una copia para llevar tus datos a la versión en la nube.'; } }).catch(() => { $('#csv').hidden = true; });
+  try { db = await claude.use('db'); } catch (e) { db = null; }
+  if (!db) { local = true; loadLocal(); render(); warn('No hay conexión con tu base de datos (¿sesión cerrada?). Lo que registres se guarda solo en este equipo.'); return; }
+  attachDb();
 })();
 }
 </script>

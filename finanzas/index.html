@@ -58,7 +58,9 @@ section[hidden]{display:none}
 @keyframes pulse{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.25)}}
 .capture .t b{display:block;font-size:19px}
 .capture .t span{color:var(--heroMute);font-size:14px}
-.steps{background:#2b2723;color:var(--heroInk);border-color:#3a352f;width:100%;margin-top:10px}
+.steps{background:#2b2723;color:var(--heroInk);border-color:#3a352f;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.steps svg{width:20px;height:20px}
+.acts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-top:12px}
 
 /* lists */
 .list{display:grid}
@@ -167,7 +169,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
         <button class="mic" id="mic" type="button" aria-label="Registrar hablando"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></button>
         <div class="t"><b>Toca y dilo</b><span>«Gasté 80 mil en gasolina y me pagaron 1 millón 200 por el cuarto frío»</span></div>
       </div>
-      <button class="steps" id="stepsBtn" type="button">Registrar paso a paso</button>
+      <div class="acts2"><button class="steps" id="stepsBtn" type="button">Paso a paso</button><button class="steps" id="photoBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Factura</button></div>
+      <input type="file" id="photoIn" accept="image/*" hidden>
     </div>
   </div>
   <div id="fijosBox"></div>
@@ -509,6 +512,42 @@ function reviewItems(items) {
   });
 }
 
+// ================= foto de factura =================
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file); const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .85));
+  } catch (e) { return file; }
+}
+$('#photoBtn').addEventListener('click', () => { $('#photoIn').value = ''; $('#photoIn').click(); });
+$('#photoIn').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; if (!file || !sample) return;
+  W = null; openSheet(head('Leyendo la factura…', 0, 0) + '<p class="mute">Esto tarda unos segundos.</p>');
+  try {
+    const img = await shrink(file);
+    const prompt = `Eres el registrador de finanzas de un técnico de refrigeración en Medellín, Colombia (empresa Vortice E&C). Hoy es ${today()}. La imagen es una factura, recibo, tiquete o cuenta de cobro. Léela y conviértela en movimientos.
+- monto: el TOTAL pagado en pesos colombianos, número entero sin puntos (no el subtotal ni el IVA por separado).
+- tipo "gasto" si alguien le cobró a él; "ingreso" si la emite Vortice E&C o él le cobra a un cliente.
+- Si la factura mezcla cosas de categorías muy distintas (ej. mercado y repuestos), un movimiento por categoría con su parte; si no, uno solo.
+- Categorías de ingreso: ${CAT_IN.join(' | ')}. Categorías de gasto: ${CAT_OUT.join(' | ')}.
+- ambito "empresa" si es del negocio (repuestos, refrigerante, herramienta, clientes), si no "casa".
+- fecha de la factura en AAAA-MM-DD; si no se lee, hoy.
+- nota: nombre del negocio y qué se compró, corto (ej. "Ferretería X · cobre y soldadura").
+Si la imagen no es una factura o no se lee el total, responde {"items":[],"error":"motivo corto"}.
+Responde SOLO JSON: {"items":[{"kind":"mov","tipo":"gasto","monto":0,"cat":"","ambito":"casa","nota":"","fecha":"AAAA-MM-DD"}]}`;
+    const r = await sample.json(prompt, {images: [img], modelTier: 'default'});
+    const items = (r && Array.isArray(r.items) ? r.items : []).map(normItem).filter(i => i.kind === 'mov' && i.monto > 0);
+    if (!items.length) { closeSheet(); warn('No pude leer el total' + (r && r.error ? ': ' + String(r.error).slice(0, 120) : '') + '. Prueba otra foto con buena luz o regístralo paso a paso.'); return; }
+    reviewItems(items);
+  } catch (err) {
+    closeSheet();
+    if (err && err.code === 'not_granted') { sample = null; $('#photoBtn').hidden = true; }
+    warn(err && err.code === 'rate_limited' ? 'Demasiadas fotos seguidas. Intenta en unos minutos.' : 'No se pudo leer la foto. Intenta de nuevo.');
+  }
+});
+
 // ================= editar movimiento =================
 function editMov(id) {
   const m = S.movs.find(x => x.id === id); if (!m) return; W = null;
@@ -783,7 +822,7 @@ render(); route();
 (async () => {
   if (!window.claude || !claude.use) { local = true; loadLocal(); render(); warn('Abre esta app desde claude.ai para guardar en la nube. Por ahora se guarda solo en este equipo.'); $('#aiCard').style.display = 'none'; return; }
   claude.use('dictation').then(d => { dict = d; setupDict(); }).catch(() => {});
-  claude.use('sample').then(s => { sample = s; if (!s) $('#aiCard').style.display = 'none'; }).catch(() => { $('#aiCard').style.display = 'none'; });
+  claude.use('sample').then(async s => { sample = s; if (!s) { $('#aiCard').style.display = 'none'; return; } try { const l = await s.limits(); $('#photoBtn').hidden = !(l && l.images); } catch (e) {} }).catch(() => { $('#aiCard').style.display = 'none'; });
   claude.use('downloads').then(x => { dl = x; if (!x) $('#csv').hidden = true; }).catch(() => { $('#csv').hidden = true; });
   try { db = await claude.use('db'); } catch (e) { db = null; }
   if (!db) { local = true; loadLocal(); render(); warn('No hay conexión con tu base de datos (¿sesión cerrada?). Lo que registres se guarda solo en este equipo.'); return; }

@@ -56,3 +56,14 @@ Un barbero no puede leer finanzas ni cambiar precios, servicios, diseño o el eq
 
 - **Dominio propio** (ej. `thebrothershub.com`, ~US$12 al año): se conecta en Netlify › Domain management.
 - **Avisos automáticos sin que el cliente toque «Enviar»**: WhatsApp Business API (Twilio, 360dialog o WATI, pago por conversación) o notificaciones push al celular del barbero.
+
+## Notificaciones push (app cerrada)
+
+Ya instaladas en Supabase:
+- Tabla `push_subs` (suscripciones de cada celular del equipo) y `push_sent` (registro para no repetir avisos). SQL en `supabase/push.sql`.
+- Función `notificar` (`supabase/functions/notificar/index.ts`), con los secretos `VAPID_PUBLIC` y `VAPID_PRIVATE`.
+- Disparador `docs_push`: avisa al barbero y al dueño cuando entra una cita nueva.
+- Tarea `notificar-tick` cada 5 minutos: recordatorio antes de cada cita, «¿la atendiste?» al terminar y resumen a las 7 a. m. (hora de Colombia).
+
+Cada barbero activa las notificaciones en su celular: Panel › Alertas › **Activar notificaciones**.
+En iPhone primero hay que agregar la app a la pantalla de inicio desde Safari (Compartir › Agregar a pantalla de inicio) y abrirla desde ese ícono.

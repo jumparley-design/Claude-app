@@ -245,18 +245,23 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .bh{display:grid;gap:14px;max-width:520px;margin:0 auto}
 .bh-track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:calc(var(--r) * 1.4);scrollbar-width:none;overscroll-behavior-x:contain}
 .bh-track::-webkit-scrollbar{display:none}
-.bh-slide{position:relative;scroll-snap-align:start;height:min(56svh,560px);min-height:340px;overflow:hidden;background:radial-gradient(circle at 62% 32%,color-mix(in srgb,var(--accent) 60%,var(--surface)),var(--surface) 78%)}
+.bh-slide{position:relative;scroll-snap-align:start;--h:clamp(300px,calc(100svh - 460px),560px);height:var(--h);overflow:hidden;background:radial-gradient(ellipse 70% 45% at 60% 24%,color-mix(in srgb,#fff 22%,var(--accent)),transparent 70%),linear-gradient(180deg,var(--accent) 0%,color-mix(in srgb,var(--accent) 55%,var(--bg)) 42%,var(--bg) 92%)}
 .bh-pic{position:absolute;inset:0;z-index:1}
 .bh-slide::before{content:attr(data-nm);position:absolute;left:-4%;right:-4%;bottom:10%;z-index:0;font:900 italic clamp(90px,30vw,190px)/.8 var(--fd),sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--ink) 22%,transparent);opacity:.9;pointer-events:none}
 .bh-pic svg>rect:first-child,.tk-pic svg>rect:first-child{fill:transparent}
 .bh-pic img,.bh-pic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bh-pic img.cut{inset:auto 0 0 0;height:94%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 18px 30px rgb(0 0 0/.45))}
+.bh-pic img.cut-right{object-position:right bottom}.bh-pic img.cut-left{object-position:left bottom;left:16%;width:84%}
+.bh-slide.is-cut::before{bottom:6%;-webkit-text-stroke:0;color:color-mix(in srgb,var(--bg) 30%,transparent);opacity:1}
+.bh-slide.is-cut .bh-name{bottom:70px}
+.bh-slide.is-cut .bh-cap{left:18px;right:auto;bottom:18px;text-align:left;font-style:italic;font-weight:600;padding-bottom:8px;background:linear-gradient(var(--ink),var(--ink)) left bottom/28px 2px no-repeat}
 .bh-slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 88%,transparent));pointer-events:none}
-.bh-name{position:absolute;left:6px;top:14px;bottom:14px;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);font:900 italic clamp(60px,15vw,96px)/1 var(--fd),sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--ink);text-shadow:0 6px 30px rgb(0 0 0/.35);white-space:nowrap;overflow:hidden;text-align:right}
+.bh-name{position:absolute;left:6px;top:14px;bottom:14px;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);font:900 italic min(17vw,96px,calc((var(--h) - 100px) / var(--n) / .74))/1 var(--fd),sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--ink);text-shadow:0 2px 14px rgb(0 0 0/.18);white-space:nowrap;overflow:hidden;text-align:right}
 .bh-cap{position:absolute;right:16px;bottom:14px;z-index:2;color:var(--ink);font-size:14px;font-weight:500;text-align:right}
 .bh-slide .fav{left:auto;right:12px;top:12px}
 .bh h2{text-align:left;margin:4px 0 0;text-transform:uppercase;font-style:italic;font-weight:900}
 .bh-pager{display:flex;gap:4px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:0 4px}
-.bh-pager button{min-width:44px;height:52px;border:0;background:none;color:var(--ink);font:900 italic 22px/1 var(--fd),sans-serif;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),color .2s}
+.bh-pager button{min-width:44px;height:58px;border:0;background:none;color:var(--ink);font:900 italic 26px/1 var(--fd),sans-serif;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),color .2s}
 .bh-pager button[aria-current=true]{color:var(--accent);transform:scale(1.9)}
 .bh-any{background:none;border:0;color:var(--soft);font:500 14px var(--ft),sans-serif;text-decoration:underline;cursor:pointer;justify-self:center}
 .mine-b{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:18px}
@@ -903,9 +908,9 @@ function wizHTML(anim){
   const crumbs=[bk.barberPicked&&[0,barberName],sv&&[1,sv.name],bk.time&&[2,shortDate(bk.date)+' · '+bk.time]].filter(Boolean);
   let body='';
   if(!D.services.length||!D.barbers.length)body='<h2>Reservas no disponibles</h2><p class="lede">La barbería aún no ha agregado servicios o barberos.</p>';
-  else if(bk.step===0){const opts=[...sortBy(D.barbers,'order').map(x=>({id:x.id,name:x.name,spec:x.spec||'Barbero',pic:portrait(x)})),{id:'any',name:'Cualquiera',spec:'El primero disponible',pic:S('0 0 100 100','<circle cx="50" cy="50" r="22"/><path d="M50 36v14l10 6"/><circle cx="50" cy="50" r="30" stroke-dasharray="2 5" opacity=".6"/>')}];
+  else if(bk.step===0){const opts=[...sortBy(D.barbers,'order').map(x=>({id:x.id,name:x.name,spec:x.spec||'Barbero',pic:x.cutout&&x.cutFor===x.photo?`<img class="cut cut-${esc(x.cutPos||'center')}" src="${esc(imgSrc(x.cutout))}" alt="${esc(x.name)}" loading="lazy">`:portrait(x),cut:!!(x.cutout&&x.cutFor===x.photo)})),{id:'any',name:'Cualquiera',spec:'El primero disponible',pic:S('0 0 100 100','<circle cx="50" cy="50" r="22"/><path d="M50 36v14l10 6"/><circle cx="50" cy="50" r="30" stroke-dasharray="2 5" opacity=".6"/>')}];
     if(bk.slide==null||bk.slide>=opts.length){const k=opts.findIndex(o=>o.id===(bk.barberPicked?bk.barber:(fav||'')));bk.slide=k<0?0:k}
-    body=`<div class="bh"><div class="bh-track" id="bhTrack" aria-label="Barberos">${opts.map(o=>`<article class="bh-slide" data-id="${esc(o.id)}" data-nm="${esc(o.name.split(' ')[0])}"><div class="bh-pic">${o.pic}</div><div class="bh-name" aria-hidden="true">${esc(o.name.split(' ')[0])}</div>${o.id===fav?'<span class="fav">Tu favorito</span>':''}<div class="bh-cap">${esc(o.spec)}</div></article>`).join('')}</div>
+    body=`<div class="bh"><div class="bh-track" id="bhTrack" aria-label="Barberos">${opts.map(o=>`<article class="bh-slide${o.cut?' is-cut':''}" data-id="${esc(o.id)}" data-nm="${esc(o.name.split(' ')[0])}"><div class="bh-pic">${o.pic}</div><div class="bh-name" aria-hidden="true" style="--n:${Math.max(4,o.name.split(' ')[0].length)}">${esc(o.name.split(' ')[0])}</div>${o.id===fav?'<span class="fav">Tu favorito</span>':''}<div class="bh-cap">${esc(o.spec)}</div></article>`).join('')}</div>
     <h2>Elige tu barbero</h2><div class="bh-pager">${opts.map((o,i)=>`<button data-act="bhGo" data-n="${i}" aria-label="${esc(o.name)}" aria-current="${i===bk.slide}">${o.id==='any'?'?':i+1}</button>`).join('')}</div>
     <button class="btn block bh-cta" data-act="bhPick">Agendar</button>${waShop('Hola, necesito ayuda para agendar')?`<a class="bh-help" href="${esc(waShop('Hola, necesito ayuda para agendar'))}" target="_blank" rel="noopener">${ICON.wa} Ayuda por WhatsApp</a>`:''}</div>`}
   else if(bk.step===1){const bb=bk.barber==='any'?null:D.barbers.find(x=>x.id===bk.barber);const ILL=['tijeras','barra','sillon','espejo','productos'];
@@ -928,7 +933,7 @@ function wizHTML(anim){
   return `<div class="wz-top"><div class="w"><div class="wz-head"><span class="lbl">Paso ${bk.step+1} de ${WSTEPS.length} · ${left===0?'¡último paso!':left===1?'falta 1':'faltan '+left}</span>${close}</div>
     <div class="prog"><i style="width:${pct}%"></i></div><p class="cheer">${WSTEPS[bk.step][1]}</p>${crumbs.length?`<div class="crumbs">${crumbs.map(([n,t])=>`<button data-act="wizGo" data-n="${n}">${esc(t)}</button>`).join('')}</div>`:''}</div></div>
   <div class="wz-body"><div class="w ${anim}">${body}</div></div>
-  <div class="wz-foot"><div class="w">${bk.step>0?'<button class="btn ghost" data-act="wizBack">Atrás</button>':''}<span class="sum">${sv?`<b>${money(sv.price)}</b>${esc(sv.name)}${bk.time?' · '+esc(shortDate(bk.date))+' '+esc(bk.time):''}`:bk.barberPicked?'Con '+esc(barberName):'Desliza para conocer al equipo'}</span>${nextBtn}</div></div>`}
+  ${bk.step===0&&!bk.done?'':`<div class="wz-foot"><div class="w">${bk.step>0?'<button class="btn ghost" data-act="wizBack">Atrás</button>':''}<span class="sum">${sv?`<b>${money(sv.price)}</b>${esc(sv.name)}${bk.time?' · '+esc(shortDate(bk.date))+' '+esc(bk.time):''}`:bk.barberPicked?'Con '+esc(barberName):'Desliza para conocer al equipo'}</span>${nextBtn}</div></div>`}`}
 
 /* panel */
 function conflicts(a,ignore){const s=toMin(a.time),e=s+Number(a.dur);return allAppts().filter(x=>x.id!==ignore&&x.date===a.date&&x.barberId===a.barberId&&ACTIVE.includes(x.status)&&toMin(x.time)<e&&toMin(x.time)+Number(x.dur)>s)}

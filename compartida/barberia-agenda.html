@@ -594,7 +594,9 @@ async function syncBusy(a){const live=ACTIVE.includes(a.status);const b={barberI
 async function saveBookings(u,items){if(u===me)D.mine=items;D.bookings[u]=items;if(!store)return saveLocal();try{await store.collection('bookings').doc(u).set({items,profile:(u===me?D.profile:D.profiles[u])||null})}catch(e){writeErr(e)}}
 function allAppts(){const out=D.appts.map(a=>({...a,_src:'appts'}));Object.entries(D.bookings).forEach(([u,items])=>(items||[]).forEach(i=>out.push({...i,_src:'bk',_u:u})));return out}
 const savedHere=new Set();
-async function saveAppt(a){savedHere.add(a.id);if(a._src==='bk'){const items=(D.bookings[a._u]||[]).map(x=>x.id===a.id?strip(a):x);await saveBookings(a._u,items)}else await put('appts',a);await syncBusy(a);if(a.status==='confirmada'||a.status==='completada')ensureClient(a)}
+async function claimBusy(a){const b={barberId:a.barberId,date:a.date,time:a.time,dur:Number(a.dur)};const put1=()=>{const i=D.busy.findIndex(x=>x.id===a.id);if(i<0)D.busy.push({id:a.id,...b});else D.busy[i]={id:a.id,...b}};
+  if(!store){put1();return true}try{await store.collection('busy').doc(a.id).set(b);put1();return true}catch(e){if(e&&e.code==='taken')return false;throw e}}
+async function saveAppt(a){savedHere.add(a.id);if(ACTIVE.includes(a.status)){let ok=true;try{ok=await claimBusy(a)}catch(e){writeErr(e);return false}if(!ok){toast('Horario ocupado',`${byId('barbers',a.barberId).name} ya tiene una cita o un bloqueo a esa hora.`);return false}}if(a._src==='bk'){const items=(D.bookings[a._u]||[]).map(x=>x.id===a.id?strip(a):x);await saveBookings(a._u,items)}else await put('appts',a);await syncBusy(a);if(a.status==='confirmada'||a.status==='completada')ensureClient(a)}
 function ensureClient(a){if(a.clientId||!a.phone)return;if(D.clients.find(c=>digits(c.phone)===digits(a.phone)))return;put('clients',{id:uid(),name:a.name,phone:a.phone,notes:a.notes||'',created:today()})}
 const apptName=a=>a.clientId?byId('clients',a.clientId).name:(a.name||'Cliente');
 const apptPhone=a=>a.clientId?byId('clients',a.clientId).phone:(a.phone||'');
@@ -606,7 +608,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)refresh()},6
 /* Supabase: misma interfaz que la base de Claude (colecciones y documentos) sobre la tabla public.docs */
 let SBC=null;
 function supaStore(sb){const subs=[],timers={};
-  const err=e=>({code:e&&(e.code==='42501'||/row-level security/i.test(e.message||''))?'invalid_argument':'unavailable',message:e&&e.message});
+  const err=e=>({code:e&&/horario_ocupado/.test(e.message||'')?'taken':e&&(e.code==='42501'||/row-level security|solo_equipo/i.test(e.message||''))?'invalid_argument':'unavailable',message:e&&e.message});
   const snapQ=rows=>({docs:rows.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}});
   const snapD=r=>({exists:!!r,id:r&&r.id,data:()=>r?r.data:undefined,metadata:{fromCache:false}});
   async function run(x){try{if(x.id){const{data,error}=await sb.from('docs').select('id,data').eq('col',x.col).eq('id',x.id).maybeSingle();if(error)throw error;x.cb(snapD(data))}
@@ -1204,7 +1206,10 @@ document.addEventListener('click',async e=>{
   case 'bkGo':{const sv=byId('services',bk.service);const barberId=bk.barber==='any'?bk.slotBarber:bk.barber;const nt=$('#bkNotes')?$('#bkNotes').value.trim():'';
     if(!isFree(barberId,bk.date,toMin(bk.time),Number(sv.dur))){bk.time=null;wizGo(2);toast('Ese horario se acaba de ocupar','Elige otro, por favor.');return}
     const a={id:uid(),name:bkName(),phone:bkPhone(),notes:nt,barberId,serviceId:sv.id,date:bk.date,time:bk.time,dur:Number(sv.dur),price:Number(sv.price),status:'pendiente',remind:60,createdAt:new Date().toISOString()};
-    bk.doneNew=!D.mine.some(x=>x.status!=='cancelada');b.disabled=true;b.textContent='Reservando…';await saveBookings(me,[...D.mine,a]);await syncBusy(a);bk.done=a;bk.notes='';bk.time=null;bk.dir=1;renderWiz();render();break}
+    bk.doneNew=!D.mine.some(x=>x.status!=='cancelada');b.disabled=true;b.textContent='Reservando…';
+    let ok=true;try{ok=await claimBusy(a)}catch(e){b.disabled=false;b.textContent='Confirmar cita';writeErr(e);return}
+    if(!ok){b.disabled=false;bk.time=null;wizGo(2);toast('Ese horario se acaba de ocupar','Otra persona lo reservó hace un momento. Elige otro, por favor.');return}
+    await saveBookings(me,[...D.mine,a]);bk.done=a;bk.notes='';bk.time=null;bk.dir=1;renderWiz();render();break}
   case 'ics':{const a=D.mine.find(x=>x.id===id)||(bk.done&&bk.done.id===id?bk.done:null);if(a)ics(a);break}
   case 'myCancel':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}const items=D.mine.map(x=>x.id===id?{...x,status:'cancelada'}:x);await saveBookings(me,items);await syncBusy(items.find(x=>x.id===id));toast('Cita cancelada','Gracias por avisar.');render();break}
   case 'tour':{const t=$('#tour');if(t)t.scrollBy({left:(+b.dataset.n)*t.clientWidth*.8,behavior:'smooth'});break}
@@ -1212,7 +1217,7 @@ document.addEventListener('click',async e=>{
   case 'day':st.date=b.dataset.d;render();break;
   case 'wk':st.date=addDays(st.date,+b.dataset.n);render();break;
   case 'edit':{const a=A();if(!a)return;if(!canAct(a)){toast('Cita de otro barbero','Solo puedes editar tus propias citas.');return}st.edit=id;st.date=a.date;st.tab='nueva';render();scrollTo(0,0);break}
-  case 'st':{const a=A();if(!a)return;if(!canAct(a)){toast('Cita de otro barbero','Solo puedes cambiar tus propias citas.');return}const n={...a,status:b.dataset.s};await saveAppt(n);logEvent(`${apptName(a)} (${a.date} ${a.time}): ${STATUS[n.status]}`,n.status==='completada'?'ok':n.status==='confirmada'?'blue':'red');if(st.tab==='nueva'){st.tab='agenda';st.edit=null}render();break}
+  case 'st':{const a=A();if(!a)return;if(!canAct(a)){toast('Cita de otro barbero','Solo puedes cambiar tus propias citas.');return}const n={...a,status:b.dataset.s};if(await saveAppt(n)===false)return;logEvent(`${apptName(a)} (${a.date} ${a.time}): ${STATUS[n.status]}`,n.status==='completada'?'ok':n.status==='confirmada'?'blue':'red');if(st.tab==='nueva'){st.tab='agenda';st.edit=null}render();break}
   case 'delAppt':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Pulsa otra vez';return}const a=A();await del('appts',id);await syncBusy({...a,status:'cancelada'});logEvent('Cita eliminada: '+apptName(a),'red');st.tab='agenda';st.edit=null;render();break}
   case 'msg':{const a=A();if(a&&canAct(a))msgDialog(a);break}
   case 'finP':st.fin=b.dataset.v;render();break;
@@ -1303,8 +1308,8 @@ document.addEventListener('submit',async e=>{
     const bb=byId('barbers',a.barberId);const h=workH(bb.id?bb:null,a.date)||null;if(!h)return msg(hoursFor(a.date)?`${esc(bb.name)} no trabaja ese día.`:'Ese día está cerrado según el horario.');
     const bl=blockAt(a.barberId,a.date,toMin(a.time),a.dur);if(bl)return msg(`Ese horario está bloqueado: ${esc(bl.note||'Bloqueado')} (${esc(blkWhen(bl))}).`);
     if(toMin(a.time)<toMin(h.open)||toMin(a.time)+a.dur>toMin(h.close))return msg(`Fuera del horario (${h.open} a ${h.close}).`);
-    const cf=conflicts(a,a.id);if(cf.length&&!e.target.dataset.force){e.target.dataset.force=1;return msg(`${esc(byId('barbers',a.barberId).name)} ya tiene a ${esc(apptName(cf[0]))} a las ${esc(cf[0].time)}. Pulsa de nuevo para agendar igual o cambia la hora.`)}
-    await saveAppt(a);logEvent(`${old?'Cita editada':'Cita nueva'}: ${apptName(a)}, ${a.date} ${a.time}`,'blue');toast(old?'Cita actualizada':'Cita agendada',`${apptName(a)} · ${a.time}`);st.date=a.date;st.tab='agenda';st.edit=null;render()}
+    const cf=conflicts(a,a.id);if(cf.length)return msg(`${esc(byId('barbers',a.barberId).name)} ya tiene a ${esc(apptName(cf[0]))} a las ${esc(cf[0].time)}. Elige otra hora.`);
+    if(await saveAppt(a)===false)return msg('Ese horario ya está ocupado. Elige otra hora.');logEvent(`${old?'Cita editada':'Cita nueva'}: ${apptName(a)}, ${a.date} ${a.time}`,'blue');toast(old?'Cita actualizada':'Cita agendada',`${apptName(a)} · ${a.time}`);st.date=a.date;st.tab='agenda';st.edit=null;render()}
   if(e.target.id==='fRules'){e.preventDefault();const g=id=>$('#'+id);D.cfg={...D.cfg,rules:{buffer:Number(g('rBuf').value),cancelHours:Number(g('rCancel').value),waitlist:g('rWait').checked,deposit:{on:g('rDep').checked,amount:Math.max(0,Math.round(Number(g('rDepAmt').value)/1000)*1000),onlyNew:g('rDepNew').checked,how:g('rDepHow').value.trim(),holdHours:Number(g('rDepHold').value)}}};
     await saveCfg();toast('Reglas guardadas','Ya aplican para las nuevas reservas.');render();return}
   if(e.target.id==='fCfg'){e.preventDefault();const v=id=>$('#'+id).value.trim();const hours=[0,1,2,3,4,5,6].map(i=>({closed:!$('#hc'+i).checked,open:$('#ho'+i).value,close:$('#hx'+i).value}));

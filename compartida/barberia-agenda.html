@@ -758,7 +758,7 @@ const bkName=()=>(D.profile&&D.profile.name)||'';const bkPhone=()=>(D.profile&&D
 const bkReady=()=>bk.service&&bk.time&&profileOk();
 const t12=t=>{let[h,m]=String(t).split(':').map(Number);const ap=h<12?'a. m.':'p. m.';h=h%12||12;return[h+':'+pad(m),ap]};
 function firstOpen(){if(!bk.barberPicked)return 0;if(!bk.service)return 1;if(!bk.time)return 2;if(!profileOk())return 3;return 4}
-function wizOpen(step){if(!loggedIn()){openLogin(0);toast('Inicia sesión','Así guardamos tu cita y tus datos.');return}
+function wizOpen(step){if(!loggedIn()){lg.after=true;openLogin(SBC&&!isAdmin?1:0);toast(SBC?'Antes de reservar':'Inicia sesión',SBC?'Escribe tu nombre y celular para guardar tu cita.':'Así guardamos tu cita y tus datos.');return}
   bk.open=true;bk.done=null;if(!bk.barberPicked&&D.profile&&D.profile.barberId&&D.barbers.some(b=>b.id===D.profile.barberId))bk.barber=D.profile.barberId;
   bk.step=step??firstOpen();bk.shown=-1;bk.dir=1;document.body.style.overflow='hidden';renderWiz()}
 function wizClose(){bk.open=false;$('#wiz').hidden=true;$('#wiz').innerHTML='';document.body.style.overflow='';if(location.hash==='#reservar')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(pending)refresh()}
@@ -1054,9 +1054,9 @@ function saveBkData(){const n=$('#bkName').value.trim(),p=$('#bkPhone').value.tr
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;const A=()=>allAppts().find(x=>x.id===id);
   switch(act){
-  case 'lgEnter':LS.set('barberia-sesion','1');if(profileOk()){closeLogin();toast('¡Bienvenido!',myName()?'Hola, '+myName().split(' ')[0]+'.':'');render()}else{lg.step=1;renderLogin()}break;
-  case 'lgGuest':closeLogin();break;
-  case 'lgSkip':closeLogin();render();break;
+  case 'lgEnter':LS.set('barberia-sesion','1');if(profileOk()){closeLogin();toast('¡Hola!',myName()?myName().split(' ')[0]+', qué bueno verte.':'');render();if(lg.after){lg.after=false;wizOpen()}}else{lg.step=1;renderLogin()}break;
+  case 'lgGuest':lg.after=false;closeLogin();break;
+  case 'lgSkip':lg.after=false;closeLogin();render();break;
   case 'lgOpen':st.menu=false;openLogin(loggedIn()?1:0);break;
   case 'logout':if(SBC&&isAdmin){staffLogout();return}logout();break;
   case 'goTab':st.tab=b.dataset.v;if(st.view==='panel')render();break;
@@ -1151,7 +1151,7 @@ document.addEventListener('submit',async e=>{
     if(!bid){$('#joinMsg').innerHTML='<p class="msg err">Ese código no existe o ya se usó. Pídele uno nuevo al administrador.</p>';return}
     const inv={...r.invites};delete inv[code];D.roles={...r,invites:inv,staff:{...(r.staff||{}),[me]:bid}};await saveRoles();st.tab='agenda';st.barberInit=false;toast('¡Cuenta vinculada!','Ya ves tu agenda como '+byId('barbers',bid).name+'.');render();return}
   if(e.target.id==='lgForm'){e.preventDefault();const n=$('#lgName').value.trim(),p=$('#lgPhone').value.trim();if(!n||digits(p).length<8){$('#lgMsg').innerHTML='<p class="msg err">Escribe tu nombre y un teléfono de 10 dígitos.</p>';return}
-    await saveProfile({...(D.profile||{}),name:n,phone:p,barberId:$('#lgBarber').value,prefs:$('#lgPrefs').value.trim()});LS.set('barberia-sesion','1');closeLogin();toast('¡Listo, '+n.split(' ')[0]+'!','Tu perfil quedó guardado.');render();return}
+    await saveProfile({...(D.profile||{}),name:n,phone:p,barberId:$('#lgBarber').value,prefs:$('#lgPrefs').value.trim()});LS.set('barberia-sesion','1');closeLogin();toast('¡Listo, '+n.split(' ')[0]+'!','Tu perfil quedó guardado.');render();if(lg.after){lg.after=false;wizOpen()}return}
   if(e.target.id==='pfForm'){e.preventDefault();const n=$('#pfName').value.trim(),p=$('#pfPhone').value.trim();if(!n||digits(p).length<8){toast('Faltan datos','Nombre y teléfono de 10 dígitos.');return}
     await saveProfile({...(D.profile||{}),name:n,phone:p,barberId:$('#pfBarber').value,prefs:$('#pfPrefs').value.trim()});toast('Perfil guardado','');render();return}
   if(e.target.id==='fAppt'){e.preventDefault();const old=st.edit?allAppts().find(x=>x.id===st.edit):null;const msg=h=>$('#aMsg').innerHTML='<p class="msg err">'+h+'</p>';

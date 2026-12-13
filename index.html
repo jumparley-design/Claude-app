@@ -306,6 +306,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .kpi span{font-size:13px;color:var(--soft)}
 .kpi b{display:block;font:var(--dw) 28px var(--fd),sans-serif;white-space:nowrap;margin-top:2px}
 .kpi small{display:block;font-size:12px;color:var(--soft);margin-top:3px}
+@media(max-width:820px){#nl-badge-frame{display:none!important}}
+body:has(#wiz:not([hidden])) #nl-badge-frame,body:has(#login:not([hidden])) #nl-badge-frame,body:has(#savebar:not([hidden])) #nl-badge-frame{display:none!important}
 .kpis .kpi b{font-size:clamp(20px,1.7vw,26px)}.kpis .kpi{min-width:0}
 h3 .note{font:400 14px var(--ft),sans-serif}
 .kpi.neg b{color:var(--red)}

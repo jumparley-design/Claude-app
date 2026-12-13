@@ -34,3 +34,34 @@ drop policy if exists push_ins on public.push_subs;
 drop policy if exists push_upd on public.push_subs;
 create policy push_ins on public.push_subs for insert to authenticated with check (uid = auth.uid());
 create policy push_upd on public.push_subs for update to authenticated using (uid = auth.uid()) with check (uid = auth.uid());
+
+-- Un cliente no puede confirmar su propia cita ni marcar su anticipo como pagado.
+-- (El equipo y el sistema sí: el sistema escribe sin sesión de usuario.)
+create or replace function public.bookings_guard() returns trigger language plpgsql security definer set search_path = public as $$
+declare i jsonb; o jsonb; st text; ost text;
+begin
+  if new.col <> 'bookings' or auth.uid() is null or public.is_staff() then return new; end if;
+  for i in select * from jsonb_array_elements(coalesce(new.data->'items','[]'::jsonb)) loop
+    o := null;
+    if tg_op = 'UPDATE' then
+      select x into o from jsonb_array_elements(coalesce(old.data->'items','[]'::jsonb)) x where x->>'id' = i->>'id' limit 1;
+    end if;
+    st := coalesce(i->>'status','pendiente');
+    if o is null then
+      if st <> 'pendiente' or coalesce(i->'dep'->>'status','pendiente') <> 'pendiente' then
+        raise exception 'solo_equipo' using errcode = '42501';
+      end if;
+    else
+      ost := coalesce(o->>'status','pendiente');
+      if st <> ost and st not in ('pendiente','cancelada') then
+        raise exception 'solo_equipo' using errcode = '42501';
+      end if;
+      if (i->'dep') is distinct from (o->'dep') then
+        raise exception 'solo_equipo' using errcode = '42501';
+      end if;
+    end if;
+  end loop;
+  return new;
+end $$;
+drop trigger if exists docs_bookings_guard on public.docs;
+create trigger docs_bookings_guard before insert or update on public.docs for each row execute function public.bookings_guard();

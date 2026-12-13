@@ -439,7 +439,7 @@ const today=()=>ymd(new Date());
 const cap=s=>{s=String(s);return s.charAt(0).toUpperCase()+s.slice(1)};
 const digits=s=>String(s||'').replace(/\D/g,'');
 const waNum=s=>{const d=digits(s);return d.length===10&&d[0]==='3'?'57'+d:d};
-const imgSrc=v=>{v=String(v||'');return v.startsWith('/_blob/')||v.startsWith('data:image/')||v.startsWith('https://')?v:''};
+const imgSrc=v=>{v=String(v||'');return v.startsWith('/_blob/')||v.startsWith('data:image/')||v.startsWith('https://')||/^img\/[\w.-]+$/.test(v)?v:''};
 const initials=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const STATUS={pendiente:'Pendiente',confirmada:'Confirmada',completada:'Completada',cancelada:'Cancelada','no-asistio':'No asistió'};
@@ -564,18 +564,49 @@ function busyUI(){const a=document.activeElement;return $('#dlg').open||(st.view
 function refresh(){if(busyUI()){pending=true;return}pending=false;render();if(bk.open)renderWiz();if(lg.open)renderLogin()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)refresh()},60));
 
+/* Supabase: misma interfaz que la base de Claude (colecciones y documentos) sobre la tabla public.docs */
+let SBC=null;
+function supaStore(sb){const subs=[],timers={};
+  const err=e=>({code:e&&(e.code==='42501'||/row-level security/i.test(e.message||''))?'invalid_argument':'unavailable',message:e&&e.message});
+  const snapQ=rows=>({docs:rows.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}});
+  const snapD=r=>({exists:!!r,id:r&&r.id,data:()=>r?r.data:undefined,metadata:{fromCache:false}});
+  async function run(x){try{if(x.id){const{data,error}=await sb.from('docs').select('id,data').eq('col',x.col).eq('id',x.id).maybeSingle();if(error)throw error;x.cb(snapD(data))}
+    else{const{data,error}=await sb.from('docs').select('id,data').eq('col',x.col).limit(5000);if(error)throw error;let rows=data||[];if(x.order){const[f,dir]=x.order;rows.sort((a,b)=>String(a.data[f]).localeCompare(String(b.data[f]))*(dir==='desc'?-1:1))}if(x.lim)rows=rows.slice(0,x.lim);x.cb(snapQ(rows))}}
+    catch(e){x.err&&x.err(err(e))}}
+  function touch(col){clearTimeout(timers[col]);timers[col]=setTimeout(()=>subs.filter(x=>x.col===col).forEach(run),120)}
+  const sub=x=>{subs.push(x);run(x);return()=>{const i=subs.indexOf(x);if(i>=0)subs.splice(i,1)}};
+  try{sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)touch(c);else[...new Set(subs.map(x=>x.col))].forEach(touch)}).subscribe()}catch(e){}
+  setInterval(()=>{if(!document.hidden)[...new Set(subs.map(x=>x.col))].forEach(touch)},25000);
+  const docRef=(col,id)=>({set:async body=>{const{error}=await sb.from('docs').upsert({col,id,data:body,updated_at:new Date().toISOString()});if(error)throw err(error);touch(col)},
+    delete:async()=>{const{error}=await sb.from('docs').delete().eq('col',col).eq('id',id);if(error)throw err(error);touch(col)},
+    onSnapshot:(cb,e)=>sub({col,id,cb,err:e})});
+  const colRef=(col,o={})=>({doc:id=>docRef(col,id),add:b=>docRef(col,Date.now().toString(36)+uid()).set(b),onSnapshot:(cb,e)=>sub({col,cb,err:e,...o}),orderBy:(f,dir)=>colRef(col,{...o,order:[f,dir]}),limit:n=>colRef(col,{...o,lim:n})});
+  return{collection:colRef,doc:p=>{const[c,i]=p.split('/');return docRef(c,i)},touch}}
+async function staffAuth(kind,email,pass){const sb=SBC;if(!sb)return 'Sin conexión.';
+  const r=kind==='signup'?await sb.auth.signUp({email,password:pass}):await sb.auth.signInWithPassword({email,password:pass});
+  if(r.error){const m=r.error.message||'';return /invalid login/i.test(m)?'Correo o clave incorrectos.':/not confirmed/i.test(m)?'Falta confirmar el correo: abre el enlace que te llegó.':/already registered/i.test(m)?'Ese correo ya tiene cuenta: usa «Entrar».':/password/i.test(m)?'La clave debe tener al menos 6 caracteres.':m}
+  if(kind==='signup'&&!r.data.session)return 'Te enviamos un correo: confirma tu cuenta y vuelve a entrar.';
+  location.reload();return ''}
+async function staffLogout(){if(SBC){try{await SBC.auth.signOut()}catch(e){}LS.del('barberia-sesion');location.hash='';location.reload()}}
+
 async function boot(){
   applyTheme(D.cfg);render();
   const timer=setTimeout(()=>{if(mode==='connecting'){mode='slow';render()}},10000);
   const C=window.claude&&window.claude.use?window.claude:null;
   let s=null,u=null;try{if(C){[s,u]=await Promise.all([C.use('db'),C.use('user')])}}catch(e){}
-  if(!C){clearTimeout(timer);mode='local';isAdmin=!/^https?:$/.test(location.protocol)||/[?&]admin\b/.test(location.search);me='local';
+  if(!C&&window.SUPA&&window.supabase){SBC=window.supabase.createClient(window.SUPA.url,window.SUPA.key,{auth:{persistSession:true,autoRefreshToken:true}});
+    try{let{data:{session}}=await SBC.auth.getSession();if(!session){const r=await SBC.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+      me=session.user.id;isAdmin=!session.user.is_anonymous;meInfo={name:'',avatarUrl:'',email:session.user.email||''};canWrite=true}
+    catch(e){clearTimeout(timer);mode='error';render();toast('Sin conexión','No pudimos conectar con la agenda. Recarga la página.');return}
+    store=supaStore(SBC);if(isAdmin)SBC.rpc('has_master').then(r=>{D.hasMaster=!!r.data;refresh()});
+    s=store}
+  if(!C&&!SBC){clearTimeout(timer);mode='local';isAdmin=!/^https?:$/.test(location.protocol)||/[?&]admin\b/.test(location.search);me='local';
     try{const l=JSON.parse(LS.get(KEY));if(l&&l.cfg)D={...D,...l,cfg:{...clone(DEF),...l.cfg,theme:{...DEF.theme,...(l.cfg.theme||{})},sections:{...DEF.sections,...(l.cfg.sections||{})}}}}catch(e){}
     D.roles={...clone(DEFR),...(D.roles||{})};D.finance=D.finance||[];rolesReady=true;D.mine=D.bookings.local||[];applyTheme(D.cfg);render();maybeLogin();return}
   if(!s){clearTimeout(timer);mode='guest';canWrite=false;render();maybeLogin();return}
   store=s;
-  try{isAdmin=u?!!(await u.canEdit()):false;me=u?await u.id():null;const w=u?await u.can('data.write'):null;canWrite=w!==false&&!!me;const v=u?await u.me():null;if(v)meInfo={name:v.name||'',avatarUrl:v.avatarUrl||''}}catch(e){}
-  try{assets=isAdmin?await C.use('assets'):null}catch(e){}
+  if(!SBC)try{isAdmin=u?!!(await u.canEdit()):false;me=u?await u.id():null;const w=u?await u.can('data.write'):null;canWrite=w!==false&&!!me;const v=u?await u.me():null;if(v)meInfo={name:v.name||'',avatarUrl:v.avatarUrl||''}}catch(e){}
+  try{assets=isAdmin&&C?await C.use('assets'):null}catch(e){}
   const live=snap=>{if(!snap.metadata.fromCache&&mode!=='live'){clearTimeout(timer);mode='live'}};
   const fail=()=>{clearTimeout(timer);mode='error';refresh()};
   store.doc('config/shop').onSnapshot(d=>{if(d.exists){const c=d.data();D.cfg={...clone(DEF),...c,theme:{...DEF.theme,...(c.theme||{})},sections:{...DEF.sections,...(c.sections||{})}};if(!c.theme&&c.accent&&c.accent!=='#c9a45c')D.cfg.theme.accent=c.accent}if(!st.draft)applyTheme(D.cfg);live(d);refresh()},fail);
@@ -628,7 +659,7 @@ function reminderMsg(a){const c=D.cfg,s=byId('services',a.serviceId),b=byId('bar
 function orderMsg(p){const c=D.cfg,n=myName();
   return `🛍️ Pedido: ${p.name} · ${money(p.price)}\n\nHola, *${c.shop}* 👋 Quiero este producto:\n\n📦 *${p.name}* · ${money(p.price)}\n${n?`👤 ${n}\n`:''}\n¿Me lo apartan para recogerlo en la barbería? 🙌`}
 function inviteMsg(b,code){const c=D.cfg,u=siteUrl()||'[enlace de la app]';
-  return `💈 *${c.shop}* · Tu acceso al panel\n\nHola, ${firstName(b.name)} 👋 Ya puedes manejar tu agenda desde la app:\n\n1️⃣ Abre ${u}#panel\n2️⃣ Entra con tu cuenta (te compartí la página como *Editor*)\n3️⃣ Escribe este código: *${code}*\n\n¡Nos alegra tenerte en el equipo! ✂️`}
+  return `💈 *${c.shop}* · Tu acceso al panel\n\nHola, ${firstName(b.name)} 👋 Ya puedes manejar tu agenda desde la app:\n\n1️⃣ Abre ${u}#panel\n2️⃣ ${SBC?'Toca *Crear mi cuenta* con tu correo y una clave':'Entra con tu cuenta (te compartí la página como *Editor*)'}\n3️⃣ Escribe este código: *${code}*\n\n¡Nos alegra tenerte en el equipo! ✂️`}
 
 /* login */
 function maybeLogin(){if(!loggedIn()&&!lg.open&&st.view!=='panel')openLogin(0)}
@@ -638,12 +669,12 @@ function renderLogin(){const el=$('#login');if(!lg.open){el.hidden=true;return}e
   const c=D.cfg,logo=imgSrc(c.logo);const L=`<div class="logo">${logo?`<img src="${esc(logo)}" alt="">`:esc(initials(c.shop))}</div>`;
   if(lg.step===0){
     const who=mode==='guest'?`<p class="msg">Para reservar, inicia sesión en Claude y vuelve a abrir este enlace.</p>`
-      :mode==='local'?''
-      :`<div class="who-card"><div class="av">${avatar(meInfo.name,meInfo.avatarUrl)}</div><div><b>${esc(meInfo.name||'Tu cuenta')}</b><div class="note">${!isAdmin?'Cliente':!rolesReady?'Equipo de la barbería':realRole()==='master'?'Cuenta maestra · dueño':realRole()==='barber'?'Barbero · '+esc(byId('barbers',myBarber()).name):'Equipo · falta vincular tu cuenta'}</div></div></div>`;
+      :mode==='local'||(SBC&&!isAdmin)?''
+      :`<div class="who-card"><div class="av">${avatar(meInfo.name,meInfo.avatarUrl)}</div><div><b>${esc(meInfo.name||meInfo.email||'Tu cuenta')}</b><div class="note">${!isAdmin?'Cliente':!rolesReady?'Equipo de la barbería':realRole()==='master'?'Cuenta maestra · dueño':realRole()==='barber'?'Barbero · '+esc(byId('barbers',myBarber()).name):'Equipo · falta vincular tu cuenta'}</div></div></div>`;
     el.innerHTML=`<div class="lcard">${L}<h1>${esc(c.shop)}</h1><p class="sub">${esc(c.slogan||'Reserva tu cita en segundos')}</p>${who}
-      ${mode==='guest'?'':`<button class="btn block" data-act="lgEnter">${mode==='local'?'Entrar':meInfo.name?'Continuar como '+esc(meInfo.name.split(' ')[0]):'Entrar con mi cuenta'}</button>`}
+      ${mode==='guest'?'':`<button class="btn block" data-act="lgEnter">${mode==='local'?'Entrar':SBC&&!isAdmin?'Reservar mi cita':meInfo.name?'Continuar como '+esc(meInfo.name.split(' ')[0]):'Entrar con mi cuenta'}</button>`}
       <div class="or">o</div><button class="linkbtn" data-act="lgGuest">Explorar sin iniciar sesión</button>
-      <p class="note" style="text-align:center;margin:14px 0 0">${mode==='local'?'Modo local: tus datos se guardan en este navegador.':'Tu cuenta de Claude es tu acceso: sin contraseñas.'}</p></div>`;return}
+      <p class="note" style="text-align:center;margin:14px 0 0">${SBC?(isAdmin?'Cuenta del equipo':'Solo necesitas tu nombre y tu celular. Sin contraseñas.'):mode==='local'?'Modo local: tus datos se guardan en este navegador.':'Tu cuenta de Claude es tu acceso: sin contraseñas.'}</p></div>`;return}
   el.innerHTML=`<div class="lcard"><div class="steps2"><i class="on"></i><i class="on"></i></div><h1 style="font-size:28px">${profileOk()?'Tu perfil':'Completa tu perfil'}</h1><p class="sub">Así reservas en dos toques la próxima vez.</p>
     <form id="lgForm"><label>Nombre<input id="lgName" autocomplete="name" value="${esc(lg.name)}"></label><label>Teléfono / WhatsApp<input id="lgPhone" inputmode="tel" autocomplete="tel" value="${esc(lg.phone)}" placeholder="10 dígitos"></label>
     <label>Barbero favorito <span class="note">(opcional)</span><select id="lgBarber"><option value="">Sin preferencia</option>${sortBy(D.barbers,'order').map(b=>`<option value="${esc(b.id)}" ${b.id===lg.barberId?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
@@ -658,8 +689,8 @@ function renderChrome(){const c=D.cfg,logo=imgSrc(c.logo);
   const h=location.hash.slice(1)||'inicio';const T=[['inicio','Inicio',ICON.home],['servicios','Servicios',ICON.list],['reservar','Reservar',ICON.plus,1],['mis-citas','Citas',ICON.cal],[isAdmin?'panel':'cuenta',isAdmin?'Panel':'Cuenta',isAdmin?ICON.grid:ICON.user]];
   $('#tabbar').innerHTML=T.map(([k,t,i,f])=>f?`<a href="#${k}" class="fab"><i>${i}</i><span>${t}</span></a>`:`<a href="#${k}" class="${(st.view==='site'&&h===k)||(k==='mis-citas'&&st.view==='cuenta'&&h==='mis-citas')||(k==='cuenta'&&st.view==='cuenta'&&h!=='mis-citas')||(k==='panel'&&st.view==='panel')?'on':''}">${i}<span>${t}</span></a>`).join('');
   const m=$('#acctMenu');if(!st.menu){m.hidden=true;return}m.hidden=false;
-  m.innerHTML=loggedIn()?`<div class="who"><b>${esc(nm||'Mi cuenta')}</b><span class="role">${ROLE_N[realRole()]}</span></div><a href="#cuenta" role="menuitem">Mi perfil</a><a href="#mis-citas" role="menuitem">Mis citas</a>${isAdmin?`<a href="#panel" data-act="goTab" data-v="agenda" role="menuitem">${realRole()==='master'?'Panel de administración':'Mi agenda'}</a>${realRole()==='master'?'<a href="#panel" data-act="goTab" data-v="finanzas" role="menuitem">Finanzas</a><a href="#panel" data-act="goTab" data-v="diseno" role="menuitem">Personalizar diseño</a>':''}`:''}<button data-act="logout" role="menuitem">${ICON.out} Cerrar sesión</button>`
-    :`<button data-act="lgOpen" role="menuitem">Iniciar sesión</button>`}
+  m.innerHTML=loggedIn()?`<div class="who"><b>${esc(nm||'Mi cuenta')}</b><span class="role">${ROLE_N[realRole()]}</span></div><a href="#cuenta" role="menuitem">Mi perfil</a><a href="#mis-citas" role="menuitem">Mis citas</a>${SBC&&!isAdmin?'<a href="#panel" role="menuitem">Acceso del equipo</a>':''}${isAdmin?`<a href="#panel" data-act="goTab" data-v="agenda" role="menuitem">${realRole()==='master'?'Panel de administración':'Mi agenda'}</a>${realRole()==='master'?'<a href="#panel" data-act="goTab" data-v="finanzas" role="menuitem">Finanzas</a><a href="#panel" data-act="goTab" data-v="diseno" role="menuitem">Personalizar diseño</a>':''}`:''}<button data-act="logout" role="menuitem">${ICON.out} Cerrar sesión</button>`
+    :`<button data-act="lgOpen" role="menuitem">Iniciar sesión</button>${SBC?'<a href="#panel" role="menuitem">Acceso del equipo</a>':''}`}
 $('#acctBtn').addEventListener('click',e=>{e.stopPropagation();if(!loggedIn()){openLogin(0);return}st.menu=!st.menu;$('#acctBtn').setAttribute('aria-expanded',st.menu);renderChrome()});
 document.addEventListener('click',e=>{if(st.menu&&!e.target.closest('#acctBtn')){st.menu=false;renderChrome()}});
 
@@ -815,6 +846,10 @@ const TABS=[['agenda','Agenda',ICON.cal],['nueva','Nueva cita',ICON.plus.replace
 const BARBER_TABS=['agenda','nueva','resumen','clientes','alertas'];
 function tabsFor(){const rl=role();return TABS.filter(([k])=>rl==='barber'?BARBER_TABS.includes(k):(k!=='resumen'||!!myBarber()))}
 function panelHTML(){
+  if(!isAdmin&&SBC)return `<section class="band"><div class="in" style="max-width:520px"><h2>Acceso del equipo</h2><p class="lede">Para el dueño y los barberos. Los clientes reservan desde la página, sin cuenta.</p>
+    <form id="staffForm" class="box" style="display:grid;gap:12px"><label>Correo<input id="sfEmail" type="email" autocomplete="username" required></label><label>Clave<input id="sfPass" type="password" autocomplete="current-password" minlength="6" required></label><div id="sfMsg"></div>
+    <div class="row"><button class="btn" value="login">Entrar</button><button class="btn ghost" value="signup">Crear mi cuenta</button></div><p class="note">¿Primera vez? Escribe tu correo y una clave de al menos 6 caracteres y toca «Crear mi cuenta».</p></form>
+    <p><a class="btn ghost" href="#inicio">Volver al sitio</a></p></div></section>`;
   if(!isAdmin)return `<section class="band"><div class="in"><h2>Panel de administración</h2><p class="lede">Solo el dueño y los barberos de esta página pueden entrar al panel.</p><p><a class="btn" href="#inicio">Volver al sitio</a></p></div></section>`;
   if(!rolesReady)return `<section class="band"><div class="in"><p class="note">Cargando tu cuenta…</p></div></section>`;
   if(role()==='pending')return pendingHTML();
@@ -860,7 +895,7 @@ function pClientes(){const q=st.q.toLowerCase();const list=sortBy(D.clients,'nam
 function pAlertas(){const al=computeAlerts();const perm='Notification' in window?Notification.permission:'na';
   return `<div class="grid"><section class="box"><h3>Alertas activas</h3>${al.map(alertRow).join('')||'<p class="empty">Sin alertas.</p>'}</section><aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Avisos</h3><p class="note">Con el panel abierto suena un aviso a la hora del recordatorio de cada cita y cuando entra una reserva en línea.</p><div class="row">${perm==='default'?'<button class="btn sm" data-act="perm">Activar avisos del sistema</button>':perm==='granted'?'<span class="msg">Avisos del sistema activados.</span>':''}<button class="btn ghost sm" data-act="test">Probar aviso</button></div></section>
   <section class="box"><h3>Historial</h3>${D.log.slice(0,15).map(l=>`<div class="alert ${esc(l.kind)}"><div>${esc(l.text)}<small>${new Date(l.at).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})}</small></div></div>`).join('')||'<p class="note">Sin eventos.</p>'}</section></aside></div>`}
-const photoBtn=(list,id,field,label)=>assets||!store?`<label class="btn ghost sm" style="cursor:pointer">${label||'Subir foto'}<input type="file" accept="image/*" hidden data-up="${list}" data-id="${esc(id||'')}" data-f="${field}"></label>`:'<span class="note">Las fotos las suben los editores.</span>';
+const photoBtn=(list,id,field,label)=>assets||!store||SBC?`<label class="btn ghost sm" style="cursor:pointer">${label||'Subir foto'}<input type="file" accept="image/*" hidden data-up="${list}" data-id="${esc(id||'')}" data-f="${field}"></label>`:'<span class="note">Las fotos las suben los editores.</span>';
 function pServicios(){return `<section class="box"><div class="row"><h3 style="margin:0">Servicios</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="services">+ Servicio</button></div>
   ${sortBy(D.services,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="services" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="services" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Minutos<input type="number" min="5" step="5" data-l="services" data-id="${esc(s.id)}" data-f="dur" value="${Number(s.dur)}"></label><label>Precio<input type="number" min="0" data-l="services" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="services" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="services" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('services',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="services" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')}
   <p class="note">Los cambios se guardan al salir de cada campo y se ven al instante en el sitio.</p></section>`}
@@ -910,10 +945,10 @@ function pContenido(){const c=D.cfg;
   <section class="box"><h3>Ubicación y contacto</h3><div class="f2"><label>Dirección<input id="cAddr" value="${esc(c.address)}"></label><label>Ciudad<input id="cCity" value="${esc(c.city)}"></label><label>Búsqueda en Google Maps<input id="cMaps" value="${esc(c.maps)}"></label><label>Teléfono<input id="cPhone" value="${esc(c.phone)}"></label><label>WhatsApp (con código de país)<input id="cWa" value="${esc(c.whatsapp)}"></label><label>Instagram<input id="cIg" value="${esc(c.instagram)}"></label><label>Facebook<input id="cFb" value="${esc(c.facebook)}"></label><label>TikTok<input id="cTt" value="${esc(c.tiktok)}"></label></div></section></div>
   <aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Horario</h3>${[1,2,3,4,5,6,0].map(i=>{const h=(c.hours||DEF.hours)[i]||{closed:true};return `<div class="row" style="padding:7px 0;border-top:1px solid var(--line);gap:8px"><label class="row" style="color:var(--ink);width:8.5em;gap:8px"><input type="checkbox" id="hc${i}" ${h.closed?'':'checked'}>${DOWL[i]}</label><input type="time" id="ho${i}" value="${esc(h.open||'10:00')}" style="width:auto;flex:1" aria-label="Abre ${DOWL[i]}"><input type="time" id="hx${i}" value="${esc(h.close||'20:00')}" style="width:auto;flex:1" aria-label="Cierra ${DOWL[i]}"></div>`}).join('')}</section>
   <button class="btn block" type="submit">Guardar contenido</button></aside></div></form>`}
-function pDatos(){return `<div class="grid"><section class="box"><h3>Almacenamiento</h3><p class="note">${store?'Todo se guarda en la base compartida de esta página. Las reservas y perfiles de cada cliente solo los ven ellos y el equipo.':'Modo local: los datos viven solo en este navegador.'}</p>
+function pDatos(){return `<div class="grid"><section class="box"><h3>Almacenamiento</h3><p class="note">${SBC?'Todo se guarda en tu base de datos de Supabase. Cada cliente solo ve sus propias citas.':store?'Todo se guarda en la base compartida de esta página. Las reservas y perfiles de cada cliente solo los ven ellos y el equipo.':'Modo local: los datos viven solo en este navegador.'}</p>
   <p>${D.clients.length} clientes · ${allAppts().length} citas · ${D.services.length} servicios · ${D.barbers.length} barberos</p>
   <div class="row"><button class="btn ghost sm" data-act="export">Exportar respaldo</button><label class="btn ghost sm" style="cursor:pointer">Importar respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn red sm" data-act="wipe">Borrar citas y clientes</button></div><div id="sMsg" style="margin-top:10px"></div></section>
-  <aside class="box"><h3>Accesos</h3><p class="note">Clientes: compárteles la página con acceso de Colaborador para que inicien sesión y reserven. Barberos: acceso de Editor y luego un código desde la pestaña Equipo.</p></aside></div>`}
+  <aside class="box"><h3>Accesos</h3><p class="note">${SBC?'Clientes: reservan desde la página con su nombre y celular, sin cuenta. Barberos: crean su cuenta en Panel con correo y clave, y se vinculan con un código de la pestaña Equipo.':'Clientes: compárteles la página con acceso de Colaborador para que inicien sesión y reserven. Barberos: acceso de Editor y luego un código desde la pestaña Equipo.'}</p></aside></div>`}
 
 /* finanzas, equipo y resumen */
 const FIN_IN={productos:'Venta de productos',propinas:'Propinas',otro:'Otro ingreso'};
@@ -970,12 +1005,12 @@ function pEquipo(){const r=R(),bs=sortBy(D.barbers,'order');const linked=id=>Obj
       ${u?`<p class="note">Entra con su propia cuenta y ve su agenda.</p><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button><button class="btn red sm" data-act="unlink" data-id="${esc(u)}">Desvincular</button></div>`
       :c?`<p class="note">Código de acceso: <span class="code">${esc(c)}</span></p><div class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(b,c))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button><button class="btn ghost sm" data-act="uninvite" data-id="${esc(c)}">Anular código</button></div>`
       :`<div class="row" style="gap:6px"><button class="btn sm" data-act="invite" data-id="${esc(b.id)}">Generar código de acceso</button><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button></div>`}</div></div>`}).join('')||'<p class="empty">Agrega barberos en la pestaña Barberos.</p>'}</section></div>
-  <aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Cómo dar acceso a un barbero</h3><ol class="wa-steps"><li>Agrégalo en <b>Barberos</b> con su foto y su % de comisión.</li><li>${store?'Comparte esta página con su correo y acceso de <b>Editor</b> (botón Compartir de Claude).':'Pásale el enlace de la app con <b>?admin#panel</b> al final.'}</li><li>Toca <b>Generar código</b> y envíaselo por WhatsApp.</li><li>Él abre el Panel, escribe el código y queda vinculado a su agenda.</li></ol></section>
+  <aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Cómo dar acceso a un barbero</h3><ol class="wa-steps"><li>Agrégalo en <b>Barberos</b> con su foto y su % de comisión.</li><li>${SBC?'Pídele que abra <b>'+esc(siteUrl()||'la app')+'#panel</b> y toque «Crear mi cuenta» con su correo y una clave.':store?'Comparte esta página con su correo y acceso de <b>Editor</b> (botón Compartir de Claude).':'Pásale el enlace de la app con <b>?admin#panel</b> al final.'}</li><li>Toca <b>Generar código</b> y envíaselo por WhatsApp.</li><li>Él abre el Panel, escribe el código y queda vinculado a su agenda.</li></ol></section>
   <section class="box"><h3>Qué ve cada cuenta</h3><div class="scroll"><table class="t"><thead><tr><th></th><th>Maestra</th><th>Barbero</th></tr></thead><tbody>${[['Su agenda y sus clientes','✓','✓'],['Agenda de los demás',r.seeAll!==false?'✓':'✓','Solo lectura'+(r.seeAll!==false?'':' (apagado)')],['Mi resumen y comisión','✓','✓'],['Finanzas de la barbería','✓','—'],['Equipo, diseño y contenido','✓','—']].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">${store?'Los permisos se aplican dentro de la app. Para separar las cuentas a nivel de servidor usa la versión con Supabase descrita en PUBLICAR.md.':'Modo local: hay una sola cuenta. Usa «Ver su panel» para revisar lo que verá cada barbero.'}</p></section></aside></div>`}
+  <p class="note">${SBC?'El servidor aplica los permisos: un barbero no puede leer finanzas ni cambiar servicios, precios, diseño o equipo, aunque lo intente por fuera de la app.':store?'Los permisos se aplican dentro de la app. Para separar las cuentas a nivel de servidor usa la versión con Supabase descrita en PUBLICAR.md.':'Modo local: hay una sola cuenta. Usa «Ver su panel» para revisar lo que verá cada barbero.'}</p></section></aside></div>`}
 function pendingHTML(){const r=R();
-  if(!r.master)return `<section class="band"><div class="in" style="max-width:640px"><h2>Configura la cuenta maestra</h2><p class="lede">Es la cuenta del dueño: ve ingresos y egresos, administra a los barberos y personaliza todo. Se configura una sola vez.</p><p><button class="btn" data-act="claimMaster">Soy el dueño: usar esta cuenta como maestra</button></p><p class="note">Si eres barbero, espera a que el dueño configure su cuenta y te dé un código.</p></div></section>`;
-  return `<section class="band"><div class="in" style="max-width:640px"><h2>Vincula tu cuenta de barbero</h2><p class="lede">Escribe el código de 6 letras que te envió el administrador.</p><form id="joinForm" class="row" style="gap:10px;align-items:stretch"><input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Ej. K7MQ2P" style="max-width:220px;text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="btn" type="submit">Vincular mi cuenta</button></form><div id="joinMsg" style="margin-top:12px"></div><p><a class="btn ghost" href="#inicio">Volver al sitio</a></p></div></section>`}
+  if(!r.master&&!(SBC&&D.hasMaster))return `<section class="band"><div class="in" style="max-width:640px"><h2>Configura la cuenta maestra</h2><p class="lede">Es la cuenta del dueño: ve ingresos y egresos, administra a los barberos y personaliza todo. Se configura una sola vez.</p><p><button class="btn" data-act="claimMaster">Soy el dueño: usar esta cuenta como maestra</button></p><p class="note">Si eres barbero, espera a que el dueño configure su cuenta y te dé un código.</p></div></section>`;
+  return `<section class="band"><div class="in" style="max-width:640px"><h2>Vincula tu cuenta de barbero</h2><p class="lede">Escribe el código de 6 letras que te envió el administrador.</p><form id="joinForm" class="row" style="gap:10px;align-items:stretch"><input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Ej. K7MQ2P" style="max-width:220px;text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="btn" type="submit">Vincular mi cuenta</button></form><div id="joinMsg" style="margin-top:12px"></div><p class="row"><a class="btn ghost" href="#inicio">Volver al sitio</a>${SBC?'<button class="btn ghost" data-act="logout">Cerrar sesión</button>':''}</p></div></section>`}
 
 /* render y rutas */
 function render(){renderChrome();const y=scrollY;const tx=$('#tour')?$('#tour').scrollLeft:0;
@@ -1015,7 +1050,7 @@ function msgDialog(a){const n=apptName(a),ph=apptPhone(a);const K={conf:['Confir
   $('#mTxt').oninput=()=>{$('#mWa').href=wa($('#mTxt').value)};
   $('#mCopy').onclick=()=>{try{navigator.clipboard.writeText($('#mTxt').value).then(()=>$('#mMsg').innerHTML='<p class="msg">Copiado.</p>',()=>$('#mMsg').innerHTML='<p class="msg">Selecciona y copia el texto.</p>')}catch(e){}}}
 
-async function upload(file){if(!file||!file.type.startsWith('image/'))throw 0;if(assets){const r=await assets.upload(file);return '/_blob/'+r.id}if(store)throw{code:'not_granted'};
+async function upload(file){if(!file||!file.type.startsWith('image/'))throw 0;if(assets){const r=await assets.upload(file);return '/_blob/'+r.id}if(store&&!SBC)throw{code:'not_granted'};
   const img=await createImageBitmap(file);const sc=Math.min(1,900/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.82)}
 
 function saveBkData(){const n=$('#bkName').value.trim(),p=$('#bkPhone').value.trim();if(!n||digits(p).length<8){toast('Faltan datos','Escribe tu nombre y un teléfono de 10 dígitos.');return}
@@ -1027,7 +1062,7 @@ document.addEventListener('click',async e=>{
   case 'lgGuest':closeLogin();break;
   case 'lgSkip':closeLogin();render();break;
   case 'lgOpen':st.menu=false;openLogin(loggedIn()?1:0);break;
-  case 'logout':logout();break;
+  case 'logout':if(SBC&&isAdmin){staffLogout();return}logout();break;
   case 'goTab':st.tab=b.dataset.v;if(st.view==='panel')render();break;
   case 'bookWith':bk.barber=id;bk.barberPicked=true;bk.time=null;wizOpen();break;
   case 'bookSvc':bk.service=id;bk.time=null;wizOpen();break;
@@ -1062,7 +1097,7 @@ document.addEventListener('click',async e=>{
   case 'finNav':finShift(+b.dataset.n);render();break;
   case 'finToday':st.finDate=today();render();break;
   case 'finDel':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}await del('finance',id);render();break}
-  case 'claimMaster':{const r=R();if(r.master&&r.master!==me){toast('Ya hay cuenta maestra','Pídele un código al dueño.');render();return}D.roles={...r,master:me,masterBarber:r.masterBarber||(sortBy(D.barbers,'order')[0]||{}).id||''};await saveRoles();toast('Cuenta maestra lista','Ahora invita a tus barberos desde Equipo.');st.tab='equipo';render();break}
+  case 'claimMaster':{if(SBC){const{data,error}=await SBC.rpc('claim_master');if(error||!data){toast('No se pudo','Ya hay una cuenta maestra. Pídele un código al dueño.');D.hasMaster=true;render();return}store.touch('team');rolesReady=false;setTimeout(()=>location.reload(),400);return}const r=R();if(r.master&&r.master!==me){toast('Ya hay cuenta maestra','Pídele un código al dueño.');render();return}D.roles={...r,master:me,masterBarber:r.masterBarber||(sortBy(D.barbers,'order')[0]||{}).id||''};await saveRoles();toast('Cuenta maestra lista','Ahora invita a tus barberos desde Equipo.');st.tab='equipo';render();break}
   case 'invite':{const r=R(),inv={...(r.invites||{})};Object.keys(inv).forEach(c=>{if(inv[c]===id)delete inv[c]});inv[inviteCode()]=id;D.roles={...r,invites:inv};await saveRoles();render();break}
   case 'uninvite':{const r=R(),inv={...(r.invites||{})};delete inv[id];D.roles={...r,invites:inv};await saveRoles();render();break}
   case 'unlink':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Desvincular? Pulsa otra vez';return}const r=R(),sf={...(r.staff||{})};delete sf[id];D.roles={...r,staff:sf};await saveRoles();toast('Cuenta desvinculada','Ya no puede entrar al panel como barbero.');render();break}
@@ -1113,6 +1148,9 @@ document.addEventListener('submit',async e=>{
   if(e.target.id==='bkForm'){e.preventDefault();saveBkData();return}
   if(e.target.id==='finForm'){e.preventDefault();const amt=Number(digits($('#fnAmt').value));if(!amt){toast('Falta el monto','Escribe cuánto fue, por ejemplo 120.000.');return}
     const ty=$('#fnType').value;await put('finance',{id:uid(),type:ty,cat:$('#fnCat').value,amount:amt,date:$('#fnDate').value||today(),note:$('#fnNote').value.trim(),at:new Date().toISOString()});toast(ty==='in'?'Ingreso guardado':'Egreso guardado',money(amt));render();return}
+  if(e.target.id==='staffForm'){e.preventDefault();const kind=e.submitter&&e.submitter.value==='signup'?'signup':'login';$('#sfMsg').innerHTML='<p class="note">Un momento…</p>';const m=await staffAuth(kind,$('#sfEmail').value.trim(),$('#sfPass').value);if(m)$('#sfMsg').innerHTML='<p class="msg err">'+esc(m)+'</p>';return}
+  if(e.target.id==='joinForm'&&SBC){e.preventDefault();const code=$('#joinCode').value.trim().toUpperCase();const{data,error}=await SBC.rpc('redeem_invite',{code});
+    if(error||!data){$('#joinMsg').innerHTML='<p class="msg err">Ese código no existe o ya se usó. Pídele uno nuevo al administrador.</p>';return}toast('¡Cuenta vinculada!','Cargando tu agenda…');setTimeout(()=>location.reload(),500);return}
   if(e.target.id==='joinForm'){e.preventDefault();const code=$('#joinCode').value.trim().toUpperCase(),r=R(),bid=(r.invites||{})[code];
     if(!bid){$('#joinMsg').innerHTML='<p class="msg err">Ese código no existe o ya se usó. Pídele uno nuevo al administrador.</p>';return}
     const inv={...r.invites};delete inv[code];D.roles={...r,invites:inv,staff:{...(r.staff||{}),[me]:bid}};await saveRoles();st.tab='agenda';st.barberInit=false;toast('¡Cuenta vinculada!','Ya ves tu agenda como '+byId('barbers',bid).name+'.');render();return}

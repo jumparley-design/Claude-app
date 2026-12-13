@@ -1,53 +1,58 @@
-# Cómo sacar la app de Claude y tenerla en tu propio enlace
+# Publicar la app en tu propio enlace (con Supabase)
 
-Hay dos niveles. El primero sirve hoy mismo y es gratis. El segundo es la versión completa, con una agenda compartida entre el cliente y la barbería.
+La carpeta `publicar/` es la app lista para internet, conectada a tu base de datos de Supabase:
 
-## Nivel 1 · Página pública con reserva por WhatsApp (hoy, gratis, 5 minutos)
+- **Clientes:** abren el enlace (por ejemplo desde el menú de WhatsApp) y reservan con su nombre y celular. No necesitan cuenta ni contraseña.
+- **Barbero elegido:** recibe la reserva por WhatsApp y la cita aparece sola en su agenda. Al terminar la hora, el panel le pregunta «¿Atendiste esta cita?».
+- **Dueño y barberos:** entran a `tuenlace/#panel` con su correo y una clave.
 
-El archivo `index.html` de este repositorio es la app completa en un solo archivo. Se puede subir tal cual.
+## Paso 1 · Preparar Supabase (una sola vez, 3 minutos)
 
-**Opción más fácil: Netlify Drop**
-1. Descarga `index.html` de este repositorio.
-2. Entra a **app.netlify.com/drop** desde una computadora.
-3. Arrastra el archivo a la página. En segundos te da un enlace como `https://nombre-al-azar.netlify.app`.
-4. Crea una cuenta gratis para que el enlace no se borre. En **Site settings › Change site name** puedes ponerle un nombre, por ejemplo `thebrothershub.netlify.app`.
-5. Si tienes dominio propio (ej. `thebrothershub.com`), se conecta en **Domain management**.
+1. Entra a supabase.com y abre tu proyecto.
+2. **SQL Editor › New query**. Pega todo el contenido de `supabase/instalar.sql` y toca **Run**. El resultado debe decir «Success». Esto crea la tabla, los permisos y carga tu configuración, barberos, servicios, productos y recorrido.
+3. **Authentication › Sign In / Providers**:
+   - Activa **Allow anonymous sign-ins**. Así los clientes reservan sin cuenta.
+   - En **Email**, apaga **Confirm email**. Así los barberos entran apenas crean su cuenta. Si lo dejas encendido, cada uno debe abrir el enlace que le llega al correo, y Supabase gratis solo envía unos pocos correos por hora.
 
-Otras opciones iguales de fáciles: **Vercel**, **Cloudflare Pages** o **GitHub Pages** (en este último caso el repositorio debe ser público).
+## Paso 2 · Subir la página a Netlify
 
-**Qué funciona en este nivel**
-- La página de aterrizaje con el menú de 3 opciones: Reservar cita, Comprar un producto y Cómo llegar.
-- La reserva paso a paso. Al terminar, el cliente envía la confirmación con todos los datos a tu WhatsApp.
-- Los productos con «Pedir por WhatsApp».
-- Los enlaces directos: `tuenlace/#reservar`, `tuenlace/#productos` y `tuenlace/#ubicacion`.
+**Opción A, desde el computador (la más rápida)**
+1. Descarga `barberia-netlify.zip` y descomprímelo. Queda una carpeta `barberia`.
+2. Entra a **app.netlify.com/drop** y arrastra la carpeta `barberia`.
+3. Crea tu cuenta gratis para que el sitio no se borre. En **Site configuration › Change site name** ponle un nombre, por ejemplo `thebrothershub`. Tu enlace queda `https://thebrothershub.netlify.app`.
 
-**Límites de este nivel**
-- No hay base de datos compartida. Cada celular guarda sus propios datos. La agenda real la llevas con los mensajes que te llegan por WhatsApp.
-- Los horarios ocupados no se ven entre clientes. Puede llegar una reserva a una hora que ya tomó otra persona; se lo dices al cliente por WhatsApp.
-- El panel está oculto para los clientes. Para abrirlo tú, entra con `tuenlace/?admin#panel`. Los cambios que hagas ahí (nombre, colores, servicios) solo se guardan en tu navegador. Para que los vean todos, cambia los datos antes de subir el archivo, o pide que se generen dentro del archivo.
+**Opción B, conectado a GitHub (se actualiza solo con cada cambio)**
+1. En Netlify: **Add new site › Import an existing project › GitHub** y elige el repositorio `Claude-app`.
+2. Rama: `claude/modest-lovelace-ujlukv`. El archivo `netlify.toml` ya le dice a Netlify que publique la carpeta `publicar`.
+3. **Deploy**.
 
-## Nivel 2 · Versión completa con agenda compartida (recomendado)
+## Paso 3 · Activar las cuentas
 
-Para que el panel vea todas las reservas en vivo, los horarios ocupados se bloqueen y cada cliente entre con su cuenta, hace falta una base de datos en la nube.
+1. Entra a `tuenlace/#panel` y toca **Crear mi cuenta** con tu correo y una clave.
+2. Toca **Soy el dueño: usar esta cuenta como maestra**. Hazlo antes que nadie: la primera cuenta que lo pulse queda como dueña.
+3. En **Equipo**, elige con qué barbero atiendes tú («Atiendo como»).
+4. En **Barberos**, escribe el WhatsApp y el % de comisión de cada uno. Ahí les llegan sus reservas.
+5. En **Equipo › Generar código de acceso › Enviar por WhatsApp**. El barbero abre el enlace, crea su cuenta y escribe el código.
+6. En **WhatsApp**, pega tu enlace de Netlify en «Enlace de tu app» y copia el menú de bienvenida en WhatsApp Business.
 
-| Pieza | Servicio sugerido | Costo |
+## Qué protege el servidor
+
+| Quién | Puede leer | Puede cambiar |
 |---|---|---|
-| Base de datos y login (correo, Google o código por SMS) | Supabase | Gratis hasta ~50.000 usuarios al mes |
-| Fotos de barberos, servicios y productos | Supabase Storage | Gratis 1 GB |
-| Página | Netlify o Vercel | Gratis |
-| Dominio propio | Cualquier registrador | ~US$12 al año |
-| Bot de WhatsApp con menú automático y confirmación sin tocar nada | WhatsApp Business API (Meta) + un intermediario como Twilio, 360dialog o WATI | Pago por conversación |
+| Cliente (sin cuenta) | Servicios, barberos, productos, horarios ocupados y **solo sus propias citas** | Sus citas |
+| Barbero | Agenda, clientes y reservas | Citas y clientes |
+| Cuenta maestra | Todo, incluidas finanzas y equipo | Todo |
 
-**Pasos**
-1. Crear un proyecto gratis en supabase.com y entregar la URL del proyecto y la «anon key». Son públicas; la clave secreta no se comparte.
-2. Se adapta la capa de datos de la app (hoy usa la base de Claude) a Supabase. El diseño y las pantallas no cambian.
-3. Se sube a Netlify con tu dominio.
-4. Cuentas del equipo con seguridad del servidor: con las reglas de Supabase (row level security) cada barbero solo puede leer sus citas y su resumen, y solo la cuenta maestra puede leer finanzas y equipo, aunque alguien abra la consola del navegador.
-5. Más adelante, el bot de WhatsApp: con la API oficial, el menú de 3 opciones aparece como botones y la confirmación de cita llega sola, sin que el cliente toque «Enviar».
+Un barbero no puede leer finanzas ni cambiar precios, servicios, diseño o el equipo, aunque lo intente por fuera de la app.
 
-## Mientras tanto: el menú en tu WhatsApp Business
+## Bueno saber
 
-En la app, **Panel › WhatsApp** tiene el texto del menú de bienvenida listo para copiar:
-1. WhatsApp Business › **Herramientas para la empresa › Mensaje de bienvenida** › activar y pegar el texto.
-2. **Respuestas rápidas** › guardar el mismo texto con el atajo `/menu`.
-3. En **Panel › WhatsApp** pon el enlace público definitivo (el de Netlify o tu dominio) para que los mensajes lo usen.
+- El cliente queda identificado en su celular. Si cambia de teléfono o borra los datos del navegador, vuelve a escribir su nombre y celular; en el panel sigue apareciendo por su número.
+- La clave «publishable» de Supabase que va dentro de la página es pública por diseño. La clave secreta (service_role) nunca se pone en la página.
+- La versión dentro de Claude (`compartida/`) sigue funcionando para pruebas, con sus propios datos aparte.
+- Para regenerar `publicar/index.html` después de cambiar la app: `python3 build_publicar.py`.
+
+## Más adelante
+
+- **Dominio propio** (ej. `thebrothershub.com`, ~US$12 al año): se conecta en Netlify › Domain management.
+- **Avisos automáticos sin que el cliente toque «Enviar»**: WhatsApp Business API (Twilio, 360dialog o WATI, pago por conversación) o notificaciones push al celular del barbero.

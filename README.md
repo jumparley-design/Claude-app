@@ -3,6 +3,7 @@
 Sitio web y sistema de citas para una barbería, con diseño moderno y personalizable. Incluye inicio de sesión, la página pública para los clientes, la reserva en línea paso a paso, la cuenta de cada cliente y un panel de administración con estudio de diseño.
 
 - **Versión en línea con datos compartidos:** https://claude.ai/artifact/4tGERXUwXQXPWBno9j2CUo
+- **Versión para clientes reales (Supabase + Netlify):** carpeta `publicar/` y base de datos en `supabase/instalar.sql`. Los clientes reservan sin cuenta, solo con nombre y celular. Pasos en `PUBLICAR.md`.
 - **Versión independiente:** `index.html` se abre en cualquier navegador sin instalar nada. Funciona en *modo local*: los datos se guardan solo en ese navegador.
 
 ## Archivos

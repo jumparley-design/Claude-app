@@ -206,11 +206,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
   <h2>Casa y empresa</h2>
   <div class="tiles" id="amb"></div>
   <div class="row" style="margin-top:18px"><button class="ink" id="repBtn" type="button">Ver informe del mes</button><button id="csv" type="button">Exportar a Excel (CSV)</button></div>
-  <div class="card" id="backupBox" hidden style="margin-top:14px"><h3>Copia de seguridad</h3><p class="note" style="margin:6px 0 12px">En esta versión tus datos viven solo en este celular. Descarga una copia cada semana y guárdala en tu correo o en la nube.</p><div class="row"><button class="ink" id="bkOut" type="button">Descargar copia</button><button id="bkIn" type="button">Restaurar copia</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div></div>
+  <div class="card" id="backupBox" hidden style="margin-top:14px"><h3>Copia de seguridad</h3><p class="note" id="bkNote" style="margin:6px 0 12px">En esta versión tus datos viven solo en este celular. Descarga una copia cada semana y guárdala en tu correo o en la nube.</p><div class="row"><button class="ink" id="bkOut" type="button">Descargar copia</button><button id="bkIn" type="button">Restaurar copia</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div></div>
 </section>
 
 <!-- PLAN -->
 <section id="plan" hidden>
+  <div class="card" id="acctBox" hidden style="padding:6px 16px;margin-bottom:12px"></div>
   <div class="top"><div><div class="eyebrow">Plan</div><h1>Libertad financiera</h1></div></div>
   <div class="card">
     <div style="font-size:clamp(22px,5.6vw,32px);font-weight:800;line-height:1.1" id="fTitle"></div>
@@ -282,6 +283,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
 <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
 <div class="push" id="push" role="status" aria-live="polite"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div><div><b id="pushT"></b><span id="pushD"></span></div><div class="acts" id="pushA"></div></div>
 
+<script src="config.js"></script>
 <script>
 {
 // ================= utilidades =================
@@ -803,11 +805,12 @@ $('#csv').addEventListener('click', async () => {
 
 // ================= copia de seguridad (versión instalada) =================
 function saveFile(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); push('Archivo listo', name); }
-$('#bkOut').addEventListener('click', () => saveFile('copia-finanzas-' + today() + '.json', JSON.stringify({app: 'mis-finanzas', v: 2, ...S, cfg, budgets, review}), 'application/json'));
+$('#bkOut').addEventListener('click', async () => { const name = 'copia-finanzas-' + today() + '.json', data = JSON.stringify({app: 'mis-finanzas', v: 2, ...S, cfg, budgets, review}); if (dl) { try { await dl.save({filename: name, data}); push('Copia lista', name); } catch (err) { if (!err || err.code !== 'dismissed') warn('No se pudo descargar.'); } } else saveFile(name, data, 'application/json'); });
 $('#bkIn').addEventListener('click', () => { $('#bkFile').value = ''; $('#bkFile').click(); });
 $('#bkFile').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   try { const o = JSON.parse(await f.text()); if (!o || o.app !== 'mis-finanzas') throw 0;
+    if (!local) { if (!confirm('Esto agrega a tu cuenta los datos de la copia. ¿Seguir?')) return; let n = 0; push('Subiendo la copia…', 'No cierres la app'); for (const c of COLS) for (const x of (Array.isArray(o[c]) ? o[c] : [])) { if (x && x.id) { await put(c, x); n++; } } if (o.cfg) await putDoc('config/main', {...cfg, ...o.cfg}); if (o.budgets) await putDoc('config/budgets', o.budgets); push('Copia restaurada', n + ' registros en la nube'); return; }
     if (!confirm('Esto reemplaza los datos de este celular por los de la copia. ¿Seguir?')) return;
     COLS.forEach(c => S[c] = Array.isArray(o[c]) ? o[c] : []); cfg = {...cfg, ...(o.cfg || {})}; budgets = o.budgets || {}; review = o.review || review; saveLocal(); render(); push('Copia restaurada', S.movs.length + ' movimientos'); }
   catch (err) { warn('Ese archivo no es una copia de Mis finanzas.'); }
@@ -884,15 +887,71 @@ const TABS = ['inicio', 'panel', 'plan', 'tareas', 'consejos'];
 function route() { const h = location.hash.slice(1); const cur = TABS.includes(h) ? h : 'inicio'; TABS.forEach(id => document.getElementById(id).hidden = id !== cur); document.querySelectorAll('.tabs a').forEach(a => { const on = a.getAttribute('href') === '#' + cur; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); window.scrollTo(0, 0); if (cur === 'panel') drawCols(); if (cur === 'plan') drawProj(); }
 addEventListener('hashchange', route);
 
+// ================= nube con Supabase (versión fuera de Claude) =================
+let supa = null, hogarId = null;
+function supaDb(sb, hogar) {
+  const data = {}, colL = {}, docL = {};
+  const get = c => data[c] || (data[c] = new Map());
+  const colSnap = c => ({docs: [...get(c)].map(([id, d]) => ({id, data: () => d}))});
+  const docSnap = (c, id) => ({exists: get(c).has(id), data: () => get(c).get(id)});
+  const emit = (c, id) => { (colL[c] || []).forEach(f => f(colSnap(c))); (docL[c + '/' + id] || []).forEach(f => f(docSnap(c, id))); };
+  const load = (async () => { for (let from = 0; ; from += 1000) { const {data: rows, error} = await sb.from('docs').select('col,id,data').eq('hogar', hogar).range(from, from + 999); if (error) throw error; rows.forEach(r => get(r.col).set(r.id, r.data)); if (rows.length < 1000) break; } })();
+  sb.channel('docs-' + hogar).on('postgres_changes', {event: '*', schema: 'public', table: 'docs', filter: 'hogar=eq.' + hogar}, p => {
+    if (p.eventType === 'DELETE') { const o = p.old || {}; if (o.col) { get(o.col).delete(o.id); emit(o.col, o.id); } }
+    else if (p.new && p.new.col) { get(p.new.col).set(p.new.id, p.new.data); emit(p.new.col, p.new.id); }
+  }).subscribe();
+  const split = path => { const i = path.indexOf('/'); return [path.slice(0, i), path.slice(i + 1)]; };
+  return {
+    collection: c => ({onSnapshot(cb, err) { (colL[c] = colL[c] || []).push(cb); load.then(() => cb(colSnap(c)), e => err && err(e)); }}),
+    doc: path => { const [c, id] = split(path); return {
+      async set(v) { const {error} = await sb.from('docs').upsert({hogar, col: c, id, data: v, updated_at: new Date().toISOString()}); if (error) throw error; get(c).set(id, v); emit(c, id); },
+      async delete() { const {error} = await sb.from('docs').delete().match({hogar, col: c, id}); if (error) throw error; get(c).delete(id); emit(c, id); },
+      onSnapshot(cb, err) { (docL[c + '/' + id] = docL[c + '/' + id] || []).push(cb); load.then(() => cb(docSnap(c, id)), e => err && err(e)); }
+    }; }
+  };
+}
+async function startSupa() {
+  try { const m = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'); supa = m.createClient(window.FIN_SUPA.url, window.FIN_SUPA.key); }
+  catch (e) { local = true; loadLocal(); render(); warn('Sin conexión. Vuelve a abrir la app cuando tengas internet.'); return; }
+  const {data: {session}} = await supa.auth.getSession();
+  if (!session) return loginSheet();
+  enterHogar();
+}
+function loginSheet(msg) {
+  W = null;
+  openSheet(`<div class="q" id="sheetTitle">Entra a tus finanzas</div><div class="stack" id="lg"><p class="mute" style="margin:0">Tus datos quedan guardados en la nube y los puedes ver desde cualquier celular.</p>${msg ? `<div class="late">${esc(msg)}</div>` : ''}<label>Correo<input id="lgE" type="email" autocomplete="email" inputmode="email"></label><label>Contraseña (mínimo 6)<input id="lgP" type="password" autocomplete="current-password"></label><button class="pri" id="lgIn" type="button" style="min-height:54px">Entrar</button><button id="lgUp" type="button">Crear cuenta nueva</button></div>`, () => setTimeout(() => { if (!hogarId) loginSheet(); }, 0));
+  const go = async up => {
+    const email = $('#lgE').value.trim(), password = $('#lgP').value; if (!email || password.length < 6) return loginSheet('Escribe tu correo y una contraseña de al menos 6 caracteres.');
+    document.querySelectorAll('#lg button').forEach(b => b.disabled = true);
+    const r = up ? await supa.auth.signUp({email, password}) : await supa.auth.signInWithPassword({email, password});
+    if (r.error) return loginSheet(up ? 'No se pudo crear la cuenta: ' + r.error.message : 'Correo o contraseña incorrectos.');
+    if (!r.data.session) return loginSheet('Te enviamos un correo para confirmar la cuenta. Confírmala y vuelve a entrar.');
+    sheetClose = null; closeSheet(); enterHogar();
+  };
+  $('#lgIn').addEventListener('click', () => go(false)); $('#lgUp').addEventListener('click', () => go(true));
+}
+async function enterHogar() {
+  const uid = (await supa.auth.getUser()).data.user?.id;
+  const {data, error} = await supa.from('miembros').select('hogar').eq('user_id', uid).limit(1);
+  if (error) return warn('No se pudo conectar con tu cuenta. Revisa tu conexión.');
+  if (!data.length) return hogarSheet();
+  connectHogar(data[0].hogar);
+}
+function hogarSheet(msg) {
+  openSheet(`<div class="q" id="sheetTitle">Tu hogar</div><div class="stack" id="hg"><p class="mute" style="margin:0">El hogar es donde se guardan las finanzas. Créalo tú, y tu esposa se une con el código.</p>${msg ? `<div class="late">${esc(msg)}</div>` : ''}<button class="pri" id="hgNew" type="button" style="min-height:54px">Crear mi hogar</button><label>¿Ya tienes un código?<input id="hgC" autocomplete="off" autocapitalize="characters" placeholder="Ej: 7F3A9C"></label><button id="hgJoin" type="button">Unirme con el código</button></div>`, () => setTimeout(() => { if (!hogarId) hogarSheet(); }, 0));
+  $('#hgNew').addEventListener('click', async () => { const {data, error} = await supa.rpc('crear_hogar'); if (error || !data) return hogarSheet('No se pudo crear. Intenta de nuevo.'); sheetClose = null; closeSheet(); connectHogar((Array.isArray(data) ? data[0] : data).id); });
+  $('#hgJoin').addEventListener('click', async () => { const c = $('#hgC').value.trim(); if (!c) return; const {data, error} = await supa.rpc('unirse_hogar', {c}); if (error || !data) return hogarSheet('Ese código no existe.'); sheetClose = null; closeSheet(); connectHogar(data); });
+}
+async function connectHogar(h) {
+  hogarId = h; db = supaDb(supa, h); attachDb();
+  const [{data: hg}, {data: u}] = await Promise.all([supa.from('hogares').select('codigo').eq('id', h).single(), supa.auth.getUser()]);
+  const box = $('#acctBox'); box.hidden = false;
+  box.innerHTML = `<div class="li"><div>Cuenta<small>${esc(u.user?.email || '')}</small></div><button class="x" id="acOut" type="button">Salir</button></div><div class="li"><div>Código del hogar<small>Compártelo con tu esposa para que vea y registre lo mismo</small></div><b class="amt">${esc(hg?.codigo || '')}</b></div>`;
+  $('#acOut').addEventListener('click', async () => { await supa.auth.signOut(); location.reload(); });
+}
+
 // ================= arranque =================
-render(); route();
-(async () => {
-  if (!window.claude || !claude.use) { local = true; loadLocal(); render(); $('#aiCard').style.display = 'none'; $('#backupBox').hidden = false; if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); return; }
-  claude.use('dictation').then(d => { dict = d; setupDict(); }).catch(() => {});
-  claude.use('sample').then(async s => { sample = s; if (!s) { $('#aiCard').style.display = 'none'; return; } try { const l = await s.limits(); $('#photoBtn').hidden = !(l && l.images); } catch (e) {} }).catch(() => { $('#aiCard').style.display = 'none'; });
-  claude.use('downloads').then(x => { dl = x; if (!x) $('#csv').hidden = true; }).catch(() => { $('#csv').hidden = true; });
-  try { db = await claude.use('db'); } catch (e) { db = null; }
-  if (!db) { local = true; loadLocal(); render(); warn('No hay conexión con tu base de datos (¿sesión cerrada?). Lo que registres se guarda solo en este equipo.'); return; }
+function attachDb() {
   const timer = setTimeout(() => warn('Está tardando en cargar tus datos. Revisa tu conexión.'), 10000);
   const done = () => clearTimeout(timer);
   let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
@@ -900,6 +959,21 @@ render(); route();
   db.doc('config/main').onSnapshot(s => { if (s.exists) { cfg = {...cfg, ...s.data()}; later(); } }, () => {});
   db.doc('config/budgets').onSnapshot(s => { if (s.exists) { budgets = {...s.data()}; later(); } }, () => {});
   db.doc('revision/actual').onSnapshot(s => { if (s.exists) { review = {...s.data()}; later(); } }, () => {});
+}
+render(); route();
+(async () => {
+  if (!window.claude || !claude.use) {
+    $('#aiCard').style.display = 'none'; $('#backupBox').hidden = false;
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if (window.FIN_SUPA && window.FIN_SUPA.url && window.FIN_SUPA.key) { $('#bkNote').textContent = 'Tus datos están en la nube. Usa «Restaurar copia» para traer los datos que descargaste desde Claude.'; return startSupa(); }
+    local = true; loadLocal(); render(); return;
+  }
+  claude.use('dictation').then(d => { dict = d; setupDict(); }).catch(() => {});
+  claude.use('sample').then(async s => { sample = s; if (!s) { $('#aiCard').style.display = 'none'; return; } try { const l = await s.limits(); $('#photoBtn').hidden = !(l && l.images); } catch (e) {} }).catch(() => { $('#aiCard').style.display = 'none'; });
+  claude.use('downloads').then(x => { dl = x; if (!x) $('#csv').hidden = true; else { $('#backupBox').hidden = false; $('#bkNote').textContent = 'Descarga una copia para llevar tus datos a la versión en la nube.'; } }).catch(() => { $('#csv').hidden = true; });
+  try { db = await claude.use('db'); } catch (e) { db = null; }
+  if (!db) { local = true; loadLocal(); render(); warn('No hay conexión con tu base de datos (¿sesión cerrada?). Lo que registres se guarda solo en este equipo.'); return; }
+  attachDb();
 })();
 }
 </script>

@@ -203,6 +203,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .linkbtn{background:none;border:0;color:var(--soft);font:500 15px var(--ft),sans-serif;cursor:pointer;text-decoration:underline;padding:6px;width:100%}
 .linkbtn:hover{color:var(--ink)}
+.consent .linkbtn,footer .linkbtn{width:auto}
 .steps2{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
 .steps2 i{width:28px;height:4px;border-radius:2px;background:var(--line)}
 .steps2 i.on{background:var(--accent)}
@@ -332,6 +333,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .side button:hover{background:var(--surface2);color:var(--ink)}
 .side button[aria-current=true]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .secbtn{display:none}
+.consent{display:flex!important;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--soft);margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;font-weight:400}
+.consent input{width:22px!important;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+.consent .linkbtn{font-size:14px;padding:0;display:inline}
+.consent.need{border-color:var(--red)}
+.legal p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--soft)}.legal b{color:var(--ink)}
 .svced{padding:16px 0;border-top:1px solid var(--line);margin-top:12px}
 .svch{display:flex;gap:12px;align-items:center;margin-bottom:10px}.svch .thumb{width:52px;height:52px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--surface2);font-size:22px;flex:none}.svch .thumb img{width:100%;height:100%;object-fit:cover}.svch b{display:block;font-size:17px}
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
@@ -811,7 +817,7 @@ function renderLogin(){const el=$('#login');if(!lg.open){el.hidden=true;return}e
   el.innerHTML=`<div class="lcard"><div class="steps2"><i class="on"></i><i class="on"></i></div><h1 style="font-size:28px">${profileOk()?'Tu perfil':'Completa tu perfil'}</h1><p class="sub">Así reservas en dos toques la próxima vez.</p>
     <form id="lgForm"><label>Nombre<input id="lgName" autocomplete="name" value="${esc(lg.name)}"></label><label>Teléfono / WhatsApp<input id="lgPhone" inputmode="tel" autocomplete="tel" value="${esc(lg.phone)}" placeholder="10 dígitos"></label>
     <label>Barbero favorito <span class="note">(opcional)</span><select id="lgBarber"><option value="">Sin preferencia</option>${sortBy(D.barbers,'order').map(b=>`<option value="${esc(b.id)}" ${b.id===lg.barberId?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
-    <label>¿Cómo te gusta tu corte? <span class="note">(opcional)</span><input id="lgPrefs" value="${esc(lg.prefs)}" placeholder="Ej. degradado bajo, barba corta"></label><div id="lgMsg"></div>
+    <label>¿Cómo te gusta tu corte? <span class="note">(opcional)</span><input id="lgPrefs" value="${esc(lg.prefs)}" placeholder="Ej. degradado bajo, barba corta"></label>${D.profile&&D.profile.privacyAt?'':`<label class="consent"><input type="checkbox" id="lgOk"><span>Autorizo a ${esc(D.cfg.shop)} a usar mi nombre y teléfono para gestionar mis citas y avisarme por WhatsApp o notificación. <button type="button" class="linkbtn" data-act="privacy">Ver política de datos</button></span></label>`}<div id="lgMsg"></div>
     <button class="btn block" type="submit">Guardar y continuar</button></form><button class="linkbtn" data-act="lgSkip" style="margin-top:8px">Ahora no</button></div>`}
 function logout(){LS.del('barberia-sesion');st.menu=false;$('#acctMenu').hidden=true;if(bk.open)wizClose();st.view='site';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render();openLogin(0)}
 
@@ -868,7 +874,7 @@ function siteHTML(){
     <div class="panelc"><h3 style="margin-bottom:6px">Horario</h3><table class="hours"><tbody>${[1,2,3,4,5,6,0].map(i=>{const h=(c.hours||DEF.hours)[i]||{closed:true};return `<tr class="${i===td?'today':''}"><td>${DOWL[i]}${i===td?' · hoy':''}</td><td>${h.closed?'Cerrado':esc(h.open)+' – '+esc(h.close)}</td></tr>`}).join('')}</tbody></table></div></div></div></section>`:''}
 
   <section class="band" id="reservar"><div class="in"><div class="cta-band"><div style="flex:1;min-width:240px"><h2>Tu cita en menos de un minuto</h2><p class="lede" style="margin-top:8px">Servicio, barbero, hora y listo. Con recordatorio en tu calendario.</p></div><button class="btn" data-act="wizOpen" style="font-size:17px;padding:15px 30px">Reservar ahora</button></div></div></section>
-  <footer><div class="in"><span>${esc(c.shop)}${c.address?' · '+esc(c.address):''}</span><span class="status ${mode==='live'?'live':mode==='error'||mode==='slow'?'err':''}">${statusText()}</span></div></footer>`}
+  <footer><div class="in"><span>${esc(c.shop)}${c.address?' · '+esc(c.address):''}</span><button class="linkbtn" data-act="privacy">Política de datos</button><span class="status ${mode==='live'?'live':mode==='error'||mode==='slow'?'err':''}">${statusText()}</span></div></footer>`}
 function choicesHTML(){const c=D.cfg,prods=D.products.length&&sec('productos');
   return `<div class="choices"><a class="choice main" href="#reservar"><span class="ci">${ICON.cal}</span><span><b>Reservar cita</b><small>Elige barbero, día y hora</small></span><span class="go" aria-hidden="true">→</span></a>
   ${prods?`<a class="choice" href="#productos"><span class="ci">${ICON.bag}</span><span><b>Comprar un producto</b><small>${esc(sortBy(D.products,'order').slice(0,3).map(p=>p.name).join(' · '))}</small></span><span class="go" aria-hidden="true">→</span></a>`:''}
@@ -951,7 +957,7 @@ function wizHTML(anim){
     body=`<h2>¿Cuándo vienes?</h2><p class="mon">${esc(new Date(bk.date+'T12:00').toLocaleDateString('es-CO',{month:'long',year:'numeric'}))}</p><div class="dstrip">${dates.map(d=>{const dd=new Date(d+'T12:00');return `<button class="sel" data-act="bkDate" data-d="${d}" aria-pressed="${d===bk.date}" ${dayOpen(d,bk.barber)?'':'disabled'}><small>${d===today()?'hoy':DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><small>${dd.toLocaleDateString('es-CO',{month:'short'}).replace('.','')}</small></button>`}).join('')}</div>
     <p class="note" style="margin-top:0">${esc(cap(longDate(bk.date)))} · ${sl.length} horarios libres</p>
     ${sl.length?G.map(([n,a,z])=>{const g=all.filter(x=>toMin(x.t)>=a&&toMin(x.t)<z);return g.length?`<div class="tgroup"><h4>${n}</h4><div class="times">${g.map(x=>x.b?`<button class="sel" data-act="bkTime" data-t="${x.t}" data-b="${esc(x.b)}" aria-pressed="${x.t===bk.time}">${x.t}</button>`:`<button class="sel off" disabled aria-label="${x.t} ocupado">${x.t}</button>`).join('')}</div></div>`:''}).join(''):'<p class="msg">No quedan horarios este día. Prueba otra fecha.</p>'}${waitBtn(dur)}`}
-  else if(bk.step===3){const p=D.profile||{};body=`<h2>¿A nombre de quién?</h2><form id="bkForm" style="max-width:520px"><label>Nombre<input id="bkName" autocomplete="name" value="${esc(p.name||meInfo.name||'')}" placeholder="Tu nombre"></label><label>Teléfono / WhatsApp<input id="bkPhone" inputmode="tel" autocomplete="tel" value="${esc(p.phone||'')}" placeholder="10 dígitos"></label><p class="note" style="margin:0">Se guardan en tu perfil para la próxima vez.</p></form>`}
+  else if(bk.step===3){const p=D.profile||{};body=`<h2>¿A nombre de quién?</h2><form id="bkForm" style="max-width:520px"><label>Nombre<input id="bkName" autocomplete="name" value="${esc(p.name||meInfo.name||'')}" placeholder="Tu nombre"></label><label>Teléfono / WhatsApp<input id="bkPhone" inputmode="tel" autocomplete="tel" value="${esc(p.phone||'')}" placeholder="10 dígitos"></label><p class="note" style="margin:0">Se guardan en tu perfil para la próxima vez.</p>${D.profile&&D.profile.privacyAt?'':`<label class="consent"><input type="checkbox" id="bkOk"><span>Autorizo a ${esc(D.cfg.shop)} a usar mi nombre y teléfono para gestionar mis citas y avisarme por WhatsApp o notificación. <button type="button" class="linkbtn" data-act="privacy">Ver política de datos</button></span></label>`}</form>`}
   else{const bb=byId('barbers',bk.barber==='any'?bk.slotBarber:bk.barber);const[hm,ap]=t12(bk.time||'0:0');const old=bk.resched&&D.mine.find(x=>x.id===bk.resched);body=`<h2>${old?'Revisa el cambio':'Revisa tu cita'}</h2>${old?`<p class="note">Antes: ${esc(cap(longDate(old.date)))} a las ${esc(old.time)} con ${esc(byId('barbers',old.barberId).name)}</p>`:''}<div class="ticket"><div class="tk-top"><div class="tk-info"><small>Tu barbero</small><b class="tk-name">${esc(String(bb.name).split(' ')[0])}</b><div class="tk-time">${hm}<span>${ap}</span></div></div><div class="tk-pic">${portrait(bb)}</div></div><div class="review"><dl>
     <dt>Barbero</dt><dd>${esc(barberName)}</dd><dd><button class="ed" data-act="wizGo" data-n="0">Cambiar</button></dd>
     <dt>Servicio</dt><dd>${esc(sv?sv.name:'')}</dd><dd><button class="ed" data-act="wizGo" data-n="1">Cambiar</button></dd>
@@ -1309,8 +1315,18 @@ function msgDialog(a){const n=apptName(a),ph=apptPhone(a);const K={conf:['Confir
 async function upload(file){if(!file||!file.type.startsWith('image/'))throw 0;if(assets){const r=await assets.upload(file);return '/_blob/'+r.id}if(store&&!SBC)throw{code:'not_granted'};
   const img=await createImageBitmap(file);const sc=Math.min(1,900/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.82)}
 
-function saveBkData(){const n=$('#bkName').value.trim(),p=$('#bkPhone').value.trim();if(!n||digits(p).length<8){toast('Faltan datos','Escribe tu nombre y un teléfono de 10 dígitos.');return}LS.set('barberia-sesion','1');
-  saveProfile({...(D.profile||{}),name:n,phone:p});wizGo(4)}
+function privacyHTML(){const c=D.cfg,wa=c.whatsapp||c.phone||'';
+  return `<h3 style="margin:0 0 6px">Política de tratamiento de datos</h3><p class="note" style="margin:0 0 14px">Ley 1581 de 2012 y Decreto 1377 de 2013</p><div class="legal">
+  <p><b>Responsable:</b> ${esc(c.shop)}${c.address?', '+esc(c.address):''}${c.city?', '+esc(c.city):''}.${wa?' Contacto: '+esc(wa)+'.':''}</p>
+  <p><b>Qué datos pedimos:</b> tu nombre, tu número de teléfono/WhatsApp y, si quieres, tu barbero favorito y cómo te gusta el corte. También guardamos el historial de tus citas.</p>
+  <p><b>Para qué los usamos:</b> agendar, confirmar, cambiar o cancelar tus citas; enviarte recordatorios por WhatsApp o notificación; atenderte mejor en tu próxima visita. No los vendemos ni los compartimos con terceros para publicidad.</p>
+  <p><b>Quién los ve:</b> solo el equipo de la barbería. Se guardan en servidores seguros de nuestro proveedor tecnológico (Supabase), que solo los procesa para prestar el servicio.</p>
+  <p><b>Tus derechos:</b> conocer, actualizar y corregir tus datos, pedir que los borremos, revocar esta autorización y presentar quejas ante la Superintendencia de Industria y Comercio. Tus datos y tus citas los puedes ver y editar en «Mi cuenta».</p>
+  <p><b>Cómo ejercerlos:</b> escríbenos${wa?' al WhatsApp '+esc(wa):''} o pídelo en la barbería. Respondemos consultas en máximo 10 días hábiles y reclamos en máximo 15.</p>
+  <p><b>Vigencia:</b> conservamos tus datos mientras seas cliente o hasta que pidas borrarlos.</p></div>`}
+function privacyOpen(){openDialog(`<form method="dialog">${privacyHTML()}<div class="row" style="margin-top:16px"><button class="btn" value="cancel">Entendido</button></div></form>`)}
+function saveBkData(){const n=$('#bkName').value.trim(),p=$('#bkPhone').value.trim();if(!n||digits(p).length<8){toast('Faltan datos','Escribe tu nombre y un teléfono de 10 dígitos.');return}const ok=$('#bkOk');if(ok&&!ok.checked){toast('Falta tu autorización','Marca la casilla para poder guardar tus datos y agendar.');ok.closest('.consent').classList.add('need');return}LS.set('barberia-sesion','1');
+  saveProfile({...(D.profile||{}),name:n,phone:p,...(ok?{privacyAt:new Date().toISOString()}:{})});wizGo(4)}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;const A=()=>allAppts().find(x=>x.id===id);
   switch(act){
@@ -1331,6 +1347,7 @@ document.addEventListener('click',async e=>{
   case 'wizNext':wizGo(Math.min(4,bk.step===2&&!bk.time?2:bk.step+1));break;
   case 'wizGo':wizGo(+b.dataset.n);break;
   case 'bkSaveData':saveBkData();break;
+  case 'privacy':privacyOpen();break;
   case 'payNow':{b.disabled=true;b.textContent='Abriendo…';if(!(await startPay(id))){b.disabled=false;b.textContent='💳 Pagar ahora'}break}
   case 'bkPay':bk.pay=['adelanto','online'].includes(b.dataset.p)?b.dataset.p:'efectivo';renderWiz();break;
   case 'bkSvc':{if(bk.service!==id)bk.time=null;bk.service=id;renderWiz();break}
@@ -1445,8 +1462,8 @@ document.addEventListener('submit',async e=>{
   if(e.target.id==='joinForm'){e.preventDefault();const code=$('#joinCode').value.trim().toUpperCase(),r=R(),bid=(r.invites||{})[code];
     if(!bid){$('#joinMsg').innerHTML='<p class="msg err">Ese código no existe o ya se usó. Pídele uno nuevo al administrador.</p>';return}
     const inv={...r.invites};delete inv[code];const adm=String(bid).startsWith('admin:'),b0=adm?bid.slice(6):bid;D.roles={...r,invites:inv,staff:{...(r.staff||{}),[me]:b0},...(adm?{admins:{...(r.admins||{}),[me]:b0}}:{})};await saveRoles();st.tab='agenda';st.barberInit=false;toast('¡Cuenta vinculada!','Ya ves tu agenda como '+byId('barbers',adm?b0:bid).name+'.');render();return}
-  if(e.target.id==='lgForm'){e.preventDefault();const n=$('#lgName').value.trim(),p=$('#lgPhone').value.trim();if(!n||digits(p).length<8){$('#lgMsg').innerHTML='<p class="msg err">Escribe tu nombre y un teléfono de 10 dígitos.</p>';return}
-    await saveProfile({...(D.profile||{}),name:n,phone:p,barberId:$('#lgBarber').value,prefs:$('#lgPrefs').value.trim()});LS.set('barberia-sesion','1');closeLogin();toast('¡Listo, '+n.split(' ')[0]+'!','Tu perfil quedó guardado.');render();if(lg.after){lg.after=false;wizOpen()}return}
+  if(e.target.id==='lgForm'){e.preventDefault();const n=$('#lgName').value.trim(),p=$('#lgPhone').value.trim();if(!n||digits(p).length<8){$('#lgMsg').innerHTML='<p class="msg err">Escribe tu nombre y un teléfono de 10 dígitos.</p>';return}const ok=$('#lgOk');if(ok&&!ok.checked){$('#lgMsg').innerHTML='<p class="msg err">Marca la casilla de autorización para guardar tus datos.</p>';return}
+    await saveProfile({...(D.profile||{}),name:n,phone:p,barberId:$('#lgBarber').value,prefs:$('#lgPrefs').value.trim(),...(ok?{privacyAt:new Date().toISOString()}:{})});LS.set('barberia-sesion','1');closeLogin();toast('¡Listo, '+n.split(' ')[0]+'!','Tu perfil quedó guardado.');render();if(lg.after){lg.after=false;wizOpen()}return}
   if(e.target.id==='pfForm'){e.preventDefault();const n=$('#pfName').value.trim(),p=$('#pfPhone').value.trim();if(!n||digits(p).length<8){toast('Faltan datos','Nombre y teléfono de 10 dígitos.');return}
     await saveProfile({...(D.profile||{}),name:n,phone:p,barberId:$('#pfBarber').value,prefs:$('#pfPrefs').value.trim()});toast('Perfil guardado','');render();return}
   if(e.target.id==='fAppt'){e.preventDefault();const old=st.edit?allAppts().find(x=>x.id===st.edit):null;const msg=h=>$('#aMsg').innerHTML='<p class="msg err">'+h+'</p>';

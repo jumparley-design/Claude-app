@@ -85,3 +85,10 @@ a la raíz de ese repositorio y hacer push a `main`. Cloudflare publica solo en 
 https://thebrothershub.pages.dev. Ya no hace falta token de Cloudflare ni `publicar_cloudflare.sh`.
 
 Supabase: `supabase/reglas.sql` (citas sin cruces) y la función `notificar` v2 quedaron instalados.
+
+## Pagos en línea (Wompi)
+
+Función `pagos` (verify_jwt desactivado). Secretos en Supabase › Edge Functions › Secrets:
+`WOMPI_INTEGRITY` (secreto de integridad) y `WOMPI_EVENTS` (secreto de eventos).
+Llave pública en Panel › Reglas › Pago en línea. URL de eventos para configurar en Wompi:
+https://fhbsqeekowrmkefaxsuw.supabase.co/functions/v1/pagos

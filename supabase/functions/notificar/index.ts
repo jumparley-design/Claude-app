@@ -16,8 +16,8 @@ webpush.setVapidDetails("mailto:avisos@barberia.app", Deno.env.get("VAPID_PUBLIC
 
 const ACTIVE = ["pendiente", "confirmada"];
 const TZ = -5; // Colombia, sin horario de verano
-type Dep = { amount?: number; status?: string; until?: string };
-type Item = { id: string; name?: string; barberId?: string; serviceId?: string; date?: string; time?: string; dur?: number; status?: string; remind?: number; createdAt?: string; created?: string; canceledBy?: string; prev?: { date?: string; time?: string; barberId?: string }; dep?: Dep; _owner?: string; _uid?: string };
+type Dep = { amount?: number; status?: string; until?: string; method?: string };
+type Item = { id: string; pay?: string; name?: string; barberId?: string; serviceId?: string; date?: string; time?: string; dur?: number; status?: string; remind?: number; createdAt?: string; created?: string; canceledBy?: string; prev?: { date?: string; time?: string; barberId?: string }; dep?: Dep; _owner?: string; _uid?: string };
 type Wait = { id: string; date: string; barberId?: string; serviceId?: string; createdAt?: string };
 const STAFF_URL = "/#panel", CLIENT_URL = "/#mis-citas", BOOK_URL = "/#reservar";
 
@@ -110,6 +110,13 @@ async function onDoc(col: string, id: string) {
       if (i.prev.barberId && i.prev.barberId !== i.barberId) n += await send(c.forBarber(i.prev.barberId), { title: "Cita movida a otro barbero", body: `${who} ya no viene ${dia(i.prev.date)} a las ${hora(i.prev.time)}`, tag: "mv-" + i.id });
       n += await freed(c, { id: i.id + "~", date: i.prev.date, time: i.prev.time, barberId: i.prev.barberId || i.barberId });
     }
+    // pago en línea recibido -> equipo
+    if (i.pay === "online" && i.dep?.status === "recibido" && await claim("paid|" + i.id)) {
+      const monto = "$" + Number(i.dep.amount || 0).toLocaleString("es-CO");
+      n += await send(staffFor(c, i.barberId), st === "cancelada"
+        ? { title: "Pago de una cita ya cancelada", body: `${who} pagó ${monto} pero su cita de ${when} ya estaba cancelada; revísala o devuélvele el dinero`, tag: "paid-" + i.id }
+        : { title: `Pago recibido: ${monto}`, body: `${who} · ${when} · la cita quedó confirmada`, tag: "paid-" + i.id });
+    }
     // confirmada -> cliente
     if (st === "confirmada" && i._uid && future(i) && await claim("conf|" + i.id))
       n += await send([i._uid], { title: "Tu cita está confirmada", body: `${when} · ${svcName(c, i)} con ${c.bar[i.barberId || ""] || "la barbería"}. Te esperamos.`, tag: "cita-" + i.id, url: CLIENT_URL });
@@ -117,8 +124,8 @@ async function onDoc(col: string, id: string) {
     if (st === "cancelada" && future(i) && await claim("cancel|" + i.id)) {
       const by = i.canceledBy || (col === "bookings" ? "cliente" : "equipo");
       if (by === "cliente") n += await send(staffFor(c, i.barberId, row.owner), { title: "Cita cancelada por el cliente", body: `${who} · ${when} · el espacio quedó libre`, tag: "cancel-" + i.id });
-      else if (i._uid) n += await send([i._uid], { title: "Tu cita fue cancelada", body: by === "sistema" ? `No recibimos el anticipo a tiempo para tu cita de ${when}; puedes reservar de nuevo.` : `La barbería canceló tu cita de ${when}; escríbenos o reserva otra hora.`, tag: "cita-" + i.id, url: CLIENT_URL });
-      if (by === "sistema") n += await send(staffFor(c, i.barberId), { title: "Cita cancelada: sin anticipo", body: `${who} · ${when} · el espacio quedó libre`, tag: "cancel-" + i.id });
+      else if (i._uid) n += await send([i._uid], { title: "Tu cita fue cancelada", body: by === "sistema" ? `No recibimos el pago a tiempo para tu cita de ${when}; puedes reservar de nuevo.` : `La barbería canceló tu cita de ${when}; escríbenos o reserva otra hora.`, tag: "cita-" + i.id, url: CLIENT_URL });
+      if (by === "sistema") n += await send(staffFor(c, i.barberId), { title: "Cita cancelada: sin pago", body: `${who} · ${when} · el espacio quedó libre`, tag: "cancel-" + i.id });
       n += await freed(c, i);
     }
   }
@@ -182,7 +189,7 @@ async function tick() {
 
 async function seed() {
   const items = await allItems();
-  const keys = items.flatMap((i) => ["new|" + i.id, "att|" + i.id, `rem|${i.id}|${i.date}|${i.time}`, "conf|" + i.id, "cancel|" + i.id, `mv|${i.id}|${i.date}|${i.time}`]).map((k) => ({ k }));
+  const keys = items.flatMap((i) => ["new|" + i.id, "att|" + i.id, `rem|${i.id}|${i.date}|${i.time}`, "conf|" + i.id, "cancel|" + i.id, "paid|" + i.id, `mv|${i.id}|${i.date}|${i.time}`]).map((k) => ({ k }));
   for (let x = 0; x < keys.length; x += 500) await sb.from("push_sent").upsert(keys.slice(x, x + 500), { onConflict: "k", ignoreDuplicates: true });
   return keys.length;
 }

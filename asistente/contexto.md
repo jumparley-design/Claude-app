@@ -37,6 +37,13 @@ Lee esto completo antes de proponer nada. Si algo aquí contradice una idea, gan
 | Tracker de prospectos | `growth/tracker-prospectos.csv` |
 | Guía técnica, de ventas y de contratos | `skills/vortice-taller/` |
 | Reels anteriores | `campanas/instagram/reels/` |
+| App personal de finanzas (registro por voz, panel, metas, pendientes) | `finanzas/index.html`, publicada en https://claude.ai/artifact/1SSQ5tg3Pd914VeXzCaQY5 |
+
+## Visión personal (dicha por el usuario el 13-dic)
+- 27 años; meta: libertad financiera y ser rico a los 30. Aún falta ponerle una cifra.
+- Fuentes de ingreso: la empresa de refrigeración (que crezca hasta funcionar sin él: flota, técnicos, convenios y franquicias, incluso en otros países), cuentas de Instagram para monetizar y plataformas o startups en construcción.
+- Quiere delegar las tareas de la casa pagando a alguien y alinear a su esposa con una visión familiar compartida. Está casado y tiene un hijo.
+- Primer paso acordado: controlar sus finanzas con la app.
 
 ## Meta actual
 **1 plan nuevo desde $1.000.000/mes antes del 23 de diciembre**, más los trabajos sueltos que salgan.

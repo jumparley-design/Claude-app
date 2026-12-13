@@ -9,7 +9,13 @@
 <meta property="og:description" content="Reserva tu cita en 1 minuto">
 <meta property="og:image" content="img/portada.jpg">
 <script src="supabase.js"></script>
-<script>window.SUPA={url:"https://fhbsqeekowrmkefaxsuw.supabase.co",key:"sb_publishable_8P5CBeLpOQtrQ3C9C3iQTg_ERLCzP7Z"};</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brothers">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>window.SUPA={url:"https://fhbsqeekowrmkefaxsuw.supabase.co",key:"sb_publishable_8P5CBeLpOQtrQ3C9C3iQTg_ERLCzP7Z",vapid:"BFQIF5cH1hMi3iBb9xZFLbgu_0XwR5v7EXW3y5tnuVCiw9PMU1bAG-YH-ocCWMb4ZVX-nx-7SUb5HWXiRjRpKYc"};</script>
 <title>The Brothers hub barber · Reserva tu cita</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -556,6 +562,26 @@ function buzz(){try{if(navigator.vibrate)navigator.vibrate([250,120,250,120,450]
 function alarm(txt){buzz();if(!SND.on)return;if(chime())setTimeout(()=>say(txt),1000);else pendAlarm=txt}
 function beep(){alarm('')}
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}if(pendAlarm!==null){const t=pendAlarm;pendAlarm=null;buzz();chime();setTimeout(()=>say(t),1000)}},{capture:true}));
+const PUSH={on:false,ok:()=>!!(SBC&&window.SUPA&&SUPA.vapid&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window),ios:()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true};
+let swReg=null;
+const b64u=s=>{const r=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushInit(){if(!SBC||!('serviceWorker' in navigator))return;try{swReg=await navigator.serviceWorker.register('sw.js');const s=swReg.pushManager&&await swReg.pushManager.getSubscription();PUSH.on=!!s&&Notification.permission==='granted';refresh()}catch(e){}}
+const pushTest=()=>fetch(SUPA.url+'/functions/v1/notificar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'test',uid:me})}).catch(()=>{});
+async function pushOn(){if(!PUSH.ok()){st.tab='alertas';if(location.hash!=='#panel')location.hash='panel';else render();return}
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notificaciones bloqueadas','Actívalas en los ajustes del celular para esta app y vuelve a intentarlo.');render();return}
+    swReg=swReg||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const s=(await swReg.pushManager.getSubscription())||await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(SUPA.vapid)});
+    const r=await SBC.from('push_subs').upsert({endpoint:s.endpoint,uid:me,sub:s.toJSON(),ua:navigator.userAgent.slice(0,180)});if(r.error)throw r.error;
+    PUSH.on=true;render();toast('Notificaciones activadas','Te llegará una de prueba en unos segundos.');pushTest()}
+  catch(e){toast('No se pudieron activar',String(e&&e.message||e).slice(0,140))}}
+async function pushOff(){try{const s=swReg&&await swReg.pushManager.getSubscription();if(s){await SBC.from('push_subs').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}}catch(e){}PUSH.on=false;render();toast('Notificaciones desactivadas','Este celular ya no recibirá avisos con la app cerrada.')}
+function pushBox(){if(!SBC)return '';let h;
+  if(PUSH.ok()){h=PUSH.on?`<p class="msg">✅ Activadas en este celular.</p><div class="row"><button class="btn ghost sm" data-act="pushTest">Enviar prueba</button><button class="btn ghost sm" data-act="pushOff">Desactivar</button></div>`
+    :Notification.permission==='denied'?`<p class="note">Las bloqueaste en este celular. Ve a los ajustes del celular › Notificaciones › esta app (o el navegador) y permítelas. Luego vuelve aquí.</p><button class="btn sm" data-act="pushOn">Intentar de nuevo</button>`
+    :`<button class="btn sm" data-act="pushOn">Activar notificaciones</button>`}
+  else if(PUSH.ios()&&!PUSH.standalone())h=`<p class="note">En iPhone primero hay que instalar la app:</p><ol class="note" style="margin:6px 0 0 18px;padding:0;line-height:1.7"><li>En Safari toca <b>Compartir</b> (el cuadrado con la flecha).</li><li>Toca <b>Agregar a pantalla de inicio</b>.</li><li>Abre la app desde ese ícono, entra al panel y vuelve aquí.</li></ol><p class="note">Si ya tenías el ícono, bórralo y agrégalo de nuevo una sola vez.</p>`;
+  else h=`<p class="note">Este navegador no recibe notificaciones. Usa Chrome en Android o, en iPhone, la app instalada en la pantalla de inicio (iOS 16.4 o más reciente).</p>`;
+  return `<section class="box"><h3>Notificaciones con la app cerrada</h3><p class="note">Te llegan como las de WhatsApp: cita nueva, recordatorio antes de cada cita, «¿la atendiste?» al terminar y un resumen a las 7 a. m.</p>${h}</section>`}
 const sysNote=(t,b)=>{try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:b,tag:t})}catch(e){}};
 function writeErr(e){const c=e&&e.code;if(c==='invalid_argument')toast('Sin permiso','Tu acceso no permite este cambio.');else if(c==='quota_exceeded')toast('Espacio lleno','Se alcanzó el límite de datos.');else toast('No se guardó','Revisa tu conexión e intenta de nuevo.')}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Sin espacio','No se pudo guardar en este navegador.')}}
@@ -615,7 +641,7 @@ async function boot(){
     try{let{data:{session}}=await SBC.auth.getSession();if(!session){const r=await SBC.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
       me=session.user.id;isAdmin=!session.user.is_anonymous;meInfo={name:'',avatarUrl:'',email:session.user.email||''};canWrite=true}
     catch(e){clearTimeout(timer);mode='error';render();toast('Sin conexión','No pudimos conectar con la agenda. Recarga la página.');return}
-    store=supaStore(SBC);if(isAdmin)SBC.rpc('has_master').then(r=>{D.hasMaster=!!r.data;refresh()});
+    store=supaStore(SBC);if(isAdmin)pushInit();if(isAdmin)SBC.rpc('has_master').then(r=>{D.hasMaster=!!r.data;refresh()});
     s=store}
   if(!C&&!SBC){clearTimeout(timer);mode='local';isAdmin=!/^https?:$/.test(location.protocol)||/[?&]admin\b/.test(location.search);me='local';
     try{const l=JSON.parse(LS.get(KEY));if(l&&l.cfg)D={...D,...l,cfg:{...clone(DEF),...l.cfg,theme:{...DEF.theme,...(l.cfg.theme||{})},sections:{...DEF.sections,...(l.cfg.sections||{})}}}}catch(e){}
@@ -869,8 +895,8 @@ function greet(force){if(!isStaff())return;if(!force&&(bk.open||lg.open||$('#dlg
   const row=a=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.time)}</b> · ${esc(apptName(a))}<br><span class="note">${a.date!==today()?esc(cap(diaTxt(a.date)))+' · ':''}${esc(byId('services',a.serviceId).name)}${isMaster()?' · '+esc(byId('barbers',a.barberId).name):''}</span></div>`;
   const sec=(t,l)=>l.length?`<h4 style="margin:14px 0 4px">${t} <span class="note">(${l.length})</span></h4>${l.slice(0,5).map(row).join('')}${l.length>5?`<p class="note">Y ${l.length-5} más.</p>`:''}`:'';
   const pl=p.n===1?'cita pendiente':'citas pendientes';
-  openDialog(`<form method="dialog"><h3 style="margin:0">🔔 Tienes ${p.n} ${pl}</h3>${sec('Hoy',p.hoy)}${sec('Por confirmar',p.conf)}${sec('¿Las atendiste?',p.cerrar)}<div class="row" style="margin-top:18px"><button class="btn" value="agenda">Ver agenda</button><button class="btn ghost" value="cancel">Cerrar</button></div></form>`,
-    (f,v)=>{if(v==='agenda'){st.tab='agenda';st.edit=null;if(location.hash!=='#panel')location.hash='panel';else render()}});
+  openDialog(`<form method="dialog"><h3 style="margin:0">🔔 Tienes ${p.n} ${pl}</h3>${sec('Hoy',p.hoy)}${sec('Por confirmar',p.conf)}${sec('¿Las atendiste?',p.cerrar)}${SBC&&!PUSH.on?`<p class="note" style="margin-top:14px">¿Quieres que te avise aunque la app esté cerrada? <button class="btn ghost sm" value="push" style="margin-top:6px">Activar notificaciones</button></p>`:''}<div class="row" style="margin-top:18px"><button class="btn" value="agenda">Ver agenda</button><button class="btn ghost" value="cancel">Cerrar</button></div></form>`,
+    (f,v)=>{if(v==='push'){pushOn();return}if(v==='agenda'){st.tab='agenda';st.edit=null;if(location.hash!=='#panel')location.hash='panel';else render()}});
   const nx=p.hoy[0];sysNote(`Tienes ${p.n} ${pl}`,nx?`La próxima: ${apptName(nx)} a las ${nx.time}`:'Abre la agenda para revisarlas.');
   alarm(`Tienes ${p.n} ${pl}.${nx?` La próxima es a las ${hora(nx.time)}, con ${apptName(nx)}.`:p.cerrar.length?' Marca si las atendiste.':''}`)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60e3&&greetedAt){greetedAt=0;maybeGreet()}});
@@ -930,7 +956,7 @@ function pClientes(){const q=st.q.toLowerCase();const list=sortBy(D.clients,'nam
   <div class="scroll"><table class="t stack"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Visitas</th><th>Gastado</th><th>Última</th><th>Próxima</th><th></th></tr></thead><tbody>${list.map(c=>{const s=clientStats(c);return `<tr><td data-l="Nombre"><b>${esc(c.name)}</b>${c.notes?`<br><span class="note">${esc(c.notes)}</span>`:''}</td><td data-l="Teléfono" class="n">${esc(c.phone)}</td><td data-l="Visitas" class="n">${s.visits}</td><td data-l="Gastado" class="n">${money(s.spent)}</td><td data-l="Última" class="n">${s.last?shortDate(s.last):'—'}</td><td data-l="Próxima" class="n">${s.next?shortDate(s.next.date)+' '+esc(s.next.time):'—'}</td><td><button class="btn ghost sm" data-act="client" data-id="${esc(c.id)}">Editar</button></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Sin resultados.</td></tr>'}</tbody></table></div>
   <p class="note">Los clientes que reservan en línea se agregan solos al confirmar o completar su cita.</p></section>`}
 function pAlertas(){const al=computeAlerts();const perm='Notification' in window?Notification.permission:'na';
-  return `<div class="grid"><section class="box"><h3>Alertas activas</h3>${al.map(alertRow).join('')||'<p class="empty">Sin alertas.</p>'}</section><aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Avisos en este celular</h3><p class="note">Al abrir la app te mostramos tus citas pendientes. Con la app abierta, el celular vibra y suena cuando entra una cita nueva y a la hora de cada recordatorio.</p>
+  return `<div class="grid"><section class="box"><h3>Alertas activas</h3>${al.map(alertRow).join('')||'<p class="empty">Sin alertas.</p>'}</section><aside style="display:grid;gap:18px;align-content:start">${pushBox()}<section class="box"><h3>Avisos en este celular</h3><p class="note">Al abrir la app te mostramos tus citas pendientes. Con la app abierta, el celular vibra y suena cuando entra una cita nueva y a la hora de cada recordatorio.</p>
   <label class="row" style="gap:10px;margin:10px 0"><input type="checkbox" data-act="sndOn" ${SND.on?'checked':''} style="width:auto"> Sonido y vibración</label>
   <label class="row" style="gap:10px;margin:0 0 12px"><input type="checkbox" data-act="vozOn" ${SND.voz?'checked':''} ${SND.on?'':'disabled'} style="width:auto"> Voz: «Tienes citas pendientes»</label>
   <div class="row">${perm==='default'?'<button class="btn sm" data-act="perm">Activar avisos del sistema</button>':perm==='granted'?'<span class="msg">Avisos del sistema activados.</span>':''}<button class="btn ghost sm" data-act="test">Probar aviso</button><button class="btn ghost sm" data-act="greet">Ver pendientes</button></div>
@@ -1162,6 +1188,9 @@ document.addEventListener('click',async e=>{
   case 'perm':try{Notification.requestPermission().then(()=>render())}catch(e){}break;
   case 'test':toast('Aviso de prueba','Así suena una cita nueva.');buzz();chime();setTimeout(()=>say('Tienes citas pendientes.'),1000);break;
   case 'greet':greet(true);break;
+  case 'pushOn':pushOn();break;
+  case 'pushOff':pushOff();break;
+  case 'pushTest':pushTest();toast('Prueba enviada','Debe llegar en unos segundos.');break;
   case 'sndOn':LS.set('barberia-sonido',b.checked?'1':'0');render();break;
   case 'vozOn':LS.set('barberia-voz',b.checked?'1':'0');break;
   case 'copyWa':{const t=welcomeMsg();try{navigator.clipboard.writeText(t).then(()=>toast('Copiado','Pégalo en WhatsApp Business.'),()=>toast('No se pudo copiar','Mantén presionado el texto para copiarlo.'))}catch(e){}break}

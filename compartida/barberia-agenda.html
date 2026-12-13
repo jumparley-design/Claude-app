@@ -668,7 +668,7 @@ async function boot(){
   try{assets=isAdmin&&C?await C.use('assets'):null}catch(e){}
   const live=snap=>{if(!snap.metadata.fromCache&&mode!=='live'){clearTimeout(timer);mode='live'}};
   const fail=()=>{clearTimeout(timer);mode='error';refresh()};
-  store.doc('config/shop').onSnapshot(d=>{if(d.exists){const c=d.data();D.cfg={...clone(DEF),...c,theme:{...DEF.theme,...(c.theme||{})},sections:{...DEF.sections,...(c.sections||{})}};if(!c.theme&&c.accent&&c.accent!=='#c9a45c')D.cfg.theme.accent=c.accent}if(!st.draft)applyTheme(D.cfg);seoLD();introText();live(d);refresh()},fail);
+  store.doc('config/shop').onSnapshot(d=>{if(d.exists){const c=d.data();D.cfg={...clone(DEF),...c,theme:{...DEF.theme,...(c.theme||{})},sections:{...DEF.sections,...(c.sections||{})}};if(!c.theme&&c.accent&&c.accent!=='#c9a45c')D.cfg.theme.accent=c.accent}if(!st.draft)applyTheme(D.cfg);seoLD();introText();brandCache();live(d);refresh()},fail);
   ['barbers','services','gallery','busy','products'].forEach(l=>store.collection(l).onSnapshot(q=>{D[l]=q.docs.map(d=>({...d.data(),id:d.id}));if(l==='services')D.services=D.services.map(normSvc);live(q);refresh()},fail));
   if(me){let first=true;store.collection('bookings').doc(me).onSnapshot(d=>{const x=d.exists?d.data():{};D.mine=(x.items||[]).map(y=>({...y}));D.profile=x.profile?{...x.profile}:null;D.myWait=(x.wait||[]).map(y=>({...y}));if(!isAdmin)D.bookings={[me]:D.mine};refresh();if(first){first=false;maybeLogin()}},()=>maybeLogin())}
   else maybeLogin();
@@ -730,12 +730,13 @@ function inviteMsg(b,code){const c=D.cfg,u=siteUrl()||'[enlace de la app]';
 
 /* login */
 let introEl=null,introDone=false,introWait=null;
+function brandCache(){try{const c=D.cfg,cs=getComputedStyle(document.documentElement);if(c.shop)LS.set('barberia-intro',JSON.stringify({shop:c.shop,city:c.city||'',accent:cs.getPropertyValue('--accent').trim(),bg:cs.getPropertyValue('--bg').trim()}))}catch(e){}}
 function introText(){if(!introEl||introEl.dataset.on)return;const c=D.cfg;const w=String(c.shop||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return;introEl.dataset.on=1;
-  const k=Math.ceil(w.length/2);LS.set('barberia-intro',JSON.stringify({shop:c.shop,city:c.city||''}));
+  const k=Math.ceil(w.length/2);
   introEl.innerHTML=`<h1 class="in-t"><span>${esc(w.slice(0,k).join(' '))}</span>${w.length>1?`<span>${esc(w.slice(k).join(' '))}</span>`:''}</h1><div class="in-bar"></div><div class="in-s">Barbería${c.city?' · '+esc(c.city):''}</div>`;
   setTimeout(introEnd,2100)}
 function introStart(){if(!window.SUPA||window.claude||LS.get('barberia-staff')==='1')return;introEl=document.createElement('div');introEl.id='intro';introEl.setAttribute('aria-hidden','true');document.body.appendChild(introEl);introEl.onclick=introEnd;
-  introWait=new Promise(r=>introEl._done=r);try{const c=JSON.parse(LS.get('barberia-intro')||'null');if(c&&c.shop){D.cfg={...D.cfg,shop:c.shop,city:c.city};introText()}}catch(e){}setTimeout(introEnd,4500)}
+  introWait=new Promise(r=>introEl._done=r);try{const c=JSON.parse(LS.get('barberia-intro')||'null')||window.SUPA.brand;if(c&&c.accent){introEl.style.setProperty('--accent',c.accent);introEl.style.setProperty('--bg',c.bg||'#0d0b0a')}if(c&&c.shop){D.cfg={...D.cfg,shop:c.shop,city:c.city};introText()}}catch(e){}setTimeout(introEnd,4500)}
 function introEnd(){if(!introEl||introDone)return;introDone=true;const el=introEl;el.classList.add('out');el._done();setTimeout(()=>el.remove(),650)}
 function sweep(txt,mid){const el=document.createElement('div');el.id='sweep';el.innerHTML=`<b>${esc(txt)}</b>`;document.body.appendChild(el);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate){mid();el.remove();return}

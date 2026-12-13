@@ -1,0 +1,6 @@
+// Publica la app de finanzas en Cloudflare (solo la carpeta finanzas/, nada más del repositorio).
+{
+  "name": "mis-finanzas",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./finanzas" }
+}

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,500..900;1,62..125,500..900&family=Manrope:wght@400..800&family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE app de reservas moderna para una barbería premium
+/* VOICE app de reservas cercana para una barbería de barrio: buen corte, buen precio, sin lujos
    IDEA una app de cliente tipo tarjeta de lealtad: superficies redondeadas, acento metálico, todo personalizable
    PICTURE la escena del sillón en línea fina dentro de un halo de color de acento; tarjetas de servicio y barberos
    COLOUR temas: Noir (negro y oro, por defecto), Grafito, Medianoche, Burdeos, Marfil y Blanco
@@ -847,14 +847,14 @@ function siteHTML(){
     <div class="heroArt">${hero?`<img src="${esc(hero)}" alt="${esc(c.shop)}">`:heroArt()}</div>
   </div></section>
 
-  ${sec('experiencia')?`<section class="band" id="experiencia"><div class="in"><span class="kicker">La experiencia</span><h2>Más que un corte</h2>
+  ${sec('experiencia')?`<section class="band" id="experiencia"><div class="in"><span class="kicker">Por qué venir</span><h2>Buen corte, buen precio</h2>
     ${(c.about||'').split('\n').filter(Boolean).slice(1).map(p=>`<p class="lede">${esc(p)}</p>`).join('')}
     <div class="hl">${hl.map((h,i)=>`<div><span class="ic">${HLICON[i%4]()}</span><b>${esc(h.t)}</b><p>${esc(h.d)}</p></div>`).join('')}</div></div></section>`:''}
 
   ${sec('servicios')?`<section class="band" id="servicios"><div class="in"><span class="kicker">Servicios</span><h2>Elige tu servicio</h2>
     <div class="cards">${services.map(s=>`<article class="card svc"><div class="body"><div><h3>${esc(s.name)}</h3><p style="margin-top:4px">${esc(s.desc||'')}</p></div><span class="price">${money(s.price)}</span></div><div class="foot"><span class="chip">${Number(s.dur)} min</span><span class="sp"></span><button class="btn sm" data-act="bookSvc" data-id="${esc(s.id)}">Reservar</button></div></article>`).join('')||'<p class="note">Aún no hay servicios.</p>'}</div></div></section>`:''}
 
-  ${sec('productos')&&shopProds().length?`<section class="band" id="productos"><div class="in"><span class="kicker">Tienda</span><h2>Productos</h2><p class="lede">Llévate a casa lo que usamos en la barbería. Pídelo por WhatsApp y te lo apartamos.</p>
+  ${sec('productos')&&shopProds().length?`<section class="band" id="productos"><div class="in"><span class="kicker">Tienda</span><h2>Productos</h2><p class="lede">Lo que usamos en tu corte, para que te lo lleves. Pídelo por WhatsApp y te lo apartamos.</p>
     <div class="cards">${shopProds().map(pr=>{const src=imgSrc(pr.photo),w=waShop(orderMsg(pr));return `<article class="card"><div class="pic" style="aspect-ratio:4/3">${src?`<img src="${esc(src)}" alt="${esc(pr.name)}" loading="lazy">`:ILLOS.productos()}</div><div class="body"><div class="row" style="align-items:start"><h3 style="font-size:18px;flex:1">${esc(pr.name)}</h3><span class="price">${money(pr.price)}</span></div>${pr.desc?`<p>${esc(pr.desc)}</p>`:''}</div><div class="foot">${w?`<a class="btn sm block" href="${esc(w)}" target="_blank" rel="noopener">${ICON.wa.replace('<svg','<svg width="18" height="18"')} Pedir por WhatsApp</a>`:'<span class="note">Pídelo en la barbería.</span>'}</div></article>`}).join('')}</div></div></section>`:''}
 
   ${sec('barberos')?`<section class="band" id="barberos"><div class="in"><span class="kicker">El equipo</span><h2>Nuestros barberos</h2>

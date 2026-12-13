@@ -74,3 +74,14 @@ La app se publica en **https://thebrothershub.pages.dev** (Cloudflare Pages, pla
 Netlify (appbarberia2026.netlify.app) quedó con una versión anterior porque se acabaron sus créditos del mes.
 
 Para publicar una actualización: `./publicar_cloudflare.sh` con `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el entorno.
+
+## Publicación automática (desde diciembre 2026)
+
+Cloudflare Pages (proyecto `thebrothershub`) está conectado al repositorio de GitHub
+`jumparley-design/appbarberia2026`, rama `main`, sin comando de build y con la raíz como salida.
+
+Para actualizar la página: `python3 build_publicar.py`, copiar el contenido de `publicar/`
+a la raíz de ese repositorio y hacer push a `main`. Cloudflare publica solo en ~1 minuto en
+https://thebrothershub.pages.dev. Ya no hace falta token de Cloudflare ni `publicar_cloudflare.sh`.
+
+Supabase: `supabase/reglas.sql` (citas sin cruces) y la función `notificar` v2 quedaron instalados.

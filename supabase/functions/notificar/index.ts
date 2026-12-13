@@ -38,7 +38,9 @@ async function ctx() {
   const master: string | undefined = roles.master;
   // barberos con cuenta; si el barbero no tiene cuenta, el aviso va al dueño
   const forBarber = (b?: string) => { const u = Object.entries(staff).filter(([, v]) => v === b).map(([k]) => k); if (master && roles.masterBarber === b) u.push(master); return u; };
-  return { roles, svc, bar, staff, master, forBarber };
+  // dueños: la cuenta maestra y los administradores (reciben todos los avisos de la barbería)
+  const owners: string[] = [...new Set([...(master ? [master] : []), ...Object.keys(roles.admins || {})])];
+  return { roles, svc, bar, staff, master, owners, forBarber };
 }
 
 async function allItems(): Promise<Item[]> {
@@ -71,7 +73,7 @@ async function send(uids: string[], msg: { title: string; body: string; tag?: st
 const isRecent = (i: Item) => { const c = i.createdAt ? new Date(i.createdAt).getTime() : i.created === todayLocal() ? Date.now() : 0; return Date.now() - c < 3 * 3600e3; };
 
 const svcName = (c: { svc: Record<string, string> }, i: Item) => c.svc[i.serviceId || ""] || "tu servicio";
-const staffFor = (c: Awaited<ReturnType<typeof ctx>>, b?: string, skip?: string) => { const u = c.forBarber(b); if (c.master && !u.includes(c.master)) u.push(c.master); return u.filter((x) => x !== skip); };
+const staffFor = (c: Awaited<ReturnType<typeof ctx>>, b?: string, skip?: string) => { const u = c.forBarber(b); for (const o of c.owners) if (!u.includes(o)) u.push(o); return u.filter((x) => x !== skip); };
 const future = (i: Item) => !!i.date && !!i.time && whenUtc(i).getTime() > Date.now();
 
 // avisa a quienes están en lista de espera para ese día (y ese barbero o "cualquiera")
@@ -100,7 +102,7 @@ async function onDoc(col: string, id: string) {
       const quien = col === "bookings" ? "Nueva reserva en línea" : "Nueva cita en tu agenda";
       const body = `${who} · ${c.svc[i.serviceId || ""] || "Servicio"} · ${when}`;
       const barberos = c.forBarber(i.barberId).filter((u) => u !== i._owner);
-      const dueño = c.master && c.master !== i._owner ? [c.master] : [];
+      const dueño = c.owners.filter((u) => u !== i._owner);
       n += await send(barberos, { title: quien, body, tag: "new-" + i.id });
       n += await send(dueño.filter((u) => !barberos.includes(u)), { title: quien, body: `${body} con ${c.bar[i.barberId || ""] || "el equipo"}`, tag: "new-" + i.id });
     }
@@ -156,7 +158,7 @@ async function tick() {
   const items = (await allItems()).filter((i) => ACTIVE.includes(i.status || "") && i.date && i.time);
   const now = Date.now();
   let n = 0;
-  const target = (i: Item) => { const u = c.forBarber(i.barberId); return u.length ? u : c.master ? [c.master] : []; };
+  const target = (i: Item) => { const u = c.forBarber(i.barberId); return u.length ? u : c.owners; };
   for (const i of items) {
     const t = whenUtc(i).getTime(), end = t + Number(i.dur || 30) * 60000;
     const rem = Number(i.remind || 0);
@@ -177,9 +179,9 @@ async function tick() {
   const ln = localNow();
   if (ln.getUTCHours() === 7) {
     const td = todayLocal();
-    const people = new Set<string>([...(c.master ? [c.master] : []), ...Object.keys(c.staff)]);
+    const people = new Set<string>([...c.owners, ...Object.keys(c.staff)]);
     for (const u of people) {
-      const mine = items.filter((i) => i.date === td && (u === c.master || c.staff[u] === i.barberId)).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      const mine = items.filter((i) => i.date === td && (c.owners.includes(u) || c.staff[u] === i.barberId)).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
       if (!mine.length || !(await claim(`dia|${td}|${u}`))) continue;
       n += await send([u], { title: `Tienes ${mine.length} ${mine.length === 1 ? "cita" : "citas"} hoy`, body: `La primera: ${mine[0].name || "Cliente"} a las ${hora(mine[0].time)}.`, tag: "dia-" + td });
     }

@@ -21,18 +21,18 @@
 <script>window.SUPA={url:"https://fhbsqeekowrmkefaxsuw.supabase.co",key:"sb_publishable_8P5CBeLpOQtrQ3C9C3iQTg_ERLCzP7Z",vapid:"BFQIF5cH1hMi3iBb9xZFLbgu_0XwR5v7EXW3y5tnuVCiw9PMU1bAG-YH-ocCWMb4ZVX-nx-7SUb5HWXiRjRpKYc",brand:{shop:"The Brothers hub barber",city:"Medellín",accent:"#f26b1d",bg:"#0d0b0a"}};</script>
 <title>The Brothers hub barber · Reserva tu cita</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500..900;1,700..900&family=Manrope:wght@400..800&family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE app de reservas moderna para una barbería premium
    IDEA una app de cliente tipo tarjeta de lealtad: superficies redondeadas, acento metálico, todo personalizable
    PICTURE la escena del sillón en línea fina dentro de un halo de color de acento; tarjetas de servicio y barberos
    COLOUR temas: Noir (negro y oro, por defecto), Grafito, Medianoche, Burdeos, Marfil y Blanco
-   TYPE Sora + Inter por defecto; Playfair, Bebas y Outfit como alternativas
+   TYPE Archivo + Manrope por defecto (Barbería); Sora, Playfair, Bebas y Outfit como alternativas
    LAYOUT laptop: cabecera de cristal, héroe en dos columnas; móvil: barra inferior de pestañas con Reservar al centro */
-:root{--bg:#0b0b0c;--surface:#141416;--surface2:#1c1c1f;--line:#28282c;--ink:#f5f3ef;--soft:#a19e98;--accent:#d4a85a;--on-accent:#141109;--r:16px;--fd:Sora;--ft:Inter;--dw:700;--dt:none;--dls:-.02em;--red:#f0705e;--ok:#5fcf8f;--warn:#f2b84b;--blue:#79a8ff;color-scheme:dark}
+:root{--bg:#0b0b0c;--surface:#141416;--surface2:#1c1c1f;--line:#28282c;--ink:#f5f3ef;--soft:#a19e98;--accent:#d4a85a;--on-accent:#141109;--r:16px;--fd:Archivo;--ft:Manrope;--dw:800;--dt:none;--dls:-.01em;--red:#f0705e;--ok:#5fcf8f;--warn:#f2b84b;--blue:#79a8ff;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ft),system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ft),system-ui,sans-serif;letter-spacing:.005em;font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
 a{color:var(--accent)}
 h1,h2,h3,.disp{font-family:var(--fd),var(--ft),sans-serif;font-weight:var(--dw);letter-spacing:var(--dls);text-transform:var(--dt);line-height:1.08;margin:0}
 h2{font-size:clamp(30px,4.2vw,46px)}
@@ -41,7 +41,7 @@ h3{font-size:20px}
 .band{padding-block:clamp(48px,7vw,96px)}
 .kicker{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:999px;padding:5px 12px;margin-bottom:14px}
 .lede{color:var(--soft);font-size:18px;max-width:58ch;margin:12px 0 0}
-.note{font-size:14px;color:var(--soft)}
+.note{font-size:15px;line-height:1.5;color:var(--soft)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sp{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px var(--ft),sans-serif;border-radius:calc(var(--r) * .75);padding:12px 20px;min-height:46px;cursor:pointer;text-decoration:none;border:1px solid transparent;background:var(--accent);color:var(--on-accent);white-space:nowrap;transition:transform .15s,filter .15s,background .15s,border-color .15s}
@@ -305,10 +305,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .side button{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--soft);font:500 15px var(--ft),sans-serif;padding:10px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;text-align:left}
 .side button{flex:none}
 .side button svg{width:18px;height:18px;flex:none}
-@media(max-width:999px){.side{margin:0 calc(-1 * max(5vw,16px));padding:2px max(5vw,16px) 6px;scrollbar-width:none;scroll-snap-type:x proximity}.side::-webkit-scrollbar{display:none}.side button{border:1px solid var(--line);border-radius:999px;padding:8px 14px;scroll-snap-align:start}.side button[aria-current=true]{border-color:var(--accent)}}
+@media(max-width:999px){.side{margin:0 calc(-1 * max(5vw,16px));padding:2px max(5vw,16px) 6px;scrollbar-width:none}.side::-webkit-scrollbar{display:none}.side button{border:1px solid var(--line);border-radius:999px;padding:8px 14px}.side button[aria-current=true]{border-color:var(--accent)}}
 .wz-foot .btn,.acct,.top .nav a{flex:none}
 .side button:hover{background:var(--surface2);color:var(--ink)}
 .side button[aria-current=true]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.secbtn{display:none}
+.svced{padding:16px 0;border-top:1px solid var(--line);margin-top:12px}
+.svch{display:flex;gap:12px;align-items:center;margin-bottom:10px}.svch .thumb{width:52px;height:52px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--surface2);font-size:22px;flex:none}.svch .thumb img{width:100%;height:100%;object-fit:cover}.svch b{display:block;font-size:17px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:999px){.side .secbtn{display:flex;position:sticky;left:0;z-index:1;background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important;font-weight:700!important;box-shadow:0 0 0 6px var(--bg);margin-right:8px}}
+.secmenu h4{margin:18px 0 8px;font:600 13px var(--ft),sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+.secgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.secgrid button{display:grid;justify-items:center;gap:6px;padding:14px 6px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:600 14px var(--ft),sans-serif;cursor:pointer;text-align:center}
+.secgrid button svg{width:22px;height:22px;color:var(--accent)}
+.secgrid button[aria-current=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface2))}
 .side .badge{background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:auto}
 .dhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
 .dhead h1{font-size:clamp(28px,3.4vw,38px)}
@@ -486,7 +496,7 @@ const PRESETS={
   naranja:{n:'Naranja',dark:1,bg:'#0d0b0a',surface:'#171310',surface2:'#211a15',line:'#30271f',ink:'#fbf6f1',soft:'#ab9f95',accent:'#f26b1d'},
   marfil:{n:'Marfil',dark:0,bg:'#f6f3ec',surface:'#ffffff',surface2:'#efeae0',line:'#e2dccf',ink:'#17140e',soft:'#6e685c',accent:'#a87b2c'},
   blanco:{n:'Blanco',dark:0,bg:'#fafafa',surface:'#ffffff',surface2:'#f1f1f3',line:'#e4e4e7',ink:'#0c0c0e',soft:'#6b6b73',accent:'#111113'}};
-const FONTS={moderna:{n:'Moderna',d:'Sora',t:'Inter',w:700,tt:'none',ls:'-.02em'},elegante:{n:'Elegante',d:'Playfair Display',t:'Inter',w:700,tt:'none',ls:'-.01em'},urbana:{n:'Urbana',d:'Bebas Neue',t:'Inter',w:400,tt:'uppercase',ls:'.01em'},geometrica:{n:'Geométrica',d:'Outfit',t:'Outfit',w:600,tt:'none',ls:'-.02em'}};
+const FONTS={barberia:{n:'Barbería',d:'Archivo',t:'Manrope',w:800,tt:'none',ls:'-.01em'},moderna:{n:'Moderna',d:'Sora',t:'Inter',w:700,tt:'none',ls:'-.02em'},elegante:{n:'Elegante',d:'Playfair Display',t:'Inter',w:700,tt:'none',ls:'-.01em'},urbana:{n:'Urbana',d:'Bebas Neue',t:'Inter',w:400,tt:'uppercase',ls:'.01em'},geometrica:{n:'Geométrica',d:'Outfit',t:'Outfit',w:600,tt:'none',ls:'-.02em'}};
 const RADII={recto:['Recto',4],suave:['Suave',14],redondo:['Redondo',24]};
 const ACCENTS=['#d4a85a','#f26b1d','#e8c98a','#c27a45','#6fd3bd','#79a8ff','#e66a5c','#b48cf2','#f5f3ef','#111113'];
 const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=parseInt(m[1],16);const c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -540,9 +550,9 @@ const avatar=(name,url)=>{const u=String(url||'');return /^(https:|data:image\/|
 
 const KEY='barberia-v3-local';
 const DEF={shop:'Mi Barbería',slogan:'Tu estilo, a tu hora',about:'',highlights:[],address:'',city:'',maps:'',phone:'',whatsapp:'',instagram:'',facebook:'',tiktok:'',heroPhoto:'',logo:'',
-  theme:{preset:'noir',accent:'',font:'moderna',radius:'suave'},sections:{experiencia:true,servicios:true,productos:true,barberos:true,recorrido:true,ubicacion:true},siteUrl:'',
+  theme:{preset:'noir',accent:'',font:'barberia',radius:'suave'},sections:{experiencia:true,servicios:true,productos:true,barberos:true,recorrido:true,ubicacion:true},siteUrl:'',
   hours:[{closed:true},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'21:00'},{open:'09:00',close:'18:00'}]};
-const DEFR={master:'',masterBarber:'',staff:{},invites:{},seeAll:true};
+const DEFR={master:'',masterBarber:'',staff:{},admins:{},invites:{},seeAll:true};
 let D={cfg:clone(DEF),barbers:[],services:[],gallery:[],busy:[],appts:[],clients:[],log:[],bookings:{},profiles:{},waits:{},myWait:[],mine:[],profile:null,products:[],finance:[],roles:clone(DEFR)};
 let rolesReady=false;
 let store=null,assets=null,me=null,meInfo={name:'',avatarUrl:''},isAdmin=false,canWrite=true,mode='connecting',pending=false;
@@ -558,16 +568,17 @@ const sec=k=>(D.cfg.sections||DEF.sections)[k]!==false;
 const loggedIn=()=>LS.get('barberia-sesion')==='1';
 const profileOk=()=>!!(D.profile&&D.profile.name&&digits(D.profile.phone).length>=8);
 const myName=()=>(D.profile&&D.profile.name)||meInfo.name||'';
-/* roles: cuenta maestra (dueño, también barbero) y cuentas de barbero */
+/* roles: cuenta maestra (control total), administrador (el dueño, también barbero) y cuentas de barbero */
 const R=()=>({...DEFR,...(D.roles||{})});
-function realRole(){if(!isAdmin)return 'client';if(!store)return 'master';const r=R();if(r.master&&r.master===me)return 'master';if(r.staff&&r.staff[me])return 'barber';return 'pending'}
-function role(){const r=realRole();return r==='master'&&st.preview?'barber':r}
-function myBarber(){const r=realRole();if(r==='master')return st.preview||R().masterBarber||'';if(r==='barber')return (R().staff||{})[me]||'';return ''}
-const isMaster=()=>role()==='master';
+function realRole(){if(!isAdmin)return 'client';if(!store)return 'master';const r=R();if(r.master&&r.master===me)return 'master';if(r.admins&&r.admins[me])return 'admin';if(r.staff&&r.staff[me])return 'barber';return 'pending'}
+function role(){const r=realRole();return (r==='master'||r==='admin')&&st.preview?'barber':r}
+function myBarber(){const r=realRole();if(r==='master')return st.preview||R().masterBarber||'';if(r==='admin')return st.preview||(R().admins||{})[me]||'';if(r==='barber')return (R().staff||{})[me]||'';return ''}
+const isMaster=()=>role()==='master'||role()==='admin';
+const isRoot=()=>role()==='master';
 const canAct=a=>isMaster()||(!!myBarber()&&a.barberId===myBarber());
 const seeAll=()=>isMaster()||R().seeAll!==false;
 function visAppts(){const all=allAppts();return seeAll()?all:all.filter(a=>a.barberId===myBarber())}
-const ROLE_N={master:'Cuenta maestra',barber:'Barbero',pending:'Sin vincular',client:'Cliente'};
+const ROLE_N={master:'Cuenta maestra',admin:'Administrador',barber:'Barbero',pending:'Sin vincular',client:'Cliente'};
 async function saveRoles(){if(!store)return saveLocal();try{await store.doc('team/roles').set(D.roles)}catch(e){writeErr(e)}}
 const inviteCode=()=>[...Array(6)].map(()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
 
@@ -770,7 +781,7 @@ function renderLogin(){const el=$('#login');if(!lg.open){el.hidden=true;return}e
   if(lg.step===0){
     const who=mode==='guest'?`<p class="msg">Para reservar, inicia sesión en Claude y vuelve a abrir este enlace.</p>`
       :mode==='local'||(SBC&&!isAdmin)?''
-      :`<div class="who-card"><div class="av">${avatar(meInfo.name,meInfo.avatarUrl)}</div><div><b>${esc(meInfo.name||meInfo.email||'Tu cuenta')}</b><div class="note">${!isAdmin?'Cliente':!rolesReady?'Equipo de la barbería':realRole()==='master'?'Cuenta maestra · dueño':realRole()==='barber'?'Barbero · '+esc(byId('barbers',myBarber()).name):'Equipo · falta vincular tu cuenta'}</div></div></div>`;
+      :`<div class="who-card"><div class="av">${avatar(meInfo.name,meInfo.avatarUrl)}</div><div><b>${esc(meInfo.name||meInfo.email||'Tu cuenta')}</b><div class="note">${!isAdmin?'Cliente':!rolesReady?'Equipo de la barbería':realRole()==='master'?'Cuenta maestra':realRole()==='admin'?'Administrador · '+esc(byId('barbers',myBarber()).name):realRole()==='barber'?'Barbero · '+esc(byId('barbers',myBarber()).name):'Equipo · falta vincular tu cuenta'}</div></div></div>`;
     el.innerHTML=`<div class="lcard">${L}<h1>${esc(c.shop)}</h1><p class="sub">${esc(c.slogan||'Reserva tu cita en segundos')}</p>${who}
       ${mode==='guest'?'':`<button class="btn block" data-act="lgEnter">${mode==='local'?'Entrar':SBC&&!isAdmin?'Reservar mi cita':meInfo.name?'Continuar como '+esc(meInfo.name.split(' ')[0]):'Entrar con mi cuenta'}</button>`}
       <div class="or">o</div><button class="linkbtn" data-act="lgGuest">Explorar sin iniciar sesión</button>
@@ -789,7 +800,7 @@ function renderChrome(){const c=D.cfg,logo=imgSrc(c.logo);
   const h=location.hash.slice(1)||'inicio';const T=[['inicio','Inicio',ICON.home],['servicios','Servicios',ICON.list],['reservar','Reservar',ICON.plus,1],['mis-citas','Citas',ICON.cal],[isAdmin?'panel':'cuenta',isAdmin?'Panel':'Cuenta',isAdmin?ICON.grid:ICON.user]];
   $('#tabbar').innerHTML=T.map(([k,t,i,f])=>f?`<a href="#${k}" class="fab"><i>${i}</i><span>${t}</span></a>`:`<a href="#${k}" class="${(st.view==='site'&&h===k)||(k==='mis-citas'&&st.view==='cuenta'&&h==='mis-citas')||(k==='cuenta'&&st.view==='cuenta'&&h!=='mis-citas')||(k==='panel'&&st.view==='panel')?'on':''}">${i}<span>${t}</span></a>`).join('');
   const m=$('#acctMenu');if(!st.menu){m.hidden=true;return}m.hidden=false;
-  m.innerHTML=loggedIn()?`<div class="who"><b>${esc(nm||'Mi cuenta')}</b><span class="role">${ROLE_N[realRole()]}</span></div><a href="#cuenta" role="menuitem">Mi perfil</a><a href="#mis-citas" role="menuitem">Mis citas</a>${SBC&&!isAdmin?'<a href="#panel" role="menuitem">Acceso del equipo</a>':''}${isAdmin?`<a href="#panel" data-act="goTab" data-v="agenda" role="menuitem">${realRole()==='master'?'Panel de administración':'Mi agenda'}</a>${realRole()==='master'?'<a href="#panel" data-act="goTab" data-v="finanzas" role="menuitem">Finanzas</a><a href="#panel" data-act="goTab" data-v="diseno" role="menuitem">Personalizar diseño</a>':''}`:''}<button data-act="logout" role="menuitem">${ICON.out} Cerrar sesión</button>`
+  m.innerHTML=loggedIn()?`<div class="who"><b>${esc(nm||'Mi cuenta')}</b><span class="role">${ROLE_N[realRole()]}</span></div><a href="#cuenta" role="menuitem">Mi perfil</a><a href="#mis-citas" role="menuitem">Mis citas</a>${SBC&&!isAdmin?'<a href="#panel" role="menuitem">Acceso del equipo</a>':''}${isAdmin?`<a href="#panel" data-act="goTab" data-v="agenda" role="menuitem">${['master','admin'].includes(realRole())?'Panel de administración':'Mi agenda'}</a>${['master','admin'].includes(realRole())?'<a href="#panel" data-act="goTab" data-v="finanzas" role="menuitem">Finanzas</a><a href="#panel" data-act="goTab" data-v="diseno" role="menuitem">Personalizar diseño</a>':''}`:''}<button data-act="logout" role="menuitem">${ICON.out} Cerrar sesión</button>`
     :`<button data-act="lgOpen" role="menuitem">Iniciar sesión</button>${SBC?'<a href="#panel" role="menuitem">Acceso del equipo</a>':''}`}
 $('#acctBtn').addEventListener('click',e=>{e.stopPropagation();if(!loggedIn()){openLogin(0);return}st.menu=!st.menu;$('#acctBtn').setAttribute('aria-expanded',st.menu);renderChrome()});
 document.addEventListener('click',e=>{if(st.menu&&!e.target.closest('#acctBtn')){st.menu=false;renderChrome()}});
@@ -952,7 +963,7 @@ function closeBox(){const l=toClose();if(!l.length)return '';return `<section cl
 const seen={},known={};let greetedAt=0,greetT=null,hiddenAt=0;
 function fresh(src,arr){const k=known[src];known[src]=new Set(arr.map(a=>a.id));return k?arr.filter(a=>!k.has(a.id)&&!savedHere.has(a.id)):[]}
 const forMe=a=>isMaster()||(!!myBarber()&&a.barberId===myBarber());
-const isStaff=()=>isAdmin&&rolesReady&&['master','barber'].includes(realRole());
+const isStaff=()=>isAdmin&&rolesReady&&['master','admin','barber'].includes(realRole());
 const hora=t=>{const[h,m]=String(t).split(':').map(Number);const h12=h%12||12;return h12+(m?':'+pad(m):'')+(h<12?' de la mañana':h<19?' de la tarde':' de la noche')};
 const diaTxt=d=>d===today()?'hoy':d===addDays(today(),1)?'mañana':DOWL[new Date(d+'T12:00').getDay()].toLowerCase()+' '+Number(d.slice(8));
 function announce(list,online){if(!isStaff())return;const L=list.filter(a=>ACTIVE.includes(a.status)&&forMe(a));if(L.length>1)setTimeout(()=>alarm(`Tienes ${L.length} citas nuevas.`),50);L.forEach(a=>{const b=byId('barbers',a.barberId).name,s=byId('services',a.serviceId).name;
@@ -980,7 +991,8 @@ function checkReminders(){if(!isAdmin||role()==='pending')return;maybeGreet();au
 const alertRow=x=>`<div class="alert ${x.k}"><div>${esc(x.t)}<small>${esc(x.s)}</small>${x.id?`<button class="btn ghost sm" style="margin-top:6px" data-act="edit" data-id="${esc(x.id)}">Abrir</button>`:''}</div></div>`;
 const TABS=[['agenda','Agenda',ICON.cal],['nueva','Nueva cita',ICON.plus.replace(' width="24" height="24"','')],['resumen','Mi resumen',ICON.chart],['clientes','Clientes',ICON.user],['alertas','Alertas',ICON.bell],['finanzas','Finanzas',ICON.cash],['equipo','Equipo',ICON.team],['reglas','Reglas',ICON.cal],['servicios','Servicios',ICON.list],['barberos','Barberos',ICON.scis],['productos','Productos',ICON.bag],['recorrido','Recorrido',ICON.img],['whatsapp','WhatsApp',ICON.wa],['diseno','Diseño',ICON.brush],['contenido','Contenido',ICON.text],['datos','Datos',ICON.db]];
 const BARBER_TABS=['agenda','nueva','resumen','clientes','alertas'];
-function tabsFor(){const rl=role();return TABS.filter(([k])=>rl==='barber'?BARBER_TABS.includes(k):(k!=='resumen'||!!myBarber()))}
+const ROOT_TABS=['diseno','datos'];
+function tabsFor(){const rl=role();return TABS.filter(([k])=>rl==='barber'?BARBER_TABS.includes(k):rl==='admin'&&ROOT_TABS.includes(k)?false:(k!=='resumen'||!!myBarber()))}
 function panelHTML(){
   if(!isAdmin&&SBC)return `<section class="band"><div class="in" style="max-width:520px"><h2>Acceso del equipo</h2><p class="lede">Para el dueño y los barberos. Los clientes reservan desde la página, sin cuenta.</p>
     ${staffFormHTML()}
@@ -990,8 +1002,8 @@ function panelHTML(){
   if(role()==='pending')return pendingHTML();
   const tabs=tabsFor();if(!tabs.some(x=>x[0]===st.tab))st.tab='agenda';
   const n=computeAlerts().filter(x=>x.k!=='ok').length;const t=tabs.find(x=>x[0]===st.tab)||tabs[0];
-  const pv=st.preview?`<div class="rolebar"><span>Estás viendo el panel como <b>${esc(byId('barbers',st.preview).name)}</b>, tal como lo ve su cuenta de barbero.</span><span class="sp"></span><button class="btn sm" data-act="unpreview">Volver a la cuenta maestra</button></div>`:'';
-  return `<div class="in">${pv}<div class="dash"><nav class="side" aria-label="Panel">${tabs.map(([k,l,i])=>`<button data-act="tab" data-v="${k}" aria-current="${st.tab===k}">${i}${l}${k==='alertas'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>
+  const pv=st.preview?`<div class="rolebar"><span>Estás viendo el panel como <b>${esc(byId('barbers',st.preview).name)}</b>, tal como lo ve su cuenta de barbero.</span><span class="sp"></span><button class="btn sm" data-act="unpreview">Volver a mi cuenta</button></div>`:'';
+  return `<div class="in">${pv}<div class="dash"><nav class="side" aria-label="Panel"><button class="secbtn" data-act="secMenu" aria-label="Todas las secciones">${ICON.list}Secciones</button>${tabs.map(([k,l,i])=>`<button data-act="tab" data-v="${k}" aria-current="${st.tab===k}">${i}${l}${k==='alertas'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>
   <div><div class="dhead"><h1>${t[1]}</h1><span class="chip">${ROLE_N[role()]}${role()!=='pending'&&myBarber()?' · '+esc(byId('barbers',myBarber()).name):''}</span><span class="status ${mode==='live'?'live':mode==='error'||mode==='slow'?'err':''}">${statusText()}</span><span class="sp"></span><a class="btn ghost sm" href="#inicio">Ver sitio</a></div>
   ${({agenda:pAgenda,reglas:pReglas,nueva:pNueva,clientes:pClientes,alertas:pAlertas,servicios:pServicios,barberos:pBarberos,recorrido:pRecorrido,diseno:pDiseno,contenido:pContenido,datos:pDatos,productos:pProductos,whatsapp:pWhatsapp,finanzas:pFinanzas,equipo:pEquipo,resumen:pResumen})[t[0]]()}</div></div></div>`}
 function apptCard(a){const s=byId('services',a.serviceId),b=byId('barbers',a.barberId);const end=fromMin(toMin(a.time)+Number(a.dur));const cf=ACTIVE.includes(a.status)&&conflicts(a,a.id).length;const own=canAct(a);const ph=own?apptPhone(a):'',notes=own&&a.clientId?byId('clients',a.clientId).notes:'';
@@ -1089,9 +1101,12 @@ function pReglas(){const r=RULES(),dp=r.deposit;const sel=(id,v,opts)=>`<select 
   <label>Cómo pagar <input id="rDepHow" value="${esc(dp.how||'')}" placeholder="Ej.: Nequi 300 123 4567 o llave Bre-B @thebrothers"></label>
   <p class="note">Al reservar, el cliente elige pagar en efectivo en la barbería o adelantar este valor. Si adelanta, envía el comprobante por WhatsApp y la cita queda «Anticipo pendiente» hasta que el barbero marque «Anticipo recibido». Si no paga en el plazo, la cita se libera sola. Se descuenta del total.</p>
   <div class="row"><button class="btn" type="submit">Guardar reglas</button></div></section></form>`}
-function pServicios(){return `<section class="box"><div class="row"><h3 style="margin:0">Servicios</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="services">+ Servicio</button></div>
-  ${sortBy(D.services,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="services" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="services" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Minutos <small class="note">(10 a 70)</small><input type="number" min="10" max="70" step="5" inputmode="numeric" data-l="services" data-id="${esc(s.id)}" data-f="dur" value="${Number(s.dur)}"></label><label>Precio <small class="note">($10.000 a $90.000)</small><input type="number" min="10000" max="90000" step="1000" inputmode="numeric" data-l="services" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="services" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="services" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('services',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="services" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')}
-  <p class="note">Los cambios se guardan al salir de cada campo y se ven al instante en el sitio.</p></section>`}
+function pServicios(){return `<section class="box"><div class="row"><h3 style="margin:0">Cortes y servicios</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="services">+ Servicio</button></div><p class="note">Toca un campo para cambiarlo. Se guarda solo al salir del campo y se ve al instante en la app.</p>
+  ${sortBy(D.services,'order').map(s=>`<div class="svced"><div class="svch"><span class="thumb">${imgSrc(s.photo)?`<img src="${esc(imgSrc(s.photo))}" alt="">`:'✂️'}</span><div><b>${esc(s.name)}</b><span class="note">${Number(s.dur)} min · ${money(s.price)}</span></div></div>
+    <div class="f2"><label>Nombre<input data-l="services" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="services" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label></div>
+    <div class="f3"><label>Minutos<input type="number" min="10" max="70" step="5" inputmode="numeric" data-l="services" data-id="${esc(s.id)}" data-f="dur" value="${Number(s.dur)}"></label><label>Precio<input type="number" min="10000" max="90000" step="1000" inputmode="numeric" data-l="services" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" inputmode="numeric" data-l="services" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label></div>
+    <div class="row" style="gap:6px;margin-top:10px">${imgSrc(s.photo)?`<button class="btn ghost sm" data-act="unphoto" data-l="services" data-id="${esc(s.id)}">Quitar foto</button>`:''}${photoBtn('services',s.id,'photo')}<span class="sp"></span><button class="btn red sm" data-act="rm" data-l="services" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')}
+  <p class="note">Duración de 10 a 70 minutos. Precio de $10.000 a $90.000.</p></section>`}
 function pProductos(){return `<section class="box"><div class="row"><h3 style="margin:0">Productos</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="products">+ Producto</button></div><p class="note">Aparecen en la sección «Productos» del sitio con el botón «Pedir por WhatsApp».</p>
   ${sortBy(D.products,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="products" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="products" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Precio<input type="number" min="0" data-l="products" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="products" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="products" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('products',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="products" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')||'<p class="empty">Aún no hay productos.</p>'}</section>`}
 function pWhatsapp(){const c=D.cfg,u=siteUrl();const sv=sortBy(D.services,'order')[0],bb=sortBy(D.barbers,'order')[0];
@@ -1197,22 +1212,32 @@ function pResumen(){const id=myBarber(),b=byId('barbers',id),rg=period(),S=finSt
   return `${finBar()}<div class="kpis"><div class="kpi"><span>Citas atendidas</span><b>${p.n}</b></div><div class="kpi"><span>Generado</span><b>${money(p.v)}</b></div>${mine?'':`<div class="kpi"><span>Mi comisión · ${commOf(b)}%</span><b>${money(p.c)}</b></div>`}<div class="kpi"><span>Próximas citas</span><b>${next.length}</b><small>${next[0]?esc(shortDate(next[0].date)+' · '+next[0].time):'Sin citas por venir'}</small></div></div>
   <div class="grid"><section class="box"><h3>Lo que llevo</h3>${rg[0]!==rg[1]?dayChart(rg,d=>sum(S.done.filter(a=>a.date===d),a=>a.price),'Servicios completados'):''}
   ${done.length?`<div class="scroll"><table class="t stack"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th class="n">Valor</th></tr></thead><tbody>${done.map(a=>`<tr><td data-l="Fecha" class="n">${shortDate(a.date)} ${esc(a.time)}</td><td data-l="Cliente">${esc(apptName(a))}</td><td data-l="Servicio">${esc(byId('services',a.serviceId).name)}</td><td data-l="Valor" class="n">${money(a.price)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aún no hay citas completadas en este periodo.</p>'}</section>
-  <aside class="box"><h3>Cómo se calcula</h3><p class="note">Cuenta cada cita que marcas como «Completada» en tu agenda.${mine?' Como cuenta maestra no cobras comisión: todo va a la barbería.':` Tu comisión es el ${commOf(b)}% de lo generado; la define el administrador.`}</p></aside></div>`}
-function pEquipo(){const r=R(),bs=sortBy(D.barbers,'order');const linked=id=>Object.keys(r.staff||{}).find(u=>r.staff[u]===id);const inv=id=>Object.keys(r.invites||{}).find(c=>r.invites[c]===id);
-  const others=bs.filter(b=>b.id!==r.masterBarber);
-  return `<div class="grid"><div style="display:grid;gap:18px;align-content:start">
-  <section class="box"><h3>Tu cuenta maestra</h3><p class="note">Ves todo: agenda completa, finanzas, equipo, diseño y contenido. También atiendes como barbero.</p>
-    <label>Atiendo como<select id="tmMine"><option value="">— No atiendo clientes —</option>${bs.map(b=>`<option value="${esc(b.id)}" ${b.id===r.masterBarber?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
+  <aside class="box"><h3>Cómo se calcula</h3><p class="note">Cuenta cada cita que marcas como «Completada» en tu agenda.${mine?' Como dueño no cobras comisión: todo va a la barbería.':` Tu comisión es el ${commOf(b)}% de lo generado; la define el administrador.`}</p></aside></div>`}
+function pEquipo(){const r=R(),bs=sortBy(D.barbers,'order'),root=isRoot(),adm=r.admins||{};
+  const linked=id=>Object.keys(r.staff||{}).find(u=>r.staff[u]===id&&!adm[u]);const inv=id=>Object.keys(r.invites||{}).find(c=>r.invites[c]===id);
+  const admCodes=Object.entries(r.invites||{}).filter(([,v])=>String(v).startsWith('admin:'));const admB=new Set([...Object.values(adm),...admCodes.map(([,v])=>v.slice(6))]);
+  const others=bs.filter(b=>b.id!==r.masterBarber&&!admB.has(b.id));
+  const tag=(t,k)=>`<span class="tag ${k}">${t}</span>`;
+  const mine=root?`<section class="box"><h3>Tu cuenta maestra</h3><p class="note">Control total de la app: también diseño, contenido y datos. Puedes nombrar al administrador de la barbería.</p>
+    <label>Atiendo como<select id="tmMine"><option value="">— No atiendo clientes —</option>${bs.map(b=>`<option value="${esc(b.id)}" ${b.id===r.masterBarber?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`
+   :`<section class="box"><h3>Tu cuenta de administrador</h3><p class="note">Manejas la barbería: agenda completa, finanzas, barberos, servicios, precios, reglas y equipo. Atiendes como <b>${esc(byId('barbers',myBarber()).name)}</b>.</p>`;
+  const admBox=`<section class="box"><h3>Administrador <span class="note">(dueño de la barbería)</span></h3>
+    ${Object.entries(adm).map(([u,bid])=>{const b=byId('barbers',bid);return `<div class="member"><div class="thumb">${portrait(b)}</div><div><h4>${esc(b.name)} ${tag('Administrador','t-completada')}</h4><p class="note">Ve finanzas y maneja el equipo. También atiende su silla.</p>${root?`<div class="row" style="gap:6px"><button class="btn red sm" data-act="unadmin" data-id="${esc(u)}">Quitar administrador</button></div>`:''}</div></div>`}).join('')}
+    ${admCodes.map(([c,v])=>{const b=byId('barbers',v.slice(6));return `<div class="member"><div class="thumb">${portrait(b)}</div><div><h4>${esc(b.name)} ${tag('Código enviado','t-pendiente')}</h4><p class="note">Código de administrador: <span class="code">${esc(c)}</span></p>${root?`<div class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(b,c))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn ghost sm" data-act="uninvite" data-id="${esc(c)}">Anular código</button></div>`:''}</div></div>`}).join('')}
+    ${root?`${!Object.keys(adm).length&&!admCodes.length?'<p class="note">El dueño de la barbería entra con su propia cuenta. Elige su silla y envíale el código.</p>':''}<div class="row" style="margin-top:12px;align-items:end"><label style="flex:1;min-width:180px">Su silla<select id="admBarber">${bs.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select></label><button class="btn sm" data-act="inviteAdmin">Generar código de administrador</button></div>`:''}</section>`;
+  return `<div class="grid"><div style="display:grid;gap:18px;align-content:start">${mine}
     <label class="row" style="color:var(--ink);gap:10px;margin-top:14px;font-weight:500"><input type="checkbox" id="tmSeeAll" style="width:auto" ${r.seeAll!==false?'checked':''}> Los barberos ven las citas de los demás</label>
     <p class="note">Aunque las vean, cada barbero solo confirma, completa o edita sus propias citas, y no ve teléfonos ajenos.</p></section>
+  ${admBox}
   <section class="box"><h3>Cuentas de barbero <span class="note">(${others.filter(b=>linked(b.id)).length} de ${others.length} vinculadas)</span></h3>
-    ${others.map(b=>{const u=linked(b.id),c=inv(b.id);return `<div class="member"><div class="thumb">${portrait(b)}</div><div><h4>${esc(b.name)} <span class="tag ${u?'t-completada':c?'t-pendiente':'t-cancelada'}">${u?'Vinculada':c?'Código enviado':'Sin cuenta'}</span></h4>
+    ${others.map(b=>{const u=linked(b.id),c=inv(b.id);return `<div class="member"><div class="thumb">${portrait(b)}</div><div><h4>${esc(b.name)} ${tag(u?'Vinculada':c?'Código enviado':'Sin cuenta',u?'t-completada':c?'t-pendiente':'t-cancelada')}</h4>
       ${u?`<p class="note">Entra con su propia cuenta y ve su agenda.</p><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button><button class="btn red sm" data-act="unlink" data-id="${esc(u)}">Desvincular</button></div>`
       :c?`<p class="note">Código de acceso: <span class="code">${esc(c)}</span></p><div class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(b,c))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button><button class="btn ghost sm" data-act="uninvite" data-id="${esc(c)}">Anular código</button></div>`
-      :`<div class="row" style="gap:6px"><button class="btn sm" data-act="invite" data-id="${esc(b.id)}">Generar código de acceso</button><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button></div>`}</div></div>`}).join('')||'<p class="empty">Agrega barberos en la pestaña Barberos.</p>'}</section></div>
-  <aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Cómo dar acceso a un barbero</h3><ol class="wa-steps"><li>Agrégalo en <b>Barberos</b> con su foto y su % de comisión.</li><li>${SBC?'Pídele que abra <b>'+esc(siteUrl()||'la app')+'#panel</b> y toque «Crear mi cuenta» con su correo y una clave.':store?'Comparte esta página con su correo y acceso de <b>Editor</b> (botón Compartir de Claude).':'Pásale el enlace de la app con <b>?admin#panel</b> al final.'}</li><li>Toca <b>Generar código</b> y envíaselo por WhatsApp.</li><li>Él abre el Panel, escribe el código y queda vinculado a su agenda.</li></ol></section>
-  <section class="box"><h3>Qué ve cada cuenta</h3><div class="scroll"><table class="t"><thead><tr><th></th><th>Maestra</th><th>Barbero</th></tr></thead><tbody>${[['Su agenda y sus clientes','✓','✓'],['Agenda de los demás',r.seeAll!==false?'✓':'✓','Solo lectura'+(r.seeAll!==false?'':' (apagado)')],['Mi resumen y comisión','✓','✓'],['Finanzas de la barbería','✓','—'],['Equipo, diseño y contenido','✓','—']].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">${SBC?'El servidor aplica los permisos: un barbero no puede leer finanzas ni cambiar servicios, precios, diseño o equipo, aunque lo intente por fuera de la app.':store?'Los permisos se aplican dentro de la app. Para separar las cuentas a nivel de servidor usa la versión con Supabase descrita en PUBLICAR.md.':'Modo local: hay una sola cuenta. Usa «Ver su panel» para revisar lo que verá cada barbero.'}</p></section></aside></div>`}
+      :`<div class="row" style="gap:6px"><button class="btn sm" data-act="invite" data-id="${esc(b.id)}">Generar código de acceso</button><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button></div>`}</div></div>`}).join('')||'<p class="empty">Agrega barberos en la sección Barberos.</p>'}
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="goTab" data-v="barberos">+ Agregar barbero</button></div></section></div>
+  <aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Cómo dar acceso</h3><ol class="wa-steps"><li>Agrégalo en <b>Barberos</b> con su foto y su % de comisión.</li><li>${SBC?'Pídele que abra <b>'+esc(siteUrl()||'la app')+'#panel</b> y toque «Crear mi cuenta» con su correo y una clave.':store?'Comparte esta página con su correo y acceso de <b>Editor</b> (botón Compartir de Claude).':'Pásale el enlace de la app con <b>?admin#panel</b> al final.'}</li><li>Toca <b>Generar código</b> y envíaselo por WhatsApp.</li><li>Abre el Panel, escribe el código y queda vinculado a su silla.</li></ol></section>
+  <section class="box"><h3>Qué ve cada cuenta</h3><div class="scroll"><table class="t"><thead><tr><th></th><th>Maestra</th><th>Admin.</th><th>Barbero</th></tr></thead><tbody>${[['Su agenda y sus clientes','✓','✓','✓'],['Agenda de los demás','✓','✓',r.seeAll!==false?'Solo lectura':'—'],['Finanzas','✓','✓','—'],['Barberos, servicios y precios','✓','✓','—'],['Reglas, equipo y WhatsApp','✓','✓','—'],['Diseño y datos','✓','—','—']].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">${SBC?'El servidor aplica los permisos: un barbero no puede leer finanzas ni cambiar servicios o precios, y solo la cuenta maestra nombra administradores, aunque lo intenten por fuera de la app.':'Modo local: hay una sola cuenta. Usa «Ver su panel» para revisar lo que verá cada barbero.'}</p></section></aside></div>`}
 function pendingHTML(){const r=R();
   if(!r.master&&!(SBC&&D.hasMaster))return `<section class="band"><div class="in" style="max-width:640px"><h2>Configura la cuenta maestra</h2><p class="lede">Es la cuenta del dueño: ve ingresos y egresos, administra a los barberos y personaliza todo. Se configura una sola vez.</p><p><button class="btn" data-act="claimMaster">Soy el dueño: usar esta cuenta como maestra</button></p><p class="note">Si eres barbero, espera a que el dueño configure su cuenta y te dé un código.</p></div></section>`;
   return `<section class="band"><div class="in" style="max-width:640px"><h2>Vincula tu cuenta de barbero</h2><p class="lede">Escribe el código de 6 letras que te envió el administrador.</p><form id="joinForm" class="row" style="gap:10px;align-items:stretch"><input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Ej. K7MQ2P" style="max-width:220px;text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="btn" type="submit">Vincular mi cuenta</button></form><div id="joinMsg" style="margin-top:12px"></div><p class="row"><a class="btn ghost" href="#inicio">Volver al sitio</a>${SBC?'<button class="btn ghost" data-act="logout">Cerrar sesión</button>':''}</p></div></section>`}
@@ -1222,7 +1247,7 @@ function render(){renderChrome();const y=scrollY;const tx=$('#tour')?$('#tour').
   $('#app').innerHTML=st.view==='panel'?panelHTML():st.view==='cuenta'?cuentaHTML():siteHTML();
   if(st.view==='site'){scrollTo(0,y);const t=$('#tour');if(t)t.scrollLeft=tx}
   $('#savebar').hidden=!(st.draft&&st.view==='panel'&&st.tab==='diseno');
-  const sb=document.querySelector('.side [aria-current=true]');if(sb&&innerWidth<1000){const sd=sb.parentElement;sd.scrollLeft=sb.offsetLeft-sd.clientWidth/2+sb.clientWidth/2}}
+  const sb=document.querySelector('.side [aria-current=true]');if(sb&&innerWidth<1000){const sd=sb.parentElement,sec=sd.querySelector('.secbtn'),f=sd.querySelector('[data-act=tab]');sd.scrollLeft=sb.offsetLeft-f.offsetLeft}}
 function route(){const h=location.hash.slice(1);st.menu=false;
   if(h==='reservar'){if(st.view!=='site'){st.view='site';render()}if(!bk.open)wizOpen();return}
   if(bk.open)wizClose();
@@ -1240,6 +1265,10 @@ function dsSet(fn){if(!st.draft)st.draft=clone(D.cfg);fn(st.draft);st.draft.them
 function dsDiscard(){st.draft=null;applyTheme(D.cfg);render()}
 async function dsSave(){if(!st.draft)return;st.draft.shop=String(st.draft.shop||'').trim()||'Mi Barbería';st.draft.slogan=String(st.draft.slogan||'').trim();D.cfg=st.draft;st.draft=null;await saveCfg();applyTheme(D.cfg);render();toast('Diseño guardado','Todos los visitantes ya ven el nuevo estilo.')}
 
+const SEC_GROUPS=[['Día a día',['agenda','nueva','resumen','clientes','alertas']],['Barbería',['barberos','servicios','productos','reglas','equipo','finanzas']],['Sitio y app',['whatsapp','recorrido','contenido','diseno','datos']]];
+function secMenu(){const tabs=tabsFor(),has=k=>tabs.find(x=>x[0]===k);
+  openDialog(`<form method="dialog" class="secmenu"><div class="row"><h3 style="margin:0">Secciones del panel</h3><span class="sp"></span><button class="btn ghost sm" value="cancel">Cerrar</button></div>${SEC_GROUPS.map(([g,ks])=>{const l=ks.filter(has);return l.length?`<h4>${g}</h4><div class="secgrid">${l.map(k=>{const[,n,i]=has(k);return `<button value="${k}" aria-current="${st.tab===k}">${i}<span>${n}</span></button>`}).join('')}</div>`:''}).join('')}</form>`,
+    (f,v)=>{if(!v||v==='cancel')return;if(st.draft&&v!=='diseno'){toast('Cambios sin guardar','Guarda o descarta el diseño antes de salir.');return}st.tab=v;if(v!=='nueva')st.edit=null;pending=false;render();scrollTo(0,0)})}
 function openDialog(html,onSubmit){const d=$('#dlg');d.innerHTML=html;const f=d.querySelector('form');
   if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=e.submitter&&e.submitter.value;if(v==='cancel'){d.close();return}if(!onSubmit||onSubmit(f,v)!==false)d.close()});d.showModal()}
 $('#dlg').addEventListener('close',()=>{if(pending)refresh()});
@@ -1270,6 +1299,7 @@ document.addEventListener('click',async e=>{
   case 'sfMode':{const e=$('#sfEmail');st.sfEmail=e?e.value:'';st.sfMode=b.dataset.v;render();const f=$(st.sfEmail?'#sfPass':'#sfEmail');if(f)f.focus();break}
   case 'pwEye':{const show=b.getAttribute('aria-pressed')!=='true';document.querySelectorAll('#staffForm .pw').forEach(w=>{w.querySelector('input').type=show?'text':'password';const x=w.querySelector('.eye');x.setAttribute('aria-pressed',show);x.setAttribute('aria-label',show?'Ocultar clave':'Mostrar clave');x.innerHTML=show?EYE_OFF:EYE});break}
   case 'logout':if(SBC&&isAdmin){staffLogout();return}logout();break;
+  case 'secMenu':secMenu();break;
   case 'goTab':st.tab=b.dataset.v;if(st.view==='panel')render();break;
   case 'bookWith':bk.barber=id;bk.barberPicked=true;bk.time=null;wizOpen();break;
   case 'bookSvc':bk.service=id;bk.time=null;wizOpen();break;
@@ -1322,6 +1352,8 @@ document.addEventListener('click',async e=>{
   case 'finDel':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}await del('finance',id);render();break}
   case 'claimMaster':{if(SBC){const{data,error}=await SBC.rpc('claim_master');if(error||!data){toast('No se pudo','Ya hay una cuenta maestra. Pídele un código al dueño.');D.hasMaster=true;render();return}store.touch('team');rolesReady=false;setTimeout(()=>location.reload(),400);return}const r=R();if(r.master&&r.master!==me){toast('Ya hay cuenta maestra','Pídele un código al dueño.');render();return}D.roles={...r,master:me,masterBarber:r.masterBarber||(sortBy(D.barbers,'order')[0]||{}).id||''};await saveRoles();toast('Cuenta maestra lista','Ahora invita a tus barberos desde Equipo.');st.tab='equipo';render();break}
   case 'invite':{const r=R(),inv={...(r.invites||{})};Object.keys(inv).forEach(c=>{if(inv[c]===id)delete inv[c]});inv[inviteCode()]=id;D.roles={...r,invites:inv};await saveRoles();render();break}
+  case 'inviteAdmin':{const bid=$('#admBarber').value;if(!bid)return;const r=R(),inv={...(r.invites||{})};Object.keys(inv).forEach(c=>{if(inv[c]===bid||inv[c]==='admin:'+bid)delete inv[c]});inv[inviteCode()]='admin:'+bid;D.roles={...r,invites:inv};await saveRoles();render();break}
+  case 'unadmin':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Quitar? Pulsa otra vez';return}const r=R(),ad={...(r.admins||{})};delete ad[id];D.roles={...r,admins:ad};await saveRoles();toast('Listo','Ahora es una cuenta de barbero.');render();break}
   case 'uninvite':{const r=R(),inv={...(r.invites||{})};delete inv[id];D.roles={...r,invites:inv};await saveRoles();render();break}
   case 'unlink':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Desvincular? Pulsa otra vez';return}const r=R(),sf={...(r.staff||{})};delete sf[id];D.roles={...r,staff:sf};await saveRoles();toast('Cuenta desvinculada','Ya no puede entrar al panel como barbero.');render();break}
   case 'preview':st.preview=id;st.barberInit=false;st.tab='agenda';render();scrollTo(0,0);break;
@@ -1339,7 +1371,7 @@ document.addEventListener('click',async e=>{
   case 'sndOn':LS.set('barberia-sonido',b.checked?'1':'0');render();break;
   case 'vozOn':LS.set('barberia-voz',b.checked?'1':'0');break;
   case 'copyWa':{const t=welcomeMsg();try{navigator.clipboard.writeText(t).then(()=>toast('Copiado','Pégalo en WhatsApp Business.'),()=>toast('No se pudo copiar','Mantén presionado el texto para copiarlo.'))}catch(e){}break}
-  case 'add':{const l=b.dataset.l,ord=D[l].length+1;put(l,l==='products'?{id:uid(),name:'Producto nuevo',desc:'',price:150,order:ord}:l==='services'?{id:uid(),name:'Servicio nuevo',desc:'',dur:30,price:200,order:ord}:l==='barbers'?{id:uid(),name:'Barbero nuevo',spec:'',bio:'',color:'#d4a85a',order:ord}:{id:uid(),title:'Nueva estación',text:'',illo:'sillon',order:ord});render();break}
+  case 'add':{const l=b.dataset.l,ord=D[l].length+1;put(l,l==='products'?{id:uid(),name:'Producto nuevo',desc:'',price:20000,order:ord}:l==='services'?{id:uid(),name:'Servicio nuevo',desc:'',dur:30,price:25000,order:ord}:l==='barbers'?{id:uid(),name:'Barbero nuevo',spec:'',bio:'',color:'#d4a85a',order:ord}:{id:uid(),title:'Nueva estación',text:'',illo:'sillon',order:ord});render();break}
   case 'rm':{const l=b.dataset.l;if((l==='services'||l==='barbers')&&allAppts().some(x=>(l==='services'?x.serviceId:x.barberId)===id&&ACTIVE.includes(x.status))){toast('No se puede quitar','Tiene citas próximas asignadas.');return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}del(l,id);render();break}
   case 'unphoto':{const l=b.dataset.l,x=D[l].find(y=>y.id===id);put(l,{...x,photo:''});render();break}
   case 'dsPreset':dsSet(d=>{d.theme={...d.theme,preset:b.dataset.v,accent:''}});break;
@@ -1390,7 +1422,7 @@ document.addEventListener('submit',async e=>{
     if(error||!data){$('#joinMsg').innerHTML='<p class="msg err">Ese código no existe o ya se usó. Pídele uno nuevo al administrador.</p>';return}toast('¡Cuenta vinculada!','Cargando tu agenda…');setTimeout(()=>location.reload(),500);return}
   if(e.target.id==='joinForm'){e.preventDefault();const code=$('#joinCode').value.trim().toUpperCase(),r=R(),bid=(r.invites||{})[code];
     if(!bid){$('#joinMsg').innerHTML='<p class="msg err">Ese código no existe o ya se usó. Pídele uno nuevo al administrador.</p>';return}
-    const inv={...r.invites};delete inv[code];D.roles={...r,invites:inv,staff:{...(r.staff||{}),[me]:bid}};await saveRoles();st.tab='agenda';st.barberInit=false;toast('¡Cuenta vinculada!','Ya ves tu agenda como '+byId('barbers',bid).name+'.');render();return}
+    const inv={...r.invites};delete inv[code];const adm=String(bid).startsWith('admin:'),b0=adm?bid.slice(6):bid;D.roles={...r,invites:inv,staff:{...(r.staff||{}),[me]:b0},...(adm?{admins:{...(r.admins||{}),[me]:b0}}:{})};await saveRoles();st.tab='agenda';st.barberInit=false;toast('¡Cuenta vinculada!','Ya ves tu agenda como '+byId('barbers',adm?b0:bid).name+'.');render();return}
   if(e.target.id==='lgForm'){e.preventDefault();const n=$('#lgName').value.trim(),p=$('#lgPhone').value.trim();if(!n||digits(p).length<8){$('#lgMsg').innerHTML='<p class="msg err">Escribe tu nombre y un teléfono de 10 dígitos.</p>';return}
     await saveProfile({...(D.profile||{}),name:n,phone:p,barberId:$('#lgBarber').value,prefs:$('#lgPrefs').value.trim()});LS.set('barberia-sesion','1');closeLogin();toast('¡Listo, '+n.split(' ')[0]+'!','Tu perfil quedó guardado.');render();if(lg.after){lg.after=false;wizOpen()}return}
   if(e.target.id==='pfForm'){e.preventDefault();const n=$('#pfName').value.trim(),p=$('#pfPhone').value.trim();if(!n||digits(p).length<8){toast('Faltan datos','Nombre y teléfono de 10 dígitos.');return}

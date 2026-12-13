@@ -37,7 +37,7 @@ Lee esto completo antes de proponer nada. Si algo aquí contradice una idea, gan
 | Tracker de prospectos | `growth/tracker-prospectos.csv` |
 | Guía técnica, de ventas y de contratos | `skills/vortice-taller/` |
 | Reels anteriores | `campanas/instagram/reels/` |
-| App personal de finanzas (registro por voz, panel, metas, pendientes) | `finanzas/index.html`, publicada en https://claude.ai/artifact/1SSQ5tg3Pd914VeXzCaQY5 |
+| App personal de finanzas (registro por voz, foto de factura, panel, informe del mes, metas, pendientes) | `finanzas/`. Versión en Claude: https://claude.ai/artifact/1SSQ5tg3Pd914VeXzCaQY5 (slug 038d3f0f-4ac8-4f8c-9d2f-ed757ad23ebe). Versión en la nube: Cloudflare Worker `mis-finanzas` (*.workers.dev), datos en Supabase (`finanzas/config.js`, esquema en `finanzas/supabase/esquema.sql`). Se publica sola al unir a la rama principal (`wrangler.jsonc`). Usuario creó cuenta y hogar el 13-dic. |
 
 ## Visión personal (dicha por el usuario el 13-dic)
 - 27 años; meta: libertad financiera y ser rico a los 30. Aún falta ponerle una cifra.

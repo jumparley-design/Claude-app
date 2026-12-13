@@ -67,3 +67,10 @@ Ya instaladas en Supabase:
 
 Cada barbero activa las notificaciones en su celular: Panel › Alertas › **Activar notificaciones**.
 En iPhone primero hay que agregar la app a la pantalla de inicio desde Safari (Compartir › Agregar a pantalla de inicio) y abrirla desde ese ícono.
+
+## Enlace actual: Cloudflare Pages
+
+La app se publica en **https://thebrothershub.pages.dev** (Cloudflare Pages, plan gratis, subida directa).
+Netlify (appbarberia2026.netlify.app) quedó con una versión anterior porque se acabaron sus créditos del mes.
+
+Para publicar una actualización: `./publicar_cloudflare.sh` con `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el entorno.

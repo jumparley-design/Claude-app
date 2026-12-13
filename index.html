@@ -636,7 +636,7 @@ function renderLogin(){const el=$('#login');if(!lg.open){el.hidden=true;return}e
   if(lg.step===0){
     const who=mode==='guest'?`<p class="msg">Para reservar, inicia sesión en Claude y vuelve a abrir este enlace.</p>`
       :mode==='local'?''
-      :`<div class="who-card"><div class="av">${avatar(meInfo.name,meInfo.avatarUrl)}</div><div><b>${esc(meInfo.name||'Tu cuenta')}</b><div class="note">${isAdmin?'Administrador de la barbería':'Cliente'}</div></div></div>`;
+      :`<div class="who-card"><div class="av">${avatar(meInfo.name,meInfo.avatarUrl)}</div><div><b>${esc(meInfo.name||'Tu cuenta')}</b><div class="note">${!isAdmin?'Cliente':!rolesReady?'Equipo de la barbería':realRole()==='master'?'Cuenta maestra · dueño':realRole()==='barber'?'Barbero · '+esc(byId('barbers',myBarber()).name):'Equipo · falta vincular tu cuenta'}</div></div></div>`;
     el.innerHTML=`<div class="lcard">${L}<h1>${esc(c.shop)}</h1><p class="sub">${esc(c.slogan||'Reserva tu cita en segundos')}</p>${who}
       ${mode==='guest'?'':`<button class="btn block" data-act="lgEnter">${mode==='local'?'Entrar':meInfo.name?'Continuar como '+esc(meInfo.name.split(' ')[0]):'Entrar con mi cuenta'}</button>`}
       <div class="or">o</div><button class="linkbtn" data-act="lgGuest">Explorar sin iniciar sesión</button>

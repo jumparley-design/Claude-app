@@ -117,6 +117,32 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .social a{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);padding:9px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px}
 .social a:hover{border-color:var(--accent)}
 .social svg{width:18px;height:18px}
+.choices{display:grid;gap:10px;margin-top:26px;max-width:470px}
+.choice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;text-align:left;transition:transform .15s,border-color .15s}
+.choice:hover{border-color:var(--accent);transform:translateY(-1px)}
+.choice .ci{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.choice .ci svg{width:22px;height:22px}
+.choice b{display:block;font-size:17px;font-weight:600}
+.choice small{display:block;color:var(--soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.choice .go{font-size:20px;color:var(--soft)}
+.choice.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent);padding:18px 16px;box-shadow:0 12px 30px color-mix(in srgb,var(--accent) 30%,transparent)}
+.choice.main small,.choice.main .go{color:inherit;opacity:.8}
+.choice.main .ci{background:rgb(0 0 0/.12);color:inherit}
+.scrollhint{display:inline-flex;align-items:center;gap:6px;margin-top:18px;color:var(--soft);font-size:14px;text-decoration:none;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.done .choices{margin:12px auto 0}
+.done h3.more{margin-top:28px;font-size:17px;color:var(--soft);font-weight:500}
+.wa-chat{background:#efe7dd;border-radius:var(--r);padding:14px;display:grid;gap:8px}
+.wa-b{background:#fff;color:#111b21;border-radius:10px;padding:8px 10px 20px;max-width:94%;font:15px/1.45 -apple-system,system-ui,sans-serif;position:relative;box-shadow:0 1px 1px rgb(0 0 0/.12);overflow-wrap:anywhere}
+.wa-b.me{background:#d9fdd3;justify-self:end}
+.wa-b time{position:absolute;right:8px;bottom:3px;font-size:11px;color:#667781}
+.wa-list{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;color:#111b21;border-radius:12px;padding:12px;font:15px -apple-system,system-ui,sans-serif}
+.wa-list .wav{width:48px;height:48px;border-radius:50%;background:#dfe5e7;display:grid;place-items:center;font-weight:700;color:#54656f}
+.wa-list b{display:block}
+.wa-list span{display:block;color:#667781;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-list i{font-style:normal;font-size:12px;color:#25d366;align-self:start}
+.wa-steps{margin:8px 0 0;padding-left:20px;color:var(--soft);font-size:14px}
+.wa-steps li{margin:4px 0}
 .cta-band{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:calc(var(--r) * 1.5);padding:clamp(28px,5vw,48px);display:flex;flex-wrap:wrap;gap:20px;align-items:center}
 footer{border-top:1px solid var(--line);padding-block:28px;color:var(--soft);font-size:14px}
 footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
@@ -436,6 +462,7 @@ const ICON={
   scis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16L19 4M16 16L5 4"/></svg>',
   img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
   out:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 const HLICON=[()=>S('0 0 48 48','<path d="M8 30h32M10 30q0-12 14-12t14 12"/><path d="M18 14q2-4 0-8M24 14q2-4 0-8M30 14q2-4 0-8"/>'),()=>S('0 0 200 170',scissorsG()),()=>S('0 0 200 180',razorG()),()=>S('0 0 48 48','<path d="M14 40l4-24h12l4 24z"/><path d="M18 16q6-10 12 0"/>')];
 function portrait(b){const src=imgSrc(b.photo);if(src)return `<img src="${esc(src)}" alt="${esc(b.name)}" loading="lazy">`;
@@ -444,9 +471,9 @@ const avatar=(name,url)=>{const u=String(url||'');return /^(https:|data:image\/|
 
 const KEY='barberia-v3-local';
 const DEF={shop:'Mi Barbería',slogan:'Tu estilo, a tu hora',about:'',highlights:[],address:'',city:'',maps:'',phone:'',whatsapp:'',instagram:'',facebook:'',tiktok:'',heroPhoto:'',logo:'',
-  theme:{preset:'noir',accent:'',font:'moderna',radius:'suave'},sections:{experiencia:true,servicios:true,barberos:true,recorrido:true,ubicacion:true},
+  theme:{preset:'noir',accent:'',font:'moderna',radius:'suave'},sections:{experiencia:true,servicios:true,productos:true,barberos:true,recorrido:true,ubicacion:true},siteUrl:'',
   hours:[{closed:true},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'21:00'},{open:'09:00',close:'18:00'}]};
-let D={cfg:clone(DEF),barbers:[],services:[],gallery:[],busy:[],appts:[],clients:[],log:[],bookings:{},profiles:{},mine:[],profile:null};
+let D={cfg:clone(DEF),barbers:[],services:[],gallery:[],busy:[],appts:[],clients:[],log:[],bookings:{},profiles:{},mine:[],profile:null,products:[]};
 let store=null,assets=null,me=null,meInfo={name:'',avatarUrl:''},isAdmin=false,canWrite=true,mode='connecting',pending=false;
 const st={view:'site',tab:'agenda',date:today(),barber:'all',edit:null,q:'',draft:null,menu:false};
 const bk={slide:null,open:false,step:0,shown:-1,dir:1,service:null,barber:'any',barberPicked:false,date:null,time:null,slotBarber:null,notes:'',done:null};
@@ -491,7 +518,7 @@ async function boot(){
   const timer=setTimeout(()=>{if(mode==='connecting'){mode='slow';render()}},10000);
   const C=window.claude&&window.claude.use?window.claude:null;
   let s=null,u=null;try{if(C){[s,u]=await Promise.all([C.use('db'),C.use('user')])}}catch(e){}
-  if(!C){clearTimeout(timer);mode='local';isAdmin=true;me='local';
+  if(!C){clearTimeout(timer);mode='local';isAdmin=!/^https?:$/.test(location.protocol)||/[?&]admin\b/.test(location.search);me='local';
     try{const l=JSON.parse(LS.get(KEY));if(l&&l.cfg)D={...D,...l,cfg:{...clone(DEF),...l.cfg,theme:{...DEF.theme,...(l.cfg.theme||{})},sections:{...DEF.sections,...(l.cfg.sections||{})}}}}catch(e){}
     D.mine=D.bookings.local||[];applyTheme(D.cfg);render();maybeLogin();return}
   if(!s){clearTimeout(timer);mode='guest';canWrite=false;render();maybeLogin();return}
@@ -501,7 +528,7 @@ async function boot(){
   const live=snap=>{if(!snap.metadata.fromCache&&mode!=='live'){clearTimeout(timer);mode='live'}};
   const fail=()=>{clearTimeout(timer);mode='error';refresh()};
   store.doc('config/shop').onSnapshot(d=>{if(d.exists){const c=d.data();D.cfg={...clone(DEF),...c,theme:{...DEF.theme,...(c.theme||{})},sections:{...DEF.sections,...(c.sections||{})}};if(!c.theme&&c.accent&&c.accent!=='#c9a45c')D.cfg.theme.accent=c.accent}if(!st.draft)applyTheme(D.cfg);live(d);refresh()},fail);
-  ['barbers','services','gallery','busy'].forEach(l=>store.collection(l).onSnapshot(q=>{D[l]=q.docs.map(d=>({...d.data(),id:d.id}));live(q);refresh()},fail));
+  ['barbers','services','gallery','busy','products'].forEach(l=>store.collection(l).onSnapshot(q=>{D[l]=q.docs.map(d=>({...d.data(),id:d.id}));live(q);refresh()},fail));
   if(me){let first=true;store.collection('bookings').doc(me).onSnapshot(d=>{const x=d.exists?d.data():{};D.mine=(x.items||[]).map(y=>({...y}));D.profile=x.profile?{...x.profile}:null;if(!isAdmin)D.bookings={[me]:D.mine};refresh();if(first){first=false;maybeLogin()}},()=>maybeLogin())}
   else maybeLogin();
   if(isAdmin){['appts','clients'].forEach(l=>store.collection(l).onSnapshot(q=>{D[l]=q.docs.map(d=>({...d.data(),id:d.id}));refresh();checkReminders()},()=>{}));
@@ -526,6 +553,19 @@ async function ics(a){const c=calInfo(a);const e=t=>String(t).replace(/[,;\\]/g,
 async function saveFile(name,data,type){try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:name,data});return}}catch(e){if(e&&e.code&&e.code!=='unavailable'){toast('No se guardó','Se canceló la descarga.');return}}
   const u=URL.createObjectURL(new Blob([data],{type}));const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 const waShop=txt=>D.cfg.whatsapp?'https://wa.me/'+digits(D.cfg.whatsapp)+'?text='+encodeURIComponent(txt):'';
+const mapsLink=()=>{const c=D.cfg;return 'https://maps.google.com/?q='+encodeURIComponent(c.maps||[c.shop,c.address,c.city].filter(Boolean).join(', ')).replace(/%20/g,'+').replace(/%2C/g,',')};
+const siteUrl=()=>String(D.cfg.siteUrl||(!window.claude&&/^https?:/.test(location.protocol)?location.href.split('#')[0]:'')).trim();
+const waFmt=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g,'$1<i>$2</i>').replace(/\n/g,'<br>');
+const dshort=d=>{const x=new Date(d+'T12:00');return cap(DOW[x.getDay()])+' '+x.getDate()+' '+x.toLocaleDateString('es-MX',{month:'short'}).replace('.','')};
+function todayHours(){const h=hoursFor(today());return h?`${h.open} a ${h.close}`:'cerrado'}
+function welcomeMsg(){const c=D.cfg,u=siteUrl()||'[enlace de tu app]';
+  return `¡Hola! 👋 Bienvenido a *${c.shop}* 💈\n${c.slogan?`_${c.slogan}_\n`:''}\n¿En qué te podemos ayudar hoy? Elige una opción:\n\n1️⃣ *Reservar cita* ✂️\n👉 ${u}#reservar\n\n2️⃣ *Comprar un producto* 🛍️\n👉 ${u}#productos\n\n3️⃣ *Cómo llegar* 📍\n👉 ${mapsLink()}\n\n🕐 Hoy atendemos: ${todayHours()}\n🌐 Conoce todo en: ${u}`}
+function confirmMsg(a,isNew){const c=D.cfg,s=byId('services',a.serviceId),b=byId('barbers',a.barberId),[hm,ap]=t12(a.time),first=String(a.name||'').split(' ')[0];
+  return `📅 *NUEVA CITA* · ${dshort(a.date)} · ${hm} ${ap}\n${isNew?'🆕 Cliente nuevo':'🔁 Cliente frecuente'} · ${first} · ${s.name}\n\n¡Hola, *${c.shop}*! 👋\nAcabo de reservar desde la app. Estos son los datos de mi cita:\n\n━━━━━━━━━━━━━━━\n👤 *Cliente:* ${a.name}\n📱 *Teléfono:* ${a.phone}\n✂️ *Servicio:* ${s.name} (${Number(a.dur)} min)\n💈 *Barbero:* ${b.name}\n📆 *Fecha:* ${cap(longDate(a.date))}\n⏰ *Hora:* ${hm} ${ap}\n💵 *Total:* ${money(a.price)} · pago en la barbería\n${a.notes?`📝 *Nota:* ${a.notes}\n`:''}━━━━━━━━━━━━━━━\n\n${isNew?'⭐ Es mi primera visita.\n':''}¿Me confirman la cita, por favor? 🙏\n_Reserva #${String(a.id).slice(0,6).toUpperCase()}_`}
+function reminderMsg(a){const c=D.cfg,n=apptName(a),s=byId('services',a.serviceId),b=byId('barbers',a.barberId),[hm,ap]=t12(a.time);
+  return `💈 *${c.shop}* · Recordatorio de cita\n\n¡Hola, ${n.split(' ')[0]}! 👋 Te esperamos:\n\n📆 *${cap(longDate(a.date))}*\n⏰ *${hm} ${ap}*\n✂️ ${s.name} con ${b.name}\n${c.address?`📍 ${c.address}${c.city?', '+c.city:''}\n`:''}\nResponde *SÍ* para confirmar ✅\no *CAMBIAR* si necesitas otra hora 🔁\n\n¡Nos vemos pronto! 🙌`}
+function orderMsg(p){const c=D.cfg,n=myName();
+  return `🛍️ *PEDIDO* · ${p.name} · ${money(p.price)}\n\nHola, *${c.shop}* 👋 Quiero comprar:\n\n📦 *${p.name}*\n💵 ${money(p.price)}\n${n?`👤 ${n}\n`:''}\n¿Lo tienen disponible? ¿Me lo apartan para recogerlo en la barbería? 🙌`}
 
 /* login */
 function maybeLogin(){if(!loggedIn()&&!lg.open&&st.view!=='panel')openLogin(0)}
@@ -573,7 +613,7 @@ function siteHTML(){
     <div>${nm?`<span class="kicker">Hola, ${esc(nm)}</span>`:''}<h1>${esc(c.shop)}</h1><p class="slogan">${esc(c.slogan)}</p>
       ${c.about?`<p class="txt">${esc(c.about.split('\n')[0])}</p>`:''}
       ${next?`<div class="panelc" style="margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="av" style="width:48px;height:48px;border-radius:14px">${ICON.cal}</span><div style="flex:1"><div class="note">Tu próxima cita</div><b>${esc(cap(longDate(next.date)))} · ${esc(next.time)}</b><div class="note">${esc(byId('services',next.serviceId).name)} con ${esc(byId('barbers',next.barberId).name)}</div></div><a class="btn ghost sm" href="#mis-citas">Ver</a></div>`:''}
-      <div class="cta"><a class="btn" href="#reservar">Reservar cita</a>${sec('servicios')?'<a class="btn ghost" href="#servicios">Ver servicios</a>':''}</div>
+      ${choicesHTML()}<a class="scrollhint" href="#${sec('experiencia')?'experiencia':'servicios'}">Desliza para ver más <span aria-hidden="true">↓</span></a>
       <div class="pills"><span class="pill"><i class="dot ${o.open?'':'off'}"></i><b>${esc(o.txt)}</b></span>${services.length?`<span class="pill">Desde <b>${money(minP)}</b></span>`:''}${team.length?`<span class="pill"><b>${team.length}</b> barberos</span>`:''}</div></div>
     <div class="heroArt">${hero?`<img src="${esc(hero)}" alt="${esc(c.shop)}">`:heroArt()}</div>
   </div></section>
@@ -584,6 +624,9 @@ function siteHTML(){
 
   ${sec('servicios')?`<section class="band" id="servicios"><div class="in"><span class="kicker">Servicios</span><h2>Elige tu servicio</h2>
     <div class="cards">${services.map(s=>`<article class="card svc"><div class="body"><div><h3>${esc(s.name)}</h3><p style="margin-top:4px">${esc(s.desc||'')}</p></div><span class="price">${money(s.price)}</span></div><div class="foot"><span class="chip">${Number(s.dur)} min</span><span class="sp"></span><button class="btn sm" data-act="bookSvc" data-id="${esc(s.id)}">Reservar</button></div></article>`).join('')||'<p class="note">Aún no hay servicios.</p>'}</div></div></section>`:''}
+
+  ${sec('productos')&&D.products.length?`<section class="band" id="productos"><div class="in"><span class="kicker">Tienda</span><h2>Productos</h2><p class="lede">Llévate a casa lo que usamos en la barbería. Pídelo por WhatsApp y te lo apartamos.</p>
+    <div class="cards">${sortBy(D.products,'order').map(pr=>{const src=imgSrc(pr.photo),w=waShop(orderMsg(pr));return `<article class="card"><div class="pic" style="aspect-ratio:4/3">${src?`<img src="${esc(src)}" alt="${esc(pr.name)}" loading="lazy">`:ILLOS.productos()}</div><div class="body"><div class="row" style="align-items:start"><h3 style="font-size:18px;flex:1">${esc(pr.name)}</h3><span class="price">${money(pr.price)}</span></div>${pr.desc?`<p>${esc(pr.desc)}</p>`:''}</div><div class="foot">${w?`<a class="btn sm block" href="${esc(w)}" target="_blank" rel="noopener">${ICON.wa.replace('<svg','<svg width="18" height="18"')} Pedir por WhatsApp</a>`:'<span class="note">Pídelo en la barbería.</span>'}</div></article>`}).join('')}</div></div></section>`:''}
 
   ${sec('barberos')?`<section class="band" id="barberos"><div class="in"><span class="kicker">El equipo</span><h2>Nuestros barberos</h2>
     <div class="cards">${team.map(b=>`<article class="card"><div class="pic">${portrait(b)}</div><div class="body"><h3>${esc(b.name)}</h3>${b.spec?`<div><span class="chip">${esc(b.spec)}</span></div>`:''}${b.bio?`<p>${esc(b.bio)}</p>`:''}</div><div class="foot"><button class="btn sm" data-act="bookWith" data-id="${esc(b.id)}">Reservar con ${esc(b.name.split(' ')[0])}</button>${b.instagram?`<a href="https://instagram.com/${esc(String(b.instagram).replace(/^@/,''))}" target="_blank" rel="noopener" class="note">${esc(b.instagram)}</a>`:''}</div></article>`).join('')||'<p class="note">Aún no hay barberos.</p>'}</div></div></section>`:''}
@@ -599,6 +642,10 @@ function siteHTML(){
 
   <section class="band" id="reservar"><div class="in"><div class="cta-band"><div style="flex:1;min-width:240px"><h2>Tu cita en menos de un minuto</h2><p class="lede" style="margin-top:8px">Servicio, barbero, hora y listo. Con recordatorio en tu calendario.</p></div><button class="btn" data-act="wizOpen" style="font-size:17px;padding:15px 30px">Reservar ahora</button></div></div></section>
   <footer><div class="in"><span>${esc(c.shop)}${c.address?' · '+esc(c.address):''}</span><span class="status ${mode==='live'?'live':mode==='error'||mode==='slow'?'err':''}">${statusText()}</span></div></footer>`}
+function choicesHTML(){const c=D.cfg,prods=D.products.length&&sec('productos');
+  return `<div class="choices"><a class="choice main" href="#reservar"><span class="ci">${ICON.cal}</span><span><b>Reservar cita</b><small>Elige barbero, día y hora</small></span><span class="go" aria-hidden="true">→</span></a>
+  ${prods?`<a class="choice" href="#productos"><span class="ci">${ICON.bag}</span><span><b>Comprar un producto</b><small>${esc(sortBy(D.products,'order').slice(0,3).map(p=>p.name).join(' · '))}</small></span><span class="go" aria-hidden="true">→</span></a>`:''}
+  <a class="choice" href="${sec('ubicacion')?'#ubicacion':esc(mapsLink())}" ${sec('ubicacion')?'':'target="_blank" rel="noopener"'}><span class="ci">${ICON.pin}</span><span><b>Cómo llegar</b><small>${esc(c.address||'Ver en el mapa')}</small></span><span class="go" aria-hidden="true">→</span></a></div>`}
 function statusText(){return{connecting:'Conectando…',live:'Datos en vivo',slow:'Sin conexión todavía',error:'Conexión perdida; recarga la página',local:'Modo local (solo este navegador)',guest:'Visitante sin sesión'}[mode]}
 
 /* cuenta */
@@ -637,14 +684,14 @@ function wizHTML(anim){
   const sv=D.services.find(s=>s.id===bk.service),dur=sv?Number(sv.dur):30;const fav=D.profile&&D.profile.barberId;
   const barberName=bk.barber==='any'?(bk.time&&bk.slotBarber?byId('barbers',bk.slotBarber).name:'Cualquiera'):byId('barbers',bk.barber).name;
   const close='<button class="xbtn" data-act="wizClose" aria-label="Cerrar">×</button>';
-  if(bk.done){const a=bk.done,s2=byId('services',a.serviceId),b=byId('barbers',a.barberId);const wa=waShop(`Hola, reservé ${s2.name} con ${b.name} el ${longDate(a.date)} a las ${a.time}. A nombre de ${a.name}.`);
+  if(bk.done){const a=bk.done,s2=byId('services',a.serviceId),b=byId('barbers',a.barberId);const wa=waShop(confirmMsg(a,bk.doneNew));
     return `<div class="wz-top"><div class="w"><div class="wz-head"><span class="lbl">Reserva completa</span>${close}</div><div class="prog"><i style="width:100%"></i></div><p class="cheer">¡Listo! Te esperamos</p></div></div>
     <div class="wz-body"><div class="w done ${anim}"><div class="seal"><span class="art" style="color:var(--accent);display:block;width:48px;height:48px">${ICON.check}</span></div>
       <h2 class="big">¡Listo, ${esc(a.name.split(' ')[0])}!</h2><p class="lede" style="margin:0 auto">Tu cita quedó agendada.</p>
       <div class="mini-tk"><span class="av">${portrait(b)}</span><div><b>${t12(a.time).join(' ')}</b><small>${esc(cap(longDate(a.date)))} · ${esc(s2.name)} con ${esc(b.name)} · ${money(a.price)}</small></div></div>
-      <p class="note">${esc(D.cfg.shop)}${D.cfg.address?' · '+esc(D.cfg.address):''}. La barbería la confirmará pronto.</p>
-      <div class="row"><a class="btn" href="${esc(gcal(a))}" target="_blank" rel="noopener">${ICON.cal} Agregar a Google Calendar</a><button class="btn ghost" data-act="ics" data-id="${esc(a.id)}">Apple / Outlook</button></div>
-      ${wa?`<div class="row" style="margin-top:10px"><a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">${ICON.wa.replace('<svg','<svg width="18" height="18"')} Enviar confirmación por WhatsApp</a></div>`:''}</div></div>
+      ${wa?`<div class="row"><a class="btn" style="font-size:16px;padding:14px 22px" href="${esc(wa)}" target="_blank" rel="noopener">${ICON.wa.replace('<svg','<svg width="20" height="20"')} Enviar confirmación por WhatsApp</a></div><p class="note" style="margin-top:8px">La barbería recibe tu cita con todos los datos y te confirma por ahí.</p>`:`<p class="note">${esc(D.cfg.shop)}. La barbería la confirmará pronto.</p>`}
+      <div class="row"><a class="btn ghost sm" href="${esc(gcal(a))}" target="_blank" rel="noopener">${ICON.cal} Google Calendar</a><button class="btn ghost sm" data-act="ics" data-id="${esc(a.id)}">Apple / Outlook</button></div>
+      <h3 class="more">¿Qué más quieres hacer?</h3><div class="choices">${D.products.length&&sec('productos')?`<a class="choice" href="#productos"><span class="ci">${ICON.bag}</span><span><b>Comprar un producto</b><small>Pídelo por WhatsApp</small></span><span class="go" aria-hidden="true">→</span></a>`:''}<a class="choice" href="${esc(mapsLink())}" target="_blank" rel="noopener"><span class="ci">${ICON.pin}</span><span><b>Cómo llegar</b><small>${esc(D.cfg.address||'Ver en el mapa')}</small></span><span class="go" aria-hidden="true">→</span></a><a class="choice" href="#inicio"><span class="ci">${ICON.home}</span><span><b>Seguir viendo la página</b><small>Servicios, barberos y recorrido</small></span><span class="go" aria-hidden="true">→</span></a></div></div></div>
     <div class="wz-foot"><div class="w"><button class="btn ghost" data-act="bkNew">Reservar otra</button><span class="sp"></span><a class="btn" href="#mis-citas">Ver mis citas</a></div></div>`}
   const pct=Math.round((bk.step/WSTEPS.length)*100)+6;const left=WSTEPS.length-bk.step-1;
   const crumbs=[bk.barberPicked&&[0,barberName],sv&&[1,sv.name],bk.time&&[2,shortDate(bk.date)+' · '+bk.time]].filter(Boolean);
@@ -696,13 +743,13 @@ function checkReminders(){if(!isAdmin)return;const now=new Date();let ch=false;
       try{if('Notification' in window&&Notification.permission==='granted')new Notification('Recordatorio de cita',{body:t})}catch(e){}reminded[remKey(a)]=1;ch=true}});
   if(ch){LS.set('barberia-avisados',JSON.stringify(reminded));refresh()}}
 const alertRow=x=>`<div class="alert ${x.k}"><div>${esc(x.t)}<small>${esc(x.s)}</small>${x.id?`<button class="btn ghost sm" style="margin-top:6px" data-act="edit" data-id="${esc(x.id)}">Abrir</button>`:''}</div></div>`;
-const TABS=[['agenda','Agenda',ICON.cal],['nueva','Nueva cita',ICON.plus.replace(' width="24" height="24"','')],['clientes','Clientes',ICON.user],['alertas','Alertas',ICON.bell],['servicios','Servicios',ICON.list],['barberos','Barberos',ICON.scis],['recorrido','Recorrido',ICON.img],['diseno','Diseño',ICON.brush],['contenido','Contenido',ICON.text],['datos','Datos',ICON.db]];
+const TABS=[['agenda','Agenda',ICON.cal],['nueva','Nueva cita',ICON.plus.replace(' width="24" height="24"','')],['clientes','Clientes',ICON.user],['alertas','Alertas',ICON.bell],['servicios','Servicios',ICON.list],['barberos','Barberos',ICON.scis],['productos','Productos',ICON.bag],['recorrido','Recorrido',ICON.img],['whatsapp','WhatsApp',ICON.wa],['diseno','Diseño',ICON.brush],['contenido','Contenido',ICON.text],['datos','Datos',ICON.db]];
 function panelHTML(){
   if(!isAdmin)return `<section class="band"><div class="in"><h2>Panel de administración</h2><p class="lede">Solo el dueño y los editores de esta página pueden entrar al panel.</p><p><a class="btn" href="#inicio">Volver al sitio</a></p></div></section>`;
   const n=computeAlerts().filter(x=>x.k!=='ok').length;const t=TABS.find(x=>x[0]===st.tab)||TABS[0];
   return `<div class="in"><div class="dash"><nav class="side" aria-label="Panel">${TABS.map(([k,l,i])=>`<button data-act="tab" data-v="${k}" aria-current="${st.tab===k}">${i}${l}${k==='alertas'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>
   <div><div class="dhead"><h1>${t[1]}</h1><span class="status ${mode==='live'?'live':mode==='error'||mode==='slow'?'err':''}">${statusText()}</span><span class="sp"></span><a class="btn ghost sm" href="#inicio">Ver sitio</a></div>
-  ${({agenda:pAgenda,nueva:pNueva,clientes:pClientes,alertas:pAlertas,servicios:pServicios,barberos:pBarberos,recorrido:pRecorrido,diseno:pDiseno,contenido:pContenido,datos:pDatos})[st.tab]()}</div></div></div>`}
+  ${({agenda:pAgenda,nueva:pNueva,clientes:pClientes,alertas:pAlertas,servicios:pServicios,barberos:pBarberos,recorrido:pRecorrido,diseno:pDiseno,contenido:pContenido,datos:pDatos,productos:pProductos,whatsapp:pWhatsapp})[st.tab]()}</div></div></div>`}
 function apptCard(a){const s=byId('services',a.serviceId),b=byId('barbers',a.barberId);const end=fromMin(toMin(a.time)+Number(a.dur));const cf=ACTIVE.includes(a.status)&&conflicts(a,a.id).length;const ph=apptPhone(a),notes=a.clientId?byId('clients',a.clientId).notes:'';
   return `<div class="slot"><div class="time">${esc(a.time)}<small>a ${end}</small></div><div class="appt ${esc(a.status)}" style="--c:${esc(b.color||'var(--accent)')}">
   <div class="row" style="gap:8px"><h4>${esc(apptName(a))}</h4><span class="tag t-${esc(a.status)}">${STATUS[a.status]||''}</span>${a._src==='bk'?'<span class="tag t-web">En línea</span>':''}${cf?'<span class="tag" style="color:var(--red)">Choque</span>':''}</div>
@@ -742,6 +789,22 @@ const photoBtn=(list,id,field,label)=>assets||!store?`<label class="btn ghost sm
 function pServicios(){return `<section class="box"><div class="row"><h3 style="margin:0">Servicios</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="services">+ Servicio</button></div>
   ${sortBy(D.services,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="services" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="services" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Minutos<input type="number" min="5" step="5" data-l="services" data-id="${esc(s.id)}" data-f="dur" value="${Number(s.dur)}"></label><label>Precio<input type="number" min="0" data-l="services" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="services" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="services" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('services',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="services" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')}
   <p class="note">Los cambios se guardan al salir de cada campo y se ven al instante en el sitio.</p></section>`}
+function pProductos(){return `<section class="box"><div class="row"><h3 style="margin:0">Productos</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="products">+ Producto</button></div><p class="note">Aparecen en la sección «Productos» del sitio con el botón «Pedir por WhatsApp».</p>
+  ${sortBy(D.products,'order').map(s=>`<div class="f2" style="padding:14px 0;border-top:1px solid var(--line);margin-top:10px"><label>Nombre<input data-l="products" data-id="${esc(s.id)}" data-f="name" value="${esc(s.name)}"></label><label>Descripción<input data-l="products" data-id="${esc(s.id)}" data-f="desc" value="${esc(s.desc||'')}"></label><label>Precio<input type="number" min="0" data-l="products" data-id="${esc(s.id)}" data-f="price" value="${Number(s.price)}"></label><label>Orden<input type="number" data-l="products" data-id="${esc(s.id)}" data-f="order" value="${Number(s.order||0)}"></label><div style="align-self:end;display:flex;gap:6px;flex-wrap:wrap">${imgSrc(s.photo)?`<span class="thumb" style="width:46px;aspect-ratio:1"><img src="${esc(imgSrc(s.photo))}" alt=""></span><button class="btn ghost sm" data-act="unphoto" data-l="products" data-id="${esc(s.id)}">Quitar foto</button>`:photoBtn('products',s.id,'photo')}<button class="btn red sm" data-act="rm" data-l="products" data-id="${esc(s.id)}">Quitar</button></div></div>`).join('')||'<p class="empty">Aún no hay productos.</p>'}</section>`}
+function pWhatsapp(){const c=D.cfg,u=siteUrl();const sv=sortBy(D.services,'order')[0],bb=sortBy(D.barbers,'order')[0];
+  const sample=D.mine.slice(-1)[0]||(sv&&bb?{id:'a1b2c3',name:'Andrés Gil',phone:'55 1122 3344',barberId:bb.id,serviceId:sv.id,date:addDays(today(),1),time:'10:30',dur:sv.dur,price:sv.price,notes:'Degradado bajo'}:null);
+  const cm=sample?confirmMsg(sample,true):'';
+  return `<div class="grid"><div style="display:grid;gap:18px;align-content:start">
+  <section class="box"><h3>1 · Enlace de tu app</h3><label>Enlace público de la página<input id="waUrl" value="${esc(c.siteUrl||'')}" placeholder="https://…"></label><p class="note">Es el enlace que reciben tus clientes. ${c.whatsapp?`Los mensajes llegan al WhatsApp <b>${esc(c.whatsapp)}</b> (se cambia en Contenido).`:'<b>Falta tu número de WhatsApp:</b> agrégalo en Contenido.'}</p></section>
+  <section class="box"><div class="row"><h3 style="margin:0">2 · Menú de bienvenida</h3><span class="sp"></span><button class="btn sm" data-act="copyWa" data-k="welcome">Copiar texto</button></div>
+    <p class="note">Lo que recibe un cliente cuando te escribe: tres opciones, con «Reservar cita» primero.</p>
+    <div class="wa-chat"><div class="wa-b me">Hola, quiero agendar una cita<time>9:41</time></div><div class="wa-b">${waFmt(welcomeMsg())}<time>9:41</time></div></div>
+    <ol class="wa-steps"><li>Abre <b>WhatsApp Business › Herramientas para la empresa › Mensaje de bienvenida</b>.</li><li>Actívalo y pega este texto. Se envía solo cuando alguien te escribe por primera vez o tras 14 días sin hablar.</li><li>En <b>Respuestas rápidas</b> guárdalo también con el atajo <b>/menu</b> para mandarlo cuando quieras.</li></ol></section></div>
+  <aside style="display:grid;gap:18px;align-content:start">
+  <section class="box"><h3>3 · Confirmación que te llega</h3><p class="note">Al terminar de reservar, el cliente toca «Enviar confirmación por WhatsApp» y te llega así. En tu lista de chats ya ves que es una cita nueva:</p>
+    ${sample?`<div class="wa-list"><span class="wav">${esc(initials(sample.name))}</span><span><b>${esc(sample.name)}</b><span>${esc(cm.split('\n')[0].replace(/\*/g,''))}</span><span>${esc(cm.split('\n')[1])}</span></span><i>ahora</i></div>
+    <div class="wa-chat" style="margin-top:10px"><div class="wa-b me">${waFmt(cm)}<time>9:42 ✓✓</time></div></div>`:'<p class="msg">Agrega un servicio y un barbero para ver el ejemplo.</p>'}</section>
+  <section class="box"><h3>4 · Recordatorio que tú envías</h3><p class="note">Desde la Agenda, botón «Mensaje» en cada cita.</p>${sample?`<div class="wa-chat"><div class="wa-b">${waFmt(reminderMsg({...sample,clientId:''}))}<time>9:00</time></div></div>`:''}</section></aside></div>`}
 function pBarberos(){return `<section class="box"><div class="row"><h3 style="margin:0">Barberos</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="barbers">+ Barbero</button></div>
   ${sortBy(D.barbers,'order').map(b=>`<div class="edit"><div><div class="thumb">${portrait(b)}</div><div style="margin-top:8px;display:grid;gap:6px">${photoBtn('barbers',b.id,'photo')}${imgSrc(b.photo)?`<button class="btn ghost sm" data-act="unphoto" data-l="barbers" data-id="${esc(b.id)}">Quitar foto</button>`:''}</div></div><div class="f2"><label>Nombre<input data-l="barbers" data-id="${esc(b.id)}" data-f="name" value="${esc(b.name)}"></label><label>Especialidad<input data-l="barbers" data-id="${esc(b.id)}" data-f="spec" value="${esc(b.spec||'')}"></label><label>Instagram<input data-l="barbers" data-id="${esc(b.id)}" data-f="instagram" value="${esc(b.instagram||'')}" placeholder="@usuario"></label><label>Color en agenda<input type="color" data-l="barbers" data-id="${esc(b.id)}" data-f="color" value="${esc(b.color||'#d4a85a')}"></label><label style="grid-column:1/-1">Biografía<textarea data-l="barbers" data-id="${esc(b.id)}" data-f="bio">${esc(b.bio||'')}</textarea></label><label>Orden<input type="number" data-l="barbers" data-id="${esc(b.id)}" data-f="order" value="${Number(b.order||0)}"></label><div style="align-self:end"><button class="btn red sm" data-act="rm" data-l="barbers" data-id="${esc(b.id)}">Quitar</button></div></div></div>`).join('')}</section>`}
 function pRecorrido(){return `<section class="box"><div class="row"><h3 style="margin:0">Recorrido</h3><span class="sp"></span><button class="btn sm" data-act="add" data-l="gallery">+ Estación</button></div><p class="note">Cada estación aparece en el carrusel del sitio. Sube una foto real o usa una ilustración.</p>
@@ -756,7 +819,7 @@ function pDiseno(){const c=st.draft||D.cfg;const t=themeOf(c);const P=PRESETS[t.
     <h3 style="margin-top:18px">Esquinas</h3><div class="seg">${Object.entries(RADII).map(([k,r])=>`<button data-act="dsRadius" data-v="${k}" aria-pressed="${t.radius===k}" style="border-radius:${Math.min(r[1],20)}px">${r[0]}</button>`).join('')}</div></section>
   <section class="box"><h3>Logo y portada</h3><div class="row" style="gap:16px"><span class="brand"><span class="logo" style="width:56px;height:56px;font-size:20px;border-radius:16px">${logo?`<img src="${esc(logo)}" alt="">`:esc(initials(c.shop))}</span></span><div style="display:grid;gap:6px">${photoBtn('cfg','','logo','Subir logo')}${logo?'<button class="btn ghost sm" data-act="dsUnset" data-v="logo">Usar iniciales</button>':''}</div>
     <div class="thumb" style="width:120px;aspect-ratio:1">${hero?`<img src="${esc(hero)}" alt="">`:heroArt()}</div><div style="display:grid;gap:6px">${photoBtn('cfg','','heroPhoto','Foto de portada')}${hero?'<button class="btn ghost sm" data-act="dsUnset" data-v="heroPhoto">Usar ilustración</button>':''}</div></div><p class="note">El logo y la portada se guardan al subirlos.</p></section>
-  <section class="box"><h3>Secciones visibles</h3>${[['experiencia','La experiencia'],['servicios','Servicios'],['barberos','Barberos'],['recorrido','Recorrido'],['ubicacion','Ubicación y horario']].map(([k,l])=>`<label class="toggle">${l}<input type="checkbox" data-sec="${k}" ${S2[k]!==false?'checked':''}></label>`).join('')}</section></div>
+  <section class="box"><h3>Secciones visibles</h3>${[['experiencia','La experiencia'],['servicios','Servicios'],['productos','Productos'],['barberos','Barberos'],['recorrido','Recorrido'],['ubicacion','Ubicación y horario']].map(([k,l])=>`<label class="toggle">${l}<input type="checkbox" data-sec="${k}" ${S2[k]!==false?'checked':''}></label>`).join('')}</section></div>
   <aside class="prev" aria-label="Vista previa"><div class="bar2"><i></i><i></i><i></i></div><div class="pv">
     <div class="brand"><span class="logo">${logo?`<img src="${esc(logo)}" alt="">`:esc(initials(c.shop))}</span><span data-pv="shop">${esc(c.shop)}</span></div>
     <span class="kicker" style="justify-self:start;margin:0">Vista previa en vivo</span><h1 data-pv="shop">${esc(c.shop)}</h1><p style="margin:0;color:var(--accent);font-weight:500" data-pv="slogan">${esc(c.slogan)}</p>
@@ -807,8 +870,8 @@ function clientDialog(id){const c=id?D.clients.find(x=>x.id===id):{name:'',phone
   <div class="row"><button class="btn" value="ok">Guardar</button><button class="btn ghost" value="cancel" formnovalidate>Cerrar</button><span class="sp"></span>${id?'<button class="btn red sm" value="del" formnovalidate>Eliminar</button>':''}</div></form>`,(f,v)=>{
     if(v==='del'){if(!f.dataset.sure){f.dataset.sure=1;$('#dMsg').innerHTML='<p class="msg err">Pulsa Eliminar otra vez para confirmar.</p>';return false}del('clients',id);render();return}
     const data={name:$('#dName').value.trim(),phone:$('#dPhone').value.trim(),notes:$('#dNotes').value.trim()};put('clients',id?{...c,...data}:{id:uid(),created:today(),...data});render()})}
-function msgDialog(a){const n=apptName(a),ph=apptPhone(a);const txt=`Hola ${n.split(' ')[0]}, te recordamos tu cita en ${D.cfg.shop}: ${byId('services',a.serviceId).name} con ${byId('barbers',a.barberId).name} el ${longDate(a.date)} a las ${a.time}. Responde SÍ para confirmar.`;
-  openDialog(`<form><h3>Mensaje para ${esc(n)}</h3><p class="note">Teléfono: ${esc(ph||'sin teléfono')}</p><textarea id="mTxt" style="min-height:120px">${esc(txt)}</textarea><div class="row" style="margin-top:10px"><a class="btn" href="https://wa.me/${digits(ph)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Abrir WhatsApp</a><button class="btn ghost" type="button" id="mCopy">Copiar</button><button class="btn ghost" value="cancel">Cerrar</button></div><div id="mMsg"></div></form>`);
+function msgDialog(a){const n=apptName(a),ph=apptPhone(a);const txt=reminderMsg(a);
+  openDialog(`<form><h3>Mensaje para ${esc(n)}</h3><p class="note">Teléfono: ${esc(ph||'sin teléfono')}</p><textarea id="mTxt" style="min-height:260px">${esc(txt)}</textarea><div class="row" style="margin-top:10px"><a class="btn" href="https://wa.me/${digits(ph)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Abrir WhatsApp</a><button class="btn ghost" type="button" id="mCopy">Copiar</button><button class="btn ghost" value="cancel">Cerrar</button></div><div id="mMsg"></div></form>`);
   $('#mCopy').onclick=()=>{try{navigator.clipboard.writeText($('#mTxt').value).then(()=>$('#mMsg').innerHTML='<p class="msg">Copiado.</p>',()=>$('#mMsg').innerHTML='<p class="msg">Selecciona y copia el texto.</p>')}catch(e){}}}
 
 async function upload(file){if(!file||!file.type.startsWith('image/'))throw 0;if(assets){const r=await assets.upload(file);return '/_blob/'+r.id}if(store)throw{code:'not_granted'};
@@ -843,7 +906,7 @@ document.addEventListener('click',async e=>{
   case 'bkGo':{const sv=byId('services',bk.service);const barberId=bk.barber==='any'?bk.slotBarber:bk.barber;const nt=$('#bkNotes')?$('#bkNotes').value.trim():'';
     if(!isFree(barberId,bk.date,toMin(bk.time),Number(sv.dur))){bk.time=null;wizGo(2);toast('Ese horario se acaba de ocupar','Elige otro, por favor.');return}
     const a={id:uid(),name:bkName(),phone:bkPhone(),notes:nt,barberId,serviceId:sv.id,date:bk.date,time:bk.time,dur:Number(sv.dur),price:Number(sv.price),status:'pendiente',remind:60,createdAt:new Date().toISOString()};
-    b.disabled=true;b.textContent='Reservando…';await saveBookings(me,[...D.mine,a]);await syncBusy(a);bk.done=a;bk.notes='';bk.time=null;bk.dir=1;renderWiz();render();break}
+    bk.doneNew=!D.mine.some(x=>x.status!=='cancelada');b.disabled=true;b.textContent='Reservando…';await saveBookings(me,[...D.mine,a]);await syncBusy(a);bk.done=a;bk.notes='';bk.time=null;bk.dir=1;renderWiz();render();break}
   case 'ics':{const a=D.mine.find(x=>x.id===id)||(bk.done&&bk.done.id===id?bk.done:null);if(a)ics(a);break}
   case 'myCancel':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}const items=D.mine.map(x=>x.id===id?{...x,status:'cancelada'}:x);await saveBookings(me,items);await syncBusy(items.find(x=>x.id===id));toast('Cita cancelada','Gracias por avisar.');render();break}
   case 'tour':{const t=$('#tour');if(t)t.scrollBy({left:(+b.dataset.n)*t.clientWidth*.8,behavior:'smooth'});break}
@@ -857,8 +920,9 @@ document.addEventListener('click',async e=>{
   case 'client':clientDialog(id);break;
   case 'perm':try{Notification.requestPermission().then(()=>render())}catch(e){}break;
   case 'test':toast('Recordatorio de prueba','Así se ve un aviso.');beep();break;
-  case 'add':{const l=b.dataset.l,ord=D[l].length+1;put(l,l==='services'?{id:uid(),name:'Servicio nuevo',desc:'',dur:30,price:200,order:ord}:l==='barbers'?{id:uid(),name:'Barbero nuevo',spec:'',bio:'',color:'#d4a85a',order:ord}:{id:uid(),title:'Nueva estación',text:'',illo:'sillon',order:ord});render();break}
-  case 'rm':{const l=b.dataset.l;if(l!=='gallery'&&allAppts().some(x=>(l==='services'?x.serviceId:x.barberId)===id&&ACTIVE.includes(x.status))){toast('No se puede quitar','Tiene citas próximas asignadas.');return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}del(l,id);render();break}
+  case 'copyWa':{const t=welcomeMsg();try{navigator.clipboard.writeText(t).then(()=>toast('Copiado','Pégalo en WhatsApp Business.'),()=>toast('No se pudo copiar','Mantén presionado el texto para copiarlo.'))}catch(e){}break}
+  case 'add':{const l=b.dataset.l,ord=D[l].length+1;put(l,l==='products'?{id:uid(),name:'Producto nuevo',desc:'',price:150,order:ord}:l==='services'?{id:uid(),name:'Servicio nuevo',desc:'',dur:30,price:200,order:ord}:l==='barbers'?{id:uid(),name:'Barbero nuevo',spec:'',bio:'',color:'#d4a85a',order:ord}:{id:uid(),title:'Nueva estación',text:'',illo:'sillon',order:ord});render();break}
+  case 'rm':{const l=b.dataset.l;if((l==='services'||l==='barbers')&&allAppts().some(x=>(l==='services'?x.serviceId:x.barberId)===id&&ACTIVE.includes(x.status))){toast('No se puede quitar','Tiene citas próximas asignadas.');return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}del(l,id);render();break}
   case 'unphoto':{const l=b.dataset.l,x=D[l].find(y=>y.id===id);put(l,{...x,photo:''});render();break}
   case 'dsPreset':dsSet(d=>{d.theme={...d.theme,preset:b.dataset.v,accent:''}});break;
   case 'dsAccent':dsSet(d=>{d.theme={...d.theme,accent:b.dataset.v}});break;
@@ -867,7 +931,7 @@ document.addEventListener('click',async e=>{
   case 'dsUnset':{const k=b.dataset.v;D.cfg[k]='';if(st.draft)st.draft[k]='';await saveCfg();render();break}
   case 'dsSave':dsSave();break;
   case 'dsDiscard':dsDiscard();break;
-  case 'export':{const data=JSON.stringify({cfg:D.cfg,barbers:D.barbers,services:D.services,gallery:D.gallery,clients:D.clients,appts:D.appts,bookings:D.bookings},null,2);await saveFile('barberia-respaldo-'+today()+'.json',data,'application/json');break}
+  case 'export':{const data=JSON.stringify({cfg:D.cfg,barbers:D.barbers,services:D.services,gallery:D.gallery,products:D.products,clients:D.clients,appts:D.appts,bookings:D.bookings},null,2);await saveFile('barberia-respaldo-'+today()+'.json',data,'application/json');break}
   case 'wipe':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar citas, reservas y clientes? Pulsa otra vez';return}b.disabled=true;b.textContent='Borrando…';
     for(const a of D.appts.slice())await del('appts',a.id);for(const c of D.clients.slice())await del('clients',c.id);for(const u of Object.keys(D.bookings))await saveBookings(u,[]);
     for(const x of D.busy.slice()){D.busy=D.busy.filter(y=>y.id!==x.id);if(store)try{await store.collection('busy').doc(x.id).delete()}catch(e){}}
@@ -881,6 +945,7 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='dsColor'){render();return}
   if(t.dataset.sec){const k=t.dataset.sec,v=t.checked;dsSet(d=>{d.sections={...DEF.sections,...(d.sections||{}),[k]:v}});return}
+  if(t.id==='waUrl'){D.cfg.siteUrl=t.value.trim();saveCfg();render();toast('Enlace guardado','Ya aparece en los mensajes.');return}
   if(t.id==='fBarber'){st.barber=t.value;render()}
   else if(t.id==='aClient'){$('#nw1').hidden=$('#nw2').hidden=!!t.value}
   else if(t.dataset.up){const f=t.files[0];const lab=t.closest('label');if(lab&&lab.firstChild)lab.firstChild.textContent='Subiendo…';
@@ -888,7 +953,7 @@ document.addEventListener('change',async e=>{const t=e.target;
     catch(err){toast('No se subió la imagen',err&&err.code==='not_granted'?'Solo los editores pueden subir imágenes.':'Usa una imagen JPG o PNG de menos de 20 MB.')}render()}
   else if(t.dataset.l&&t.dataset.f){const x=D[t.dataset.l].find(y=>y.id===t.dataset.id);if(!x)return;put(t.dataset.l,{...x,[t.dataset.f]:t.type==='number'?Number(t.value):t.value});if(t.tagName==='SELECT')render()}
   else if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d.cfg&&!d.appts)throw 0;$('#sMsg').innerHTML='<p class="msg">Importando…</p>';
-    if(d.cfg){D.cfg={...clone(DEF),...d.cfg,theme:{...DEF.theme,...(d.cfg.theme||{})},sections:{...DEF.sections,...(d.cfg.sections||{})}};await saveCfg();applyTheme(D.cfg)}for(const l of ['barbers','services','gallery','clients','appts'])for(const x of(d[l]||[]))if(x&&x.id){await put(l,x);if(l==='appts')await syncBusy(x)}
+    if(d.cfg){D.cfg={...clone(DEF),...d.cfg,theme:{...DEF.theme,...(d.cfg.theme||{})},sections:{...DEF.sections,...(d.cfg.sections||{})}};await saveCfg();applyTheme(D.cfg)}for(const l of ['barbers','services','gallery','products','clients','appts'])for(const x of(d[l]||[]))if(x&&x.id){await put(l,x);if(l==='appts')await syncBusy(x)}
     toast('Importado','Respaldo cargado.');render()}catch(err){$('#sMsg').innerHTML='<p class="msg err">El archivo no es un respaldo válido.</p>'}}});
 document.addEventListener('submit',async e=>{
   if(e.target.id==='bkForm'){e.preventDefault();saveBkData();return}

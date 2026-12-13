@@ -32,25 +32,44 @@ Sitio web y sistema de citas para una barbería, con diseño moderno y personali
 - **Barberos:** retrato, especialidad, biografía, Instagram y «Reservar con…».
 - **Recorrido:** carrusel por la barbería, con fotos reales o ilustraciones.
 - **Ubicación:** dirección, botón «Cómo llegar» (Google Maps), horario semanal y redes sociales.
-- **Reserva paso a paso:** barbero (tarjeta a pantalla completa que se desliza, con su nombre en grande) → servicio (el elegido muestra su foto) → día y hora (los ocupados aparecen tachados) → datos → confirmar (tarjeta con la hora en grande). Barra de progreso, avance automático y botones para agregar la cita a Google Calendar o a Apple/Outlook (.ics). Al terminar, el cliente envía a la barbería una confirmación por WhatsApp con emojis y todos los datos. La primera línea dice «NUEVA CITA» y si es cliente nuevo, para verlo desde la lista de chats. Después puede comprar un producto, ver cómo llegar o seguir viendo la página.
+- **Reserva paso a paso:** barbero (tarjeta a pantalla completa que se desliza, con su nombre en grande) → servicio (el elegido muestra su foto) → día y hora (los ocupados aparecen tachados) → datos → confirmar (tarjeta con la hora en grande). Barra de progreso, avance automático y botones para agregar la cita a Google Calendar o a Apple/Outlook (.ics). Al terminar, el cliente envía a la barbería una confirmación por WhatsApp con emojis y todos los datos. Las dos primeras líneas («📅 Nueva cita: lun 14 dic · 10:30 a. m.» y «🆕 Cliente nuevo · Andrés · Corte clásico») se leen desde la lista de chats sin abrir el mensaje. Después puede comprar un producto, ver cómo llegar o seguir viendo la página.
 
 ## Panel de administración (enlace «Panel»)
 
 - **Agenda:** por día y por barbero, con huecos libres, ocupación y cobros. Junta las citas del panel con las reservas en línea.
 - **Nueva cita**, **Clientes** (historial, visitas, gasto) y **Alertas** (reservas nuevas, citas sin confirmar o sin cerrar, choques de horario, clientes que no vuelven).
 - **Servicios, Barberos y Recorrido:** se editan y se suben fotos (también una foto por servicio).
-- **WhatsApp:** enlace público, menú de bienvenida listo para pegar en WhatsApp Business, y vista previa de la confirmación de cita y del recordatorio.
+- **WhatsApp:** enlace público, menú de bienvenida listo para pegar en WhatsApp Business, y vista previa de los mensajes: la confirmación que llega del cliente, la confirmación que tú respondes (con dirección y mapa) y el recordatorio (responde SÍ o CAMBIAR). En la Agenda, el botón «Mensaje» deja elegir Confirmación o Recordatorio.
 - **Productos:** nombre, descripción, precio y foto.
 - **Diseño:** nombre y frase de la barbería, siete temas (Noir, Grafito, Medianoche, Burdeos, Naranja, Marfil y Blanco), color de acento, cuatro tipografías, esquinas, logo, foto de portada y qué secciones se muestran. Los cambios se ven al instante en una vista previa y solo se publican al pulsar «Guardar diseño».
 - **Contenido:** nombre, frase, historia, puntos fuertes, dirección, redes y horario por día.
-- **Datos:** exportar e importar respaldos, y borrar citas y clientes.
+- **Datos:** exportar e importar respaldos (incluye finanzas y equipo), y borrar citas y clientes.
+- **Finanzas** (solo cuenta maestra): por día, semana o mes. Ingresos (servicios completados más ventas de productos, propinas y otros), comisiones de cada barbero, egresos por categoría (arriendo, servicios, insumos, publicidad, mantenimiento, impuestos, adelantos, otros) y utilidad. Tabla por barbero con lo que hay que pagarle y lo que queda para la barbería, gráfica de ingresos por día y lista de movimientos.
+- **Equipo** (solo cuenta maestra): elegir con qué barbero atiende el dueño, permitir o no que los barberos vean las citas de los demás, generar un código de acceso para cada barbero y enviarlo por WhatsApp, desvincular cuentas y «Ver su panel» para revisar lo que ve cada uno.
+- **Mi resumen:** citas atendidas, lo generado, su comisión y sus próximas citas.
+
+## Cuentas del equipo: 1 maestra y 4 de barbero
+
+| Cuenta | Qué ve y qué puede hacer |
+|---|---|
+| Maestra (dueño, también atiende) | Todo: agenda completa, finanzas, equipo, servicios, productos, diseño, contenido y datos. No cobra comisión. |
+| Barbero | Agenda, Nueva cita, Mi resumen, Clientes y Alertas. Solo confirma, completa o edita sus propias citas. Las de los demás las ve en solo lectura y sin teléfonos, o no las ve si el dueño lo apaga en Equipo. |
+
+**Cómo se configura**
+1. El dueño abre el Panel y pulsa «Soy el dueño: usar esta cuenta como maestra». Solo se hace una vez.
+2. En **Barberos**, agrega a cada barbero con su % de comisión (50 % por defecto).
+3. Comparte la página con el correo de cada barbero y acceso de **Editor**.
+4. En **Equipo**, «Generar código de acceso» y «Enviar por WhatsApp».
+5. El barbero abre el Panel, escribe su código y queda vinculado a su agenda.
+
+Los permisos se aplican dentro de la app: un Editor de Claude tiene acceso técnico a toda la base. Para separar las cuentas también en el servidor, usa la versión con Supabase de `PUBLICAR.md`.
 
 ## Accesos (menú Compartir de la página publicada)
 
 | Quién | Nivel | Qué puede hacer |
 |---|---|---|
 | Clientes | Colaborador | Ver el sitio, reservar y cancelar sus propias citas. |
-| Equipo | Editor | Todo lo anterior, más el panel y subir fotos. |
+| Barberos y dueño | Editor | Todo lo anterior, más el panel. Lo que ve cada uno depende de su cuenta (maestra o barbero). |
 | Solo consulta | Lector | Ver el sitio, sin reservar. |
 
 Cada cliente solo ve sus propias citas y su perfil. La agenda completa y la lista de clientes solo las ven el dueño y los editores.

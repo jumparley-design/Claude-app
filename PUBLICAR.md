@@ -42,7 +42,8 @@ Para que el panel vea todas las reservas en vivo, los horarios ocupados se bloqu
 1. Crear un proyecto gratis en supabase.com y entregar la URL del proyecto y la «anon key». Son públicas; la clave secreta no se comparte.
 2. Se adapta la capa de datos de la app (hoy usa la base de Claude) a Supabase. El diseño y las pantallas no cambian.
 3. Se sube a Netlify con tu dominio.
-4. Más adelante, el bot de WhatsApp: con la API oficial, el menú de 3 opciones aparece como botones y la confirmación de cita llega sola, sin que el cliente toque «Enviar».
+4. Cuentas del equipo con seguridad del servidor: con las reglas de Supabase (row level security) cada barbero solo puede leer sus citas y su resumen, y solo la cuenta maestra puede leer finanzas y equipo, aunque alguien abra la consola del navegador.
+5. Más adelante, el bot de WhatsApp: con la API oficial, el menú de 3 opciones aparece como botones y la confirmación de cita llega sola, sin que el cliente toque «Enviar».
 
 ## Mientras tanto: el menú en tu WhatsApp Business
 

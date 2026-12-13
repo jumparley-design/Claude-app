@@ -257,7 +257,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .side{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 @media(min-width:1000px){.side{flex-direction:column;position:sticky;top:90px;align-self:start;overflow:visible}}
 .side button{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--soft);font:500 15px var(--ft),sans-serif;padding:10px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;text-align:left}
+.side button{flex:none}
 .side button svg{width:18px;height:18px;flex:none}
+@media(max-width:999px){.side{margin:0 calc(-1 * max(5vw,16px));padding:2px max(5vw,16px) 6px;scrollbar-width:none;scroll-snap-type:x proximity}.side::-webkit-scrollbar{display:none}.side button{border:1px solid var(--line);border-radius:999px;padding:8px 14px;scroll-snap-align:start}.side button[aria-current=true]{border-color:var(--accent)}}
+.wz-foot .btn,.acct,.top .nav a{flex:none}
 .side button:hover{background:var(--surface2);color:var(--ink)}
 .side button[aria-current=true]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .side .badge{background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:auto}
@@ -326,6 +329,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .prev .pv h1{font-size:34px}
 .savebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 14px 40px rgb(0 0 0/.35);font-size:15px;font-weight:500;max-width:calc(100vw - 24px)}
 .savebar .btn.ghost{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+body:has(#savebar:not([hidden])) main{padding-bottom:170px}
 @media(max-width:820px){.savebar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.savebar span{display:none}}
 .status{font-size:13px;color:var(--soft);display:inline-flex;align-items:center;gap:6px}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--k,var(--soft))}
@@ -745,6 +749,7 @@ function pRecorrido(){return `<section class="box"><div class="row"><h3 style="m
 function pDiseno(){const c=st.draft||D.cfg;const t=themeOf(c);const P=PRESETS[t.preset];const acc=t.accent||P.accent;const logo=imgSrc(c.logo),hero=imgSrc(c.heroPhoto);const S2=c.sections||DEF.sections;
   const svc=sortBy(D.services,'order')[0];
   return `<div class="studio"><div style="display:grid;gap:18px;align-content:start">
+  <section class="box"><h3>Nombre</h3><div class="f2"><label>Nombre de la barbería<input id="dsShop" value="${esc(c.shop)}" maxlength="60"></label><label>Frase<input id="dsSlogan" value="${esc(c.slogan)}" maxlength="90"></label></div></section>
   <section class="box"><h3>Tema</h3><div class="presets">${Object.entries(PRESETS).map(([k,p])=>`<button class="pre" data-act="dsPreset" data-v="${k}" aria-pressed="${t.preset===k}"><div class="sw" style="background:${p.bg}"><i style="background:${p.surface2}"></i><i style="background:${p.ink}"></i><i style="background:${k===t.preset?acc:p.accent}"></i></div><span>${p.n}${p.dark?'':' · claro'}</span></button>`).join('')}</div></section>
   <section class="box"><h3>Color de acento</h3><div class="swatches">${['',...ACCENTS].map(v=>`<button class="swb" data-act="dsAccent" data-v="${v}" aria-pressed="${(t.accent||'')===v}" style="background:${v||P.accent}" title="${v?v:'Color del tema'}" aria-label="${v?'Acento '+v:'Color del tema'}"></button>`).join('')}<label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="color" id="dsColor" value="${esc(acc)}" style="width:56px"> Otro</label></div></section>
   <section class="box"><h3>Tipografía</h3><div class="seg">${Object.entries(FONTS).map(([k,f])=>`<button data-act="dsFont" data-v="${k}" aria-pressed="${t.font===k}" style="font-family:'${f.d}';${f.tt==='uppercase'?'text-transform:uppercase;font-size:16px':''}">${f.n}</button>`).join('')}</div>
@@ -753,8 +758,8 @@ function pDiseno(){const c=st.draft||D.cfg;const t=themeOf(c);const P=PRESETS[t.
     <div class="thumb" style="width:120px;aspect-ratio:1">${hero?`<img src="${esc(hero)}" alt="">`:heroArt()}</div><div style="display:grid;gap:6px">${photoBtn('cfg','','heroPhoto','Foto de portada')}${hero?'<button class="btn ghost sm" data-act="dsUnset" data-v="heroPhoto">Usar ilustración</button>':''}</div></div><p class="note">El logo y la portada se guardan al subirlos.</p></section>
   <section class="box"><h3>Secciones visibles</h3>${[['experiencia','La experiencia'],['servicios','Servicios'],['barberos','Barberos'],['recorrido','Recorrido'],['ubicacion','Ubicación y horario']].map(([k,l])=>`<label class="toggle">${l}<input type="checkbox" data-sec="${k}" ${S2[k]!==false?'checked':''}></label>`).join('')}</section></div>
   <aside class="prev" aria-label="Vista previa"><div class="bar2"><i></i><i></i><i></i></div><div class="pv">
-    <div class="brand"><span class="logo">${logo?`<img src="${esc(logo)}" alt="">`:esc(initials(c.shop))}</span><span>${esc(c.shop)}</span></div>
-    <span class="kicker" style="justify-self:start;margin:0">Vista previa en vivo</span><h1>${esc(c.shop)}</h1><p style="margin:0;color:var(--accent);font-weight:500">${esc(c.slogan)}</p>
+    <div class="brand"><span class="logo">${logo?`<img src="${esc(logo)}" alt="">`:esc(initials(c.shop))}</span><span data-pv="shop">${esc(c.shop)}</span></div>
+    <span class="kicker" style="justify-self:start;margin:0">Vista previa en vivo</span><h1 data-pv="shop">${esc(c.shop)}</h1><p style="margin:0;color:var(--accent);font-weight:500" data-pv="slogan">${esc(c.slogan)}</p>
     <div class="row"><span class="btn">Reservar cita</span><span class="btn ghost">Ver servicios</span></div>
     ${svc?`<div class="card svc"><div class="body"><div><h3>${esc(svc.name)}</h3><p>${esc(svc.desc||'')}</p></div><span class="price">${money(svc.price)}</span></div><div class="foot"><span class="chip">${Number(svc.dur)} min</span><span class="sp"></span><span class="btn sm">Reservar</span></div></div>`:''}
     <div class="row"><span class="sel">10:00</span><span class="sel" style="background:var(--accent);color:var(--on-accent);border-color:var(--accent)">10:30</span><span class="sel">11:00</span></div></div></aside></div>`}
@@ -775,7 +780,8 @@ function pDatos(){return `<div class="grid"><section class="box"><h3>Almacenamie
 function render(){renderChrome();const y=scrollY;const tx=$('#tour')?$('#tour').scrollLeft:0;
   $('#app').innerHTML=st.view==='panel'?panelHTML():st.view==='cuenta'?cuentaHTML():siteHTML();
   if(st.view==='site'){scrollTo(0,y);const t=$('#tour');if(t)t.scrollLeft=tx}
-  $('#savebar').hidden=!(st.draft&&st.view==='panel'&&st.tab==='diseno')}
+  $('#savebar').hidden=!(st.draft&&st.view==='panel'&&st.tab==='diseno');
+  const sb=document.querySelector('.side [aria-current=true]');if(sb&&innerWidth<1000){const sd=sb.parentElement;sd.scrollLeft=sb.offsetLeft-sd.clientWidth/2+sb.clientWidth/2}}
 function route(){const h=location.hash.slice(1);st.menu=false;
   if(h==='reservar'){if(st.view!=='site'){st.view='site';render()}if(!bk.open)wizOpen();return}
   if(bk.open)wizClose();
@@ -791,7 +797,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(bk.open&&!$('#dlg').open)
 /* estudio de diseño */
 function dsSet(fn){if(!st.draft)st.draft=clone(D.cfg);fn(st.draft);st.draft.theme={...DEF.theme,...(st.draft.theme||{})};applyTheme(st.draft);render()}
 function dsDiscard(){st.draft=null;applyTheme(D.cfg);render()}
-async function dsSave(){if(!st.draft)return;D.cfg=st.draft;st.draft=null;await saveCfg();applyTheme(D.cfg);render();toast('Diseño guardado','Todos los visitantes ya ven el nuevo estilo.')}
+async function dsSave(){if(!st.draft)return;st.draft.shop=String(st.draft.shop||'').trim()||'Mi Barbería';st.draft.slogan=String(st.draft.slogan||'').trim();D.cfg=st.draft;st.draft=null;await saveCfg();applyTheme(D.cfg);render();toast('Diseño guardado','Todos los visitantes ya ven el nuevo estilo.')}
 
 function openDialog(html,onSubmit){const d=$('#dlg');d.innerHTML=html;const f=d.querySelector('form');
   if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=e.submitter&&e.submitter.value;if(v==='cancel'){d.close();return}if(!onSubmit||onSubmit(f,v)!==false)d.close()});d.showModal()}
@@ -869,6 +875,7 @@ document.addEventListener('click',async e=>{
   }
 });
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='dsShop'||t.id==='dsSlogan'){if(!st.draft)st.draft=clone(D.cfg);const k=t.id==='dsShop'?'shop':'slogan';st.draft[k]=k==='shop'?(t.value.trim()?t.value:''):t.value;document.querySelectorAll('[data-pv='+k+']').forEach(e=>e.textContent=t.value);$('#savebar').hidden=false}
   if(t.id==='dsColor'){if(!st.draft)st.draft=clone(D.cfg);st.draft.theme={...DEF.theme,...st.draft.theme,accent:t.value};applyTheme(st.draft);$('#savebar').hidden=false}
   if(t.id==='cSearch'){st.q=t.value;const p=t.selectionStart;render();const s=$('#cSearch');s.focus();s.setSelectionRange(p,p)}});
 document.addEventListener('change',async e=>{const t=e.target;

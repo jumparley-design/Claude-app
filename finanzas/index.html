@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis finanzas</title>
 <meta name="claude:search" content="App personal de finanzas para registrar ingresos, gastos y pendientes tocando un micrófono o en pasos simples con un teclado numérico, con aviso de confirmación. Tiene panel con gráficas por mes y categoría, cuentas, deudas, gastos fijos, presupuestos, metas, tareas de pareja y proyección de libertad financiera. Parecida a un registro de gastos o control de presupuesto.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#151311">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -200,6 +206,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{te
   <h2>Casa y empresa</h2>
   <div class="tiles" id="amb"></div>
   <div class="row" style="margin-top:18px"><button class="ink" id="repBtn" type="button">Ver informe del mes</button><button id="csv" type="button">Exportar a Excel (CSV)</button></div>
+  <div class="card" id="backupBox" hidden style="margin-top:14px"><h3>Copia de seguridad</h3><p class="note" style="margin:6px 0 12px">En esta versión tus datos viven solo en este celular. Descarga una copia cada semana y guárdala en tu correo o en la nube.</p><div class="row"><button class="ink" id="bkOut" type="button">Descargar copia</button><button id="bkIn" type="button">Restaurar copia</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div></div>
 </section>
 
 <!-- PLAN -->
@@ -790,8 +797,20 @@ $('#csv').addEventListener('click', async () => {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const rows = [['Fecha','Tipo','Monto','Categoría','Casa o empresa','Cuenta','Nota','Registró'].map(q).join(',')].concat([...S.movs].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map(m => [m.fecha, m.tipo, Math.round(+m.monto || 0), m.cat, m.ambito, cuentaName(m.cuenta), m.nota, m.por || ''].map(q).join(',')));
   const data = '﻿' + rows.join('\r\n');
-  if (!dl) { warn('La descarga no está disponible en esta vista.'); return; }
+  if (!dl) { if (local) { saveFile('mis-finanzas-' + today() + '.csv', data, 'text/csv'); return; } warn('La descarga no está disponible en esta vista.'); return; }
   try { await dl.save({filename: 'mis-finanzas-' + today() + '.csv', data}); push('Archivo listo', S.movs.length + ' movimientos exportados'); } catch (err) { if (!err || err.code !== 'dismissed') warn('No se pudo descargar el archivo.'); }
+});
+
+// ================= copia de seguridad (versión instalada) =================
+function saveFile(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); push('Archivo listo', name); }
+$('#bkOut').addEventListener('click', () => saveFile('copia-finanzas-' + today() + '.json', JSON.stringify({app: 'mis-finanzas', v: 2, ...S, cfg, budgets, review}), 'application/json'));
+$('#bkIn').addEventListener('click', () => { $('#bkFile').value = ''; $('#bkFile').click(); });
+$('#bkFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try { const o = JSON.parse(await f.text()); if (!o || o.app !== 'mis-finanzas') throw 0;
+    if (!confirm('Esto reemplaza los datos de este celular por los de la copia. ¿Seguir?')) return;
+    COLS.forEach(c => S[c] = Array.isArray(o[c]) ? o[c] : []); cfg = {...cfg, ...(o.cfg || {})}; budgets = o.budgets || {}; review = o.review || review; saveLocal(); render(); push('Copia restaurada', S.movs.length + ' movimientos'); }
+  catch (err) { warn('Ese archivo no es una copia de Mis finanzas.'); }
 });
 
 // ================= informe del mes =================
@@ -868,7 +887,7 @@ addEventListener('hashchange', route);
 // ================= arranque =================
 render(); route();
 (async () => {
-  if (!window.claude || !claude.use) { local = true; loadLocal(); render(); warn('Abre esta app desde claude.ai para guardar en la nube. Por ahora se guarda solo en este equipo.'); $('#aiCard').style.display = 'none'; return; }
+  if (!window.claude || !claude.use) { local = true; loadLocal(); render(); $('#aiCard').style.display = 'none'; $('#backupBox').hidden = false; if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); return; }
   claude.use('dictation').then(d => { dict = d; setupDict(); }).catch(() => {});
   claude.use('sample').then(async s => { sample = s; if (!s) { $('#aiCard').style.display = 'none'; return; } try { const l = await s.limits(); $('#photoBtn').hidden = !(l && l.images); } catch (e) {} }).catch(() => { $('#aiCard').style.display = 'none'; });
   claude.use('downloads').then(x => { dl = x; if (!x) $('#csv').hidden = true; }).catch(() => { $('#csv').hidden = true; });

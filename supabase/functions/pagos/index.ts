@@ -26,6 +26,14 @@ async function servicePrice(id?: string) {
   const { data } = await sb.from("docs").select("data").eq("col", "services").eq("id", id).maybeSingle();
   return Math.round(Number(data?.data?.price) || 0);
 }
+async function extrasPrice(ex?: { id?: string; qty?: number }[]) {
+  if (!Array.isArray(ex) || !ex.length) return 0;
+  const ids = ex.map((x) => String(x.id || "")).filter(Boolean);
+  const { data } = await sb.from("docs").select("id,data").eq("col", "products").in("id", ids);
+  const pr: Record<string, number> = {};
+  for (const r of data || []) pr[r.id] = Math.round(Number(r.data?.price) || 0);
+  return ex.reduce((t, x) => t + (pr[String(x.id)] || 0) * Math.max(1, Math.min(9, Math.round(Number(x.qty) || 1))), 0);
+}
 // la referencia es "<idCita>_<marca>"; buscamos el documento del cliente que tiene esa cita
 async function findItem(itemId: string) {
   const { data } = await sb.from("docs").select("id,data").eq("col", "bookings");
@@ -44,7 +52,7 @@ async function checkout(uid: string, id: string) {
   const { data: row } = await sb.from("docs").select("data").eq("col", "bookings").eq("id", uid).maybeSingle();
   const it = (row?.data?.items || []).find((x: { id: string }) => x.id === id);
   if (!it || !ACTIVE.includes(it.status) || it.pay !== "online" || it.dep?.status !== "pendiente") return json({ ok: false, error: "no_pendiente" }, 400);
-  const price = await servicePrice(it.serviceId) || Math.round(Number(it.price) || 0);
+  const price = (await servicePrice(it.serviceId) || Math.round(Number(it.price) || 0)) + await extrasPrice(it.extras);
   if (price < 1000) return json({ ok: false, error: "precio" }, 400);
   const cents = price * 100, ref = `${id}_${Date.now().toString(36)}`;
   const sig = await sha256(`${ref}${cents}COP${secret}`);
@@ -60,7 +68,7 @@ async function apply(tx: Tx) {
   const it = f.items[f.i];
   if (it.pay !== "online") return "no_online";
   if (it.dep?.status === "recibido") return "ya_pagada";
-  const price = await servicePrice(it.serviceId) || Math.round(Number(it.price) || 0);
+  const price = (await servicePrice(it.serviceId) || Math.round(Number(it.price) || 0)) + await extrasPrice(it.extras);
   if (tx.currency !== "COP" || Number(tx.amount_in_cents) !== price * 100) return "monto_distinto";
   let next;
   if (tx.status === "APPROVED") next = { ...it, dep: { ...it.dep, amount: price, status: "recibido", txid: tx.id, method: tx.payment_method_type || "", at: new Date().toISOString() }, status: it.status === "pendiente" ? "confirmada" : it.status };

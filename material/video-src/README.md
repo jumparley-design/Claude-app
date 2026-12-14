@@ -7,3 +7,6 @@
    - `ffmpeg -i silent.mp4 -i sfx.wav -c:v copy -c:a aac reel.mp4`
 
 Textos y estilo: `stage.html`. Guion (orden, tiempos y subtítulos): `cap.js`.
+
+## Video 2: del QR a la silla
+`node cap2.js && ./build.sh reel-qr-whatsapp.mp4` (escenario `stage2.html`, chat `wa.html`).

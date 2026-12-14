@@ -1,0 +1,47 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden;font-family:-apple-system,"Helvetica Neue",Manrope,sans-serif;background:#0b141a;color:#e9edef}
+.top{position:absolute;top:0;left:0;right:0;height:104px;padding:50px 12px 0;background:#1f2c34;display:flex;align-items:center;gap:10px;z-index:3}
+.top .bk{font-size:28px;color:#e9edef;width:20px}
+.top img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff}
+.top .n{flex:1;min-width:0}.top b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top small{font-size:12.5px;color:#8696a0}
+.top .ic{font-size:19px;color:#e9edef;letter-spacing:14px}
+.chat{position:absolute;top:104px;bottom:72px;left:0;right:0;overflow:hidden;padding:10px 10px 8px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;
+ background:#0b141a radial-gradient(circle at 20% 30%,rgba(255,255,255,.025) 2px,transparent 3px) 0 0/34px 34px}
+.day{align-self:center;background:#182229;color:#8696a0;font-size:12px;padding:5px 11px;border-radius:8px;margin:4px 0 6px}
+.enc{align-self:center;background:#182229;color:#ffd279;font-size:11.5px;padding:7px 12px;border-radius:8px;text-align:center;max-width:300px;line-height:1.35;margin-bottom:6px}
+.m{max-width:82%;padding:6px 8px 18px 9px;border-radius:9px;font-size:14.6px;line-height:1.33;position:relative;white-space:pre-wrap;word-wrap:break-word;animation:in .28s cubic-bezier(.2,1.2,.3,1) both;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.m.o{align-self:flex-end;background:#005c4b;border-top-right-radius:2px}
+.m.i{align-self:flex-start;background:#202c33;border-top-left-radius:2px}
+.m .t{position:absolute;right:7px;bottom:3px;font-size:11px;color:rgba(233,237,239,.6)}
+.m.o .t::after{content:" ✓✓";color:#53bdeb;letter-spacing:-3px}
+.m a{color:#53bdeb;text-decoration:underline}
+.m .auto{display:block;font-size:11px;color:#8696a0;margin-bottom:3px}
+.typing{align-self:flex-start;background:#202c33;border-radius:9px;padding:12px 14px;display:flex;gap:4px;animation:in .2s both}
+.typing i{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25;transform:translateY(-3px)}}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.bar{position:absolute;bottom:0;left:0;right:0;height:72px;padding:8px 8px 22px;display:flex;align-items:center;gap:6px;background:#0b141a}
+.inp{flex:1;height:42px;border-radius:21px;background:#2a3942;display:flex;align-items:center;padding:0 14px;font-size:15.5px;color:#e9edef;gap:10px}
+.inp .ph{color:#8696a0}
+.send{width:44px;height:44px;border-radius:50%;background:#00a884;display:grid;place-items:center;font-size:19px;color:#0b141a}
+.link{display:block;background:#1d282f;border-radius:6px;padding:7px 9px;margin:4px 0;font-size:12.5px;color:#8696a0}
+.link b{display:block;color:#e9edef;font-size:13.5px}
+</style></head><body>
+<div class="top"><span class="bk">‹</span><img id="av" src="logo.jpg"><div class="n"><b id="nm">The Brothers hub barber</b><small id="st">Cuenta de empresa</small></div><span class="ic">📹📞</span></div>
+<div class="chat" id="chat"><span class="day">HOY</span><span class="enc">🔒 Los mensajes y las llamadas están cifrados de extremo a extremo.</span></div>
+<div class="bar"><div class="inp" id="inp"><span>😊</span><span class="ph" id="ph">Mensaje</span></div><div class="send">➤</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a>$1</a>').replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g,'$1<i>$2</i>');
+const now=()=>{const d=new Date();let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');const ap=h>=12?'p. m.':'a. m.';h=h%12||12;return h+':'+m+' '+ap};
+window.W={
+ reset(name,img,status){$('#nm').textContent=name;$('#av').src=img;$('#st').textContent=status||'Cuenta de empresa';$('#chat').innerHTML='<span class="day">HOY</span>';$('#ph').textContent='Mensaje';$('#ph').className='ph'},
+ type(t){$('#ph').textContent=t;$('#ph').className=''},
+ msg(side,t,o={}){const e=document.createElement('div');e.className='m '+side;e.innerHTML=(o.auto?'<span class="auto">🤖 Respuesta automática</span>':'')+fmt(t)+(o.card?`<span class="link"><b>${o.card}</b>thebrothershub.pages.dev</span>`:'')+`<span class="t">${now()}</span>`;const ty=$('#chat .typing');if(ty)ty.remove();$('#chat').appendChild(e);if(side==='o'){$('#ph').textContent='Mensaje';$('#ph').className='ph'}return e},
+ typing(){const e=document.createElement('div');e.className='typing';e.innerHTML='<i></i><i></i><i></i>';$('#chat').appendChild(e)},
+ linkPos(){const a=[...document.querySelectorAll('.m a')].find(x=>/reservar/.test(x.textContent));if(!a)return null;const r=a.getBoundingClientRect();a.style.background='rgba(83,189,235,.25)';return[r.x+r.width/2,r.y+r.height/2]},
+ sendPos(){const r=$('.send').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]}
+};
+</script></body></html>

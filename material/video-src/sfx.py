@@ -36,8 +36,14 @@ def cash():
     for f in [2093,2637,3136]:
         b=bell(f,1.2,3.5)*.32;o[s:s+len(b)]+=b
     return o
-LIB={'whoosh':(whoosh,.7),'boom':(boom,1.0),'pop':(pop,.55),'tap':(tap,.45),'ping':(ping,.75),'success':(success,.7),'ticks':(ticks,.6),'cash':(cash,.9)}
-t=json.load(open('timeline.json'));t0=t['frames'][0];dur=float(open('dur.txt').read())
+def beep():
+    t=T(.09);return np.sin(2*np.pi*1850*t)*env(len(t),.002,25)*.8
+def send():
+    t=T(.16);f=500+1400*t/.16;return np.sin(2*np.pi*np.cumsum(f)/R)*np.sin(np.pi*t/.16)*.55
+def recv():
+    o=np.zeros(int(R*.6));a=bell(880,.4,9)*.5;b=bell(1320,.45,8)*.5;o[:len(a)]+=a;s=int(R*.09);o[s:s+len(b)]+=b;return o
+LIB={'beep':(beep,.7),'send':(send,.6),'recv':(recv,.8),'whoosh':(whoosh,.7),'boom':(boom,1.0),'pop':(pop,.55),'tap':(tap,.45),'ping':(ping,.75),'success':(success,.7),'ticks':(ticks,.6),'cash':(cash,.9)}
+t=json.load(open(__import__('sys').argv[1] if len(__import__('sys').argv)>1 else 'timeline.json'));t0=t['frames'][0];dur=float(open('dur.txt').read())
 mix=np.zeros(int(R*(dur+1.5)))
 for ts,n in t['events']:
     f,g=LIB[n];x=f()*g;s=int(R*max(0,ts-t0));e=min(len(mix),s+len(x));mix[s:e]+=x[:e-s]

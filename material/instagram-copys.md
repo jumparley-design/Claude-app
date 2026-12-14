@@ -6,6 +6,8 @@
 > Tus clientes reservan solos por WhatsApp
 > 👇 Escríbenos «APP» y te la mostramos
 
+**Portadas:** carpeta `portadas/` (p01…p10, mismo orden). Al subir el reel toca «Editar portada» → «Agregar desde la galería».
+
 **Cómo publicar**
 - Día 1: sube 3 reels seguidos (10 · Antes y después, 1 · Demo, 2 · Del QR a la silla) para que el perfil no se vea vacío.
 - Después: 1 reel al día, a las 7:00 p. m. (hora en que los barberos ya cerraron y miran el celular).
@@ -53,7 +55,7 @@ Escríbenos «APP» y te la montamos con tu marca 💈
 ---
 
 ## 3 · Reserva (reels/01-reserva.mp4)
-**Texto de portada:** Reservar un corte en 15 segundos
+**Texto de portada:** Reservar un corte en 30 segundos
 
 **Copy:**
 Tu cliente no quiere llamar. Quiere tocar y listo ⏱️
@@ -83,7 +85,7 @@ Comenta 🔔 si quieres escuchar ese sonido en tu barbería.
 ---
 
 ## 5 · Bebidas (reels/03-bebidas.mp4)
-**Texto de portada:** Vende más en cada cita 🍹
+**Texto de portada:** Vende más en cada cita
 
 **Copy:**
 El corte cuesta lo mismo. Pero el ticket sube 📈
@@ -101,7 +103,7 @@ Escríbenos «APP» 📩
 ---
 
 ## 6 · Comisiones (reels/04-comisiones.mp4)
-**Texto de portada:** Las cuentas claras con tus barberos
+**Texto de portada:** Cuentas claras con tus barberos
 
 **Copy:**
 ¿Cuánto le toca a cada barbero hoy? La app ya lo sabe 💰

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>barbero.io · La app para tu barbería</title>
+<meta name="description" content="Tus clientes reservan solos por WhatsApp. Agenda por barbero, pagos por Nequi o Bre-B, venta de bebidas y productos y cuentas claras. Con tu nombre y tu marca.">
+<meta name="theme-color" content="#141414">
+<meta property="og:title" content="barbero.io · La app para tu barbería">
+<meta property="og:description" content="Reservas por WhatsApp, agenda por barbero y cuentas claras. Con tu marca.">
+<meta property="og:image" content="https://barbero-io.pages.dev/media/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="media/av.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141414;--bg2:#1d1c1a;--line:#2e2c28;--ink:#F5EFE3;--soft:#bdb4a5;--gold:#E3A33B;--gold2:#f0b955;--r:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+.in{width:min(1120px,100% - 32px);margin-inline:auto}
+h1,h2,h3{font-stretch:78%;font-weight:900;text-transform:uppercase;line-height:.95;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(46px,10.5vw,96px)}
+h2{font-size:clamp(36px,7vw,64px)}
+h3{font-size:26px;line-height:1}
+em{font-style:normal;color:var(--gold)}
+.lede{color:var(--soft);font-size:clamp(17px,2.4vw,20px);max-width:36ch;margin:18px 0 0}
+.kick{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border:1.5px solid var(--gold);border-radius:99px;padding:6px 14px;margin-bottom:18px}
+section{padding-block:72px;scroll-margin-top:64px}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold);color:var(--bg);padding:10px 14px;border-radius:10px;font-weight:800;z-index:10}.skip:focus{left:8px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:#141414e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;text-decoration:none;letter-spacing:-.02em}
+.logo img{width:38px;height:38px}.logo b{color:var(--gold)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:#141414;font:800 18px Archivo,sans-serif;text-decoration:none;padding:17px 26px;border-radius:99px;min-height:56px;border:0;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn svg{width:22px;height:22px;flex:none}
+.btn.sm{font-size:15px;padding:10px 18px;min-height:44px}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid #4a463f}.btn.ghost:hover{border-color:var(--gold);background:none}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.note{font-size:14px;color:var(--soft);margin-top:12px}
+
+/* hero */
+.hero{padding-top:44px;background:radial-gradient(700px 520px at 75% 30%,#3a2a10 0%,transparent 70%)}
+.hero .in{display:grid;gap:44px;align-items:center}
+@media(min-width:900px){.hero .in{grid-template-columns:1.15fr .85fr}}
+.phone{position:relative;width:min(320px,78vw);margin-inline:auto;aspect-ratio:9/16;border-radius:42px;overflow:hidden;border:7px solid #2a2824;box-shadow:0 40px 90px #000a,0 0 0 1.5px #E3A33B44;background:#000}
+.phone video,.phone img{width:100%;height:100%;object-fit:cover}
+.tilt{transform:rotate(3deg)}
+.sound{position:absolute;right:12px;bottom:12px;background:#141414cc;color:var(--ink);border:1px solid #fff3;border-radius:99px;font:700 13px Archivo;padding:8px 12px;cursor:pointer}
+
+/* before/after */
+.ba{display:grid;gap:28px;margin-top:40px}
+@media(min-width:760px){.ba{grid-template-columns:1fr 1fr}}
+.bac{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center}
+.bac img{width:100%;height:auto;border-radius:16px;aspect-ratio:420/780;object-fit:cover}
+.bac h3{margin-bottom:12px}.bac.now h3{color:var(--gold)}
+.bac ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--soft)}
+.bac li::before{content:"✕ ";color:#e06a5a;font-weight:800}.bac.now li::before{content:"✓ ";color:var(--gold)}
+
+/* steps */
+.how .in{display:grid;gap:44px;align-items:center}
+@media(min-width:900px){.how .in{grid-template-columns:.85fr 1.15fr}.how .txt{order:2}}
+.steps{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#141414;font-weight:900;font-size:22px}
+.steps b{display:block;font-size:19px}.steps span{color:var(--soft)}
+
+/* features */
+.feats{display:grid;gap:18px;margin-top:40px}
+@media(min-width:640px){.feats{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.feats{grid-template-columns:repeat(3,1fr)}}
+.feat{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.feat .shot{height:260px;overflow:hidden;background:#0c0c0c;display:flex;justify-content:center;padding-top:22px}
+.feat .shot img{width:210px;max-width:none;border-radius:22px 22px 0 0;border:5px solid #2a2824;border-bottom:0;object-fit:cover;object-position:top;height:300px}
+.feat .t{padding:22px 22px 26px}.feat h3{font-size:24px}.feat p{margin:10px 0 0;color:var(--soft)}
+
+/* example */
+.ex{background:linear-gradient(180deg,transparent,#1d1a14 30%,#1d1a14 70%,transparent)}
+.ex .in{display:grid;gap:36px;align-items:center}
+@media(min-width:900px){.ex .in{grid-template-columns:1.1fr .9fr}}
+.duo{display:flex;justify-content:center}
+.duo img{width:min(200px,42vw);border-radius:28px;border:6px solid #2a2824;box-shadow:0 30px 60px #0009}
+.duo img+img{margin-left:-40px;margin-top:50px;transform:rotate(5deg)}
+.duo img:first-child{transform:rotate(-4deg)}
+
+/* brand */
+.brandb{display:grid;gap:12px;margin-top:30px}
+@media(min-width:640px){.brandb{grid-template-columns:repeat(3,1fr)}}
+.bb{border:1px solid var(--line);border-radius:18px;padding:20px}.bb b{display:block;font-size:19px;margin-bottom:4px}.bb span{color:var(--soft);font-size:15px}
+
+/* faq */
+.faq{display:grid;gap:12px;margin-top:36px;max-width:780px}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:0 22px}
+summary{cursor:pointer;list-style:none;font-weight:800;font-size:19px;padding:20px 32px 20px 0;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:0;top:14px;font-size:30px;color:var(--gold);font-weight:500}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 20px;color:var(--soft)}
+
+/* final */
+.final{text-align:center;padding-bottom:110px}
+.final img.av{width:132px;height:132px;margin:0 auto 26px}
+.final .lede{margin-inline:auto}
+.final .ctas{justify-content:center}
+footer{border-top:1px solid var(--line);padding:26px 0 100px;color:var(--soft);font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+footer a{color:var(--soft)}
+
+/* sticky mobile cta */
+.stick{position:fixed;left:12px;right:12px;bottom:12px;z-index:6;display:flex;justify-content:center;transition:transform .3s,opacity .3s}
+.stick .btn{width:100%;max-width:440px;box-shadow:0 12px 34px #000b}
+.stick.hide{transform:translateY(140%);opacity:0;pointer-events:none}
+@media(min-width:900px){.stick{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="nav"><div class="in">
+  <a class="logo" href="#top" aria-label="barbero.io, inicio"><img src="media/av.png" alt="" width="38" height="38"><span>barbero<b>.io</b></span></a>
+  <a class="btn sm js-cta" href="https://ig.me/m/barbero.io">Escríbenos</a>
+</div></header>
+
+<main id="main">
+<section class="hero" id="top"><div class="in">
+  <div>
+    <span class="kick">La app para tu barbería</span>
+    <h1>Que tus clientes <em>reserven solos</em></h1>
+    <p class="lede">Reservas por WhatsApp, agenda de cada barbero y las cuentas del día en el celular. Con el nombre y la marca de tu barbería.</p>
+    <div class="ctas">
+      <a class="btn js-cta" href="https://ig.me/m/barbero.io"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>Escríbenos «APP»</a>
+      <a class="btn ghost" href="#como">Ver cómo funciona</a>
+    </div>
+    <p class="note">Te respondemos y te mostramos cómo quedaría con tu marca.</p>
+  </div>
+  <div class="phone tilt">
+    <video id="vdemo" src="media/demo.mp4" poster="media/demo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Video: así funciona la app en una barbería"></video>
+  </div>
+</div></section>
+
+<section id="antes"><div class="in">
+  <span class="kick">Antes y ahora</span>
+  <h2>Se acabó el <em>cuaderno</em></h2>
+  <div class="ba">
+    <div class="bac"><img src="media/antes.jpg" alt="Cuaderno de citas tachado y desordenado" loading="lazy" width="420" height="780"><div><h3>Antes</h3><ul><li>Citas en un cuaderno</li><li>Chats que se pierden</li><li>Clientes que no llegan</li><li>Cuentas a mano al cierre</li></ul></div></div>
+    <div class="bac now"><img src="media/ahora.jpg" alt="Agenda del día en la app, ordenada por barbero" loading="lazy" width="420" height="780"><div><h3>Ahora</h3><ul><li>El cliente reserva solo</li><li>Cada barbero ve su agenda</li><li>Pagan antes por Nequi o Bre-B</li><li>Las ventas se suman solas</li></ul></div></div>
+  </div>
+</div></section>
+
+<section class="how" id="como"><div class="in">
+  <div class="txt">
+    <span class="kick">Cómo funciona</span>
+    <h2>Del QR a la silla <em>en 1 minuto</em></h2>
+    <ol class="steps">
+      <li><div><b>Escanea el QR</b><span>Del espejo o del afiche de tu barbería.</span></div></li>
+      <li><div><b>Saluda por WhatsApp</b><span>Le llega la respuesta automática con el enlace.</span></div></li>
+      <li><div><b>Reserva en 30 segundos</b><span>Elige barbero, corte y hora. No descarga nada.</span></div></li>
+      <li><div><b>Al barbero le llega la cita</b><span>Confirmada, con nombre, hora y lo que pidió.</span></div></li>
+    </ol>
+  </div>
+  <div class="phone">
+    <video src="media/qr.mp4" poster="media/qr.jpg" muted loop playsinline preload="none" class="js-lazyvid" aria-label="Video: del QR a la reserva por WhatsApp"></video>
+  </div>
+</div></section>
+
+<section id="funciones"><div class="in">
+  <span class="kick">Lo que trae</span>
+  <h2>Todo tu negocio <em>en el celular</em></h2>
+  <div class="feats">
+    <article class="feat"><div class="shot"><img src="media/reserva.jpg" alt="Paso para elegir barbero con su foto" loading="lazy"></div><div class="t"><h3>Reservas en 30 s</h3><p>El cliente elige su barbero, el corte y la hora sin llamar ni esperar respuesta.</p></div></article>
+    <article class="feat"><div class="shot"><img src="media/sillas.jpg" alt="Agenda con citas de varios barberos" loading="lazy"></div><div class="t"><h3>Agenda por silla</h3><p>Cada barbero ve sus citas en su celular. Tú ves todas las sillas en una pantalla, sin cruces.</p></div></article>
+    <article class="feat"><div class="shot"><img src="media/pago.jpg" alt="Pantalla de pago con Nequi y botón para copiar el número" loading="lazy"></div><div class="t"><h3>Pagos por Nequi o Bre-B</h3><p>Que paguen al reservar o en efectivo al terminar. Tú decides. Menos citas que no llegan.</p></div></article>
+    <article class="feat"><div class="shot"><img src="media/bebidas.jpg" alt="Lista de bebidas y productos para agregar a la cita" loading="lazy"></div><div class="t"><h3>Vende más en cada cita</h3><p>Al reservar le ofrece una bebida o un producto para el cabello. Cuando llega, ya está listo.</p></div></article>
+    <article class="feat"><div class="shot"><img src="media/comisiones.jpg" alt="Resumen de citas, servicios y comisión de cada barbero" loading="lazy"></div><div class="t"><h3>Comisiones claras</h3><p>Cada corte queda registrado y la comisión de cada barbero se calcula sola.</p></div></article>
+    <article class="feat"><div class="shot"><img src="media/espejo.jpg" alt="Sticker con código QR que dice Reserva aquí" loading="lazy"></div><div class="t"><h3>QR para el espejo</h3><p>El cliente deja su próxima cita reservada antes de irse. Te damos el sticker y el afiche.</p></div></article>
+  </div>
+</div></section>
+
+<section class="ex" id="ejemplo"><div class="in">
+  <div>
+    <span class="kick">Ejemplo real</span>
+    <h2>Mira una barbería <em>que ya la usa</em></h2>
+    <p class="lede">The Brothers hub barber, en el barrio Buenos Aires de Medellín, recibe sus reservas con la app. Entra y prueba cómo reserva un cliente.</p>
+    <div class="ctas"><a class="btn ghost" href="https://thebrothershub.pages.dev" target="_blank" rel="noopener">Abrir la app de ejemplo ↗</a></div>
+  </div>
+  <div class="duo"><img src="media/llegan.jpg" alt="Notificación de cita nueva en la agenda" loading="lazy"><img src="media/bebidas.jpg" alt="" loading="lazy"></div>
+</div></section>
+
+<section id="marca"><div class="in">
+  <span class="kick">Con tu marca</span>
+  <h2>Tu barbería, <em>tu app</em></h2>
+  <div class="brandb">
+    <div class="bb"><b>Tu nombre y tu logo</b><span>Tus colores, tus fotos y tu dirección.</span></div>
+    <div class="bb"><b>Tus barberos y precios</b><span>Cada uno con su foto, su horario y sus servicios.</span></div>
+    <div class="bb"><b>Tu WhatsApp</b><span>Las reservas y los avisos salen con tu número.</span></div>
+  </div>
+</div></section>
+
+<section id="preguntas"><div class="in">
+  <span class="kick">Preguntas</span>
+  <h2>Lo que más <em>nos preguntan</em></h2>
+  <div class="faq">
+    <details><summary>¿Necesito computador?</summary><p>No. Todo funciona en el celular: la agenda, los pagos y las cuentas. Si tienes computador, también la puedes abrir ahí.</p></details>
+    <details><summary>¿Mis clientes tienen que descargar algo?</summary><p>No. Reservan desde un enlace que les llega por WhatsApp o desde el QR. Se abre en el navegador del celular.</p></details>
+    <details><summary>¿Puedo ponerle mi logo y mis colores?</summary><p>Sí. La app queda con el nombre, el logo, los colores, los barberos y los precios de tu barbería.</p></details>
+    <details><summary>¿Sirve si tengo una sola silla?</summary><p>Sí. Funciona para un barbero solo o para varias sillas, cada una con su propia agenda.</p></details>
+    <details><summary>¿Cuánto cuesta?</summary><p>Depende de cuántas sillas tengas. Escríbenos «APP» y te contamos el plan para tu barbería.</p></details>
+  </div>
+</div></section>
+
+<section class="final" id="contacto"><div class="in">
+  <img class="av" src="media/av.png" alt="" width="132" height="132">
+  <h2>¿La quieres para <em>tu barbería</em>?</h2>
+  <p class="lede">Escríbenos «APP» y te mostramos cómo quedaría con tu nombre, tus barberos y tus precios.</p>
+  <div class="ctas"><a class="btn js-cta" href="https://ig.me/m/barbero.io"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>Escríbenos «APP»</a></div>
+</div></section>
+</main>
+
+<footer><div class="in"><span>© barbero.io · Hecho en Medellín</span><a href="https://instagram.com/barbero.io" target="_blank" rel="noopener">Instagram @barbero.io</a></div></footer>
+
+<div class="stick hide" id="stick"><a class="btn js-cta" href="https://ig.me/m/barbero.io">Escríbenos «APP»</a></div>
+
+<script>
+// Contacto: cuando haya número de WhatsApp de barbero.io, ponerlo aquí (ej. '573001234567') y todos los botones irán a WhatsApp.
+const WA='';
+if(WA)document.querySelectorAll('.js-cta').forEach(a=>{a.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hola, quiero la APP para mi barbería');a.target='_blank';a.rel='noopener'});
+else document.querySelectorAll('.js-cta').forEach(a=>{a.target='_blank';a.rel='noopener'});
+// Botón fijo en celular: aparece después del inicio y se esconde en el cierre
+const stick=document.getElementById('stick'),hero=document.getElementById('top'),fin=document.getElementById('contacto');
+const vis={hero:true,fin:false};
+const io=new IntersectionObserver(es=>{es.forEach(e=>{vis[e.target===hero?'hero':'fin']=e.isIntersecting});stick.classList.toggle('hide',vis.hero||vis.fin)},{threshold:0});
+io.observe(hero);io.observe(fin);
+// Videos: el segundo arranca solo al verse; ninguno se reproduce si la persona pidió menos movimiento
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(calm)document.getElementById('vdemo').removeAttribute('autoplay'),document.getElementById('vdemo').pause();
+const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&!calm){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{threshold:.35});
+document.querySelectorAll('video').forEach(v=>vio.observe(v));
+</script>
+</body>
+</html>

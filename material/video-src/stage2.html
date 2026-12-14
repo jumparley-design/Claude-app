@@ -43,6 +43,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0a08;font-fam
 .outro .cta{margin-top:20px;background:#e9b04a;color:#140f08;font:900 60px Archivo;font-stretch:80%;text-transform:uppercase;padding:26px 60px;border-radius:999px;animation:pulse 1s ease-in-out infinite}
 .outro.on h2{animation:up .55s cubic-bezier(.2,1.2,.3,1) both}.outro.on p{animation:up .55s .15s both}.outro.on .cta{animation:up .55s .3s both,pulse 1s 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
+.outro .brand{font:900 64px Archivo;font-stretch:85%;color:#f7f1e7;letter-spacing:.01em;margin-top:6px}.outro.on .brand{animation:up .55s .45s both}.foot b{color:#e9b04a;font-weight:800}
 .foot{position:absolute;bottom:52px;left:0;right:0;text-align:center;font:700 30px Manrope;color:#b8ab98;letter-spacing:.04em}
 .cam{position:absolute;inset:0;background:#000;transition:opacity .45s;overflow:hidden;z-index:5}
 .mirror{position:absolute;inset:-30px;background:url(portada.jpg) center/cover;filter:blur(7px) brightness(.55) saturate(1.1);transform:scale(1.15);animation:drift 6s ease-in-out infinite alternate}
@@ -66,9 +67,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0a08;font-fam
 <div class="phone hidden" id="phone"><iframe id="fb" src="http://127.0.0.1:8780/#panel" style="opacity:0"></iframe><iframe id="fa" src="http://localhost:8780/#reservar" style="opacity:0"></iframe><iframe id="fc" src="http://localhost:8780/wa.html" style="opacity:0"></iframe>
 <div id="cam" class="cam"><div class="mirror"></div><div class="stk"><b>RESERVA <em>AQUÍ</em></b><img src="qr-wa.png"><span>Escríbenos por WhatsApp</span></div><div class="vf" id="vf"><i></i><i></i><i></i><i></i></div><div class="pill" id="pill"><span class="g">✆</span><div><b>Abrir en WhatsApp</b><small>wa.me/573242993702</small></div></div><div class="camui"><span>FOTO</span><b>QR</b><span>VIDEO</span></div></div></div>
 <div class="notifs" id="notifs"></div>
-<div class="foot">💈 THE BROTHERS HUB BARBER</div>
+<div class="foot"><b>💈 barbero.io</b> · la app para tu barbería</div>
 <div class="hook" id="hook" style="display:none"><div class="strip"><img src="b1.jpg"><img src="b2.jpg" style="animation-delay:.08s"><img src="b3.jpg" style="animation-delay:.16s"><img src="b4.jpg" style="animation-delay:.24s"></div><h1>La app que maneja <em>toda mi barbería</em> 💈</h1></div>
-<div class="outro" id="outro"><h2>¿La quieres para <em>tu barbería</em>?</h2><p>Reservas · Agenda · Finanzas · Tienda</p><div class="cta">Escríbeme 👇</div></div>
+<div class="outro" id="outro"><h2>¿La quieres para <em>tu barbería</em>?</h2><p>Reservas · Agenda · Finanzas · Tienda</p><div class="cta">Escríbenos 👇</div><div class="brand">@barbero.io</div></div>
 <script>
 const $=s=>document.querySelector(s);
 window.S={

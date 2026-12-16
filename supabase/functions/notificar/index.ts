@@ -222,6 +222,16 @@ async function seed(db: Db) {
   return keys.length;
 }
 
+// Nueva solicitud de demo desde la página de barbero.io: aviso a las cuentas de la plataforma (una sola vez)
+async function onDemo(db: Db, id: number) {
+  const { data: d } = await sb.from("demos").select("name,shop,city,chairs").eq("id", id).maybeSingle();
+  if (!d || !(await claim(db, "demo|" + id))) return 0;
+  const { data: admins } = await sb.from("platform_admins").select("uid");
+  const uids = (admins || []).map((a: { uid: string }) => a.uid);
+  const extra = [d.city, d.chairs ? d.chairs + (d.chairs === "1" ? " silla" : " sillas") : ""].filter(Boolean).join(" · ");
+  return await send(db, uids, { title: "Nueva demo: " + d.shop, body: d.name + (extra ? " · " + extra : ""), tag: "demo-" + id, url: "https://barbero-io.pages.dev/plataforma#demos" });
+}
+
 Deno.serve(async (req) => {
   const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, authorization, apikey", "Content-Type": "application/json" };
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -232,6 +242,7 @@ Deno.serve(async (req) => {
     const db = await dbFor(shop);
     if (b.task === "tick") sent = await tick();
     else if (b.task === "seed") sent = await seed(db);
+    else if (b.task === "demo" && Number.isInteger(b.id)) sent = await onDemo(db, b.id);
     else if (b.task === "test" && b.uid && await claim(db, `test|${b.uid}|${Math.floor(Date.now() / 60000)}`)) sent = await send(db, [String(b.uid)], { title: "Notificaciones activadas", body: "Así te avisaremos de tus citas.", tag: "test" });
     else if ((b.col === "bookings" || b.col === "appts") && b.id) sent = await onDoc(db, b.col, String(b.id));
     return new Response(JSON.stringify({ ok: true, sent }), { headers: cors });

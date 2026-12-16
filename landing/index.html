@@ -115,6 +115,34 @@ footer{border-top:1px solid var(--line);padding:26px 0 100px;color:var(--soft);f
 footer .in{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
 footer a{color:var(--soft)}
 
+/* pedir demo */
+dialog.demo{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:0;width:min(480px,100% - 24px);max-height:calc(100dvh - 24px)}
+dialog.demo::backdrop{background:#000c;backdrop-filter:blur(4px)}
+.demo .dh{display:flex;align-items:start;gap:12px;padding:24px 24px 0}
+.demo .dh h3{font-size:30px;flex:1}
+.demo .x{background:none;border:1.5px solid #4a463f;color:var(--ink);width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;flex:none}
+.demo form{display:grid;gap:14px;padding:18px 24px 24px}
+.demo p.sub{color:var(--soft);margin:8px 24px 0;font-size:16px}
+.demo label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.demo label small{font-weight:400;color:var(--soft)}
+.demo input{font:400 17px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;width:100%}
+.demo input:focus{border-color:var(--gold);outline:none}
+.demo .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.demo fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.demo legend{font-weight:700;font-size:15px;margin-bottom:6px}
+.demo .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.demo .seg input{position:absolute;opacity:0;width:1px;height:1px}
+.demo .seg span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer}
+.demo .seg input:checked+span{border-color:var(--gold);background:#E3A33B22;color:var(--gold2)}
+.demo .seg input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
+.demo .err{color:#f0a093;font-size:15px;margin:0}
+.demo .ok{padding:8px 24px 28px;text-align:center}
+.demo .ok img{width:96px;height:96px;margin:6px auto 16px}
+.demo .ok h3{font-size:34px}
+.demo .ok p{color:var(--soft);margin:12px 0 0}
+.demo .btn{width:100%}
+@media(max-width:420px){.demo .two{grid-template-columns:1fr}}
+
 /* sticky mobile cta */
 .stick{position:fixed;left:12px;right:12px;bottom:12px;z-index:6;display:flex;justify-content:center;transition:transform .3s,opacity .3s}
 .stick .btn{width:100%;max-width:440px;box-shadow:0 12px 34px #000b}
@@ -128,7 +156,7 @@ footer a{color:var(--soft)}
 
 <header class="nav"><div class="in">
   <a class="logo" href="#top" aria-label="barbero.io, inicio"><img src="media/av.png" alt="" width="38" height="38"><span>barbero<b>.io</b></span></a>
-  <a class="btn sm js-cta" href="https://ig.me/m/barbero.io">Escríbenos</a>
+  <button class="btn sm js-demo" type="button">Pedir demo</button>
 </div></header>
 
 <main id="main">
@@ -138,10 +166,10 @@ footer a{color:var(--soft)}
     <h1>Que tus clientes <em>reserven solos</em></h1>
     <p class="lede">Reservas por WhatsApp, agenda de cada barbero y las cuentas del día en el celular. Con el nombre y la marca de tu barbería.</p>
     <div class="ctas">
-      <a class="btn js-cta" href="https://ig.me/m/barbero.io"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>Escríbenos «APP»</a>
+      <button class="btn js-demo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Pedir demo gratis</button>
       <a class="btn ghost" href="#como">Ver cómo funciona</a>
     </div>
-    <p class="note">Te respondemos y te mostramos cómo quedaría con tu marca.</p>
+    <p class="note">Te mostramos en 15 minutos cómo quedaría con tu nombre y tus precios. Sin compromiso.</p>
   </div>
   <div class="phone tilt">
     <video id="vdemo" src="media/demo.mp4" poster="media/demo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Video: así funciona la app en una barbería"></video>
@@ -214,23 +242,66 @@ footer a{color:var(--soft)}
     <details><summary>¿Mis clientes tienen que descargar algo?</summary><p>No. Reservan desde un enlace que les llega por WhatsApp o desde el QR. Se abre en el navegador del celular.</p></details>
     <details><summary>¿Puedo ponerle mi logo y mis colores?</summary><p>Sí. La app queda con el nombre, el logo, los colores, los barberos y los precios de tu barbería.</p></details>
     <details><summary>¿Sirve si tengo una sola silla?</summary><p>Sí. Funciona para un barbero solo o para varias sillas, cada una con su propia agenda.</p></details>
-    <details><summary>¿Cuánto cuesta?</summary><p>Depende de cuántas sillas tengas. Escríbenos «APP» y te contamos el plan para tu barbería.</p></details>
+    <details><summary>¿Cuánto cuesta?</summary><p>Depende de cuántas sillas tengas. Pide una demo y te contamos el plan para tu barbería.</p></details>
   </div>
 </div></section>
 
 <section class="final" id="contacto"><div class="in">
   <img class="av" src="media/av.png" alt="" width="132" height="132">
   <h2>¿La quieres para <em>tu barbería</em>?</h2>
-  <p class="lede">Escríbenos «APP» y te mostramos cómo quedaría con tu nombre, tus barberos y tus precios.</p>
-  <div class="ctas"><a class="btn js-cta" href="https://ig.me/m/barbero.io"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>Escríbenos «APP»</a></div>
+  <p class="lede">Pide una demo y te mostramos cómo quedaría con tu nombre, tus barberos y tus precios.</p>
+  <div class="ctas"><button class="btn js-demo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Pedir demo gratis</button></div>
+  <p class="note">¿Prefieres escribir? <a class="js-cta" href="https://ig.me/m/barbero.io">Escríbenos por Instagram</a></p>
 </div></section>
 </main>
 
 <footer><div class="in"><span>© barbero.io · Hecho en Medellín</span><a href="https://instagram.com/barbero.io" target="_blank" rel="noopener">Instagram @barbero.io</a></div></footer>
 
-<div class="stick hide" id="stick"><a class="btn js-cta" href="https://ig.me/m/barbero.io">Escríbenos «APP»</a></div>
+<div class="stick hide" id="stick"><button class="btn js-demo" type="button">Pedir demo gratis</button></div>
+
+<dialog class="demo" id="demo" aria-labelledby="demoT">
+  <div id="demoForm">
+    <div class="dh"><h3 id="demoT">Pide tu demo</h3><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="sub">Te escribimos por WhatsApp y te mostramos la app con tu barbería.</p>
+    <form novalidate>
+      <label>Tu nombre<input name="name" autocomplete="name" required maxlength="60"></label>
+      <label>Nombre de la barbería<input name="shop" required maxlength="80"></label>
+      <div class="two"><label>WhatsApp<input name="phone" inputmode="tel" autocomplete="tel" required placeholder="300 123 4567"></label><label>Ciudad o barrio<input name="city" maxlength="60" autocomplete="address-level2"></label></div>
+      <fieldset><legend>¿Cuántas sillas tienes?</legend><div class="seg">
+        <label><input type="radio" name="chairs" value="1"><span>1</span></label><label><input type="radio" name="chairs" value="2-3"><span>2–3</span></label><label><input type="radio" name="chairs" value="4-6"><span>4–6</span></label><label><input type="radio" name="chairs" value="7+"><span>7+</span></label>
+      </div></fieldset>
+      <p class="err" id="demoErr" role="alert" hidden></p>
+      <button class="btn" type="submit">Pedir demo</button>
+    </form>
+  </div>
+  <div class="ok" id="demoOk" hidden>
+    <img src="media/av.png" alt="" width="96" height="96">
+    <h3>¡Listo!</h3>
+    <p>Te escribimos por WhatsApp muy pronto para mostrarte la demo.</p>
+    <div class="ctas" style="justify-content:center"><button class="btn ghost" type="button" data-close>Cerrar</button></div>
+  </div>
+</dialog>
 
 <script>
+// Pedir demo: la solicitud queda en la plataforma (barbero-io.pages.dev/plataforma) y avisa al celular
+const SB={url:'https://fhbsqeekowrmkefaxsuw.supabase.co',key:'sb_publishable_8P5CBeLpOQtrQ3C9C3iQTg_ERLCzP7Z'};
+const dlg=document.getElementById('demo'),fm=dlg.querySelector('form'),derr=document.getElementById('demoErr');
+const openDemo=()=>{document.getElementById('demoForm').hidden=false;document.getElementById('demoOk').hidden=true;derr.hidden=true;dlg.showModal();fm.name.focus()};
+document.querySelectorAll('.js-demo').forEach(b=>b.addEventListener('click',openDemo));
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
+if(location.hash==='#demo')openDemo();
+fm.addEventListener('input',()=>{derr.hidden=true});
+fm.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(fm),v=k=>String(f.get(k)||'').trim();
+  let ph=v('phone').replace(/\D/g,'');if(ph.length===10)ph='57'+ph;
+  const bad=m=>{derr.textContent=m;derr.hidden=false};
+  if(v('name').length<2)return bad('Escribe tu nombre.');if(v('shop').length<2)return bad('Escribe el nombre de la barbería.');if(!/^[0-9]{12,13}$/.test(ph))return bad('Escribe tu WhatsApp de 10 dígitos.');
+  const btn=fm.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Enviando…';derr.hidden=true;
+  try{const r=await fetch(SB.url+'/rest/v1/demos',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:v('name'),shop:v('shop'),city:v('city'),phone:ph,chairs:v('chairs')})});
+    if(!r.ok){const t=await r.text();if(/demo_repetida/.test(t)){document.getElementById('demoForm').hidden=true;document.getElementById('demoOk').hidden=false;return}throw new Error(t)}
+    fm.reset();document.getElementById('demoForm').hidden=true;document.getElementById('demoOk').hidden=false}
+  catch(x){bad('No se pudo enviar. Escríbenos por Instagram @barbero.io y te respondemos.')}
+  finally{btn.disabled=false;btn.textContent='Pedir demo'}});
+
 // Contacto: cuando haya número de WhatsApp de barbero.io, ponerlo aquí (ej. '573001234567') y todos los botones irán a WhatsApp.
 const WA='';
 if(WA)document.querySelectorAll('.js-cta').forEach(a=>{a.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hola, quiero la APP para mi barbería');a.target='_blank';a.rel='noopener'});

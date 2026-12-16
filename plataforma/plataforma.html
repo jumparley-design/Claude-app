@@ -65,6 +65,13 @@ input,select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);
 .done{border-color:var(--gold);display:grid;gap:10px}
 .center{max-width:420px;margin:12vh auto 0}
 .empty{color:var(--soft);text-align:center;padding:30px}
+.demos{margin-bottom:28px;display:grid;gap:12px}
+.demos .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.drow{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;display:grid;gap:8px}
+.drow.nueva{border-color:var(--gold)}
+.drow .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.chip.nueva{background:rgba(227,163,59,.18);color:var(--gold2)}.chip.cliente{background:rgba(92,197,138,.14);color:var(--ok)}
+.drow select{width:auto;padding:6px 10px;font-size:14px;min-height:36px}
 dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:22px;max-width:420px;width:calc(100% - 32px)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{order:-1}.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -88,7 +95,8 @@ const fmtDate=d=>d?new Date(String(d).length===10?d+'T12:00':d).toLocaleDateStri
 const daysLeft=d=>d?Math.round((new Date(d+'T12:00')-new Date(new Date().toDateString()+' 12:00'))/864e5):null;
 const ago=t=>{if(!t)return 'sin uso';const m=(Date.now()-new Date(t))/6e4;return m<60?'hace '+Math.max(1,m|0)+' min':m<1440?'hace '+(m/60|0)+' h':'hace '+(m/1440|0)+' días'};
 const STATUS={activa:'Activa',prueba:'En prueba',suspendida:'Suspendida'};
-let shops=[],created=null,me=null;
+let shops=[],demos=[],created=null,me=null,showAllDemos=false;
+const DEMO_ST={nueva:'Nueva',contactada:'Contactada',cliente:'Ya es cliente',descartada:'Descartada'};
 
 function ownerMsg(name,id,code){return `💈 ¡Hola! La agenda de *${name}* ya está lista en barbero.io\n\n1️⃣ Abre ${shopUrl(id)}#panel\n2️⃣ Toca *Crear mi cuenta* con tu correo y una clave\n3️⃣ Escribe este código: *${code}*\n\nDesde ahí agregas barberos, servicios y precios. Cualquier duda me escribes 🙌`}
 const waLink=(phone,text)=>'https://wa.me/'+digits(phone)+'?text='+encodeURIComponent(text);
@@ -120,10 +128,22 @@ function createdHTML(){if(!created)return '';const c=created;
     <div>Código de dueño: <span class="code">${esc(c.code)}</span></div>
     <div class="acts">${c.whatsapp?`<a class="btn sm" href="${esc(waLink(c.whatsapp,ownerMsg(c.name,c.id,c.code)))}" target="_blank" rel="noopener">Enviar al dueño por WhatsApp</a>`:`<a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(ownerMsg(c.name,c.id,c.code))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`}<button class="btn ghost sm" data-act="closeDone">Listo</button></div></section>`}
 
+function demoRow(d){const first=String(d.name).split(' ')[0];
+  const msg=`Hola ${first} 👋 Soy de barbero.io. Vi que pediste una demo para *${d.shop}*. ¿Te queda bien que te muestre la app hoy por videollamada o te mando un video corto con tu barbería?`;
+  return `<div class="drow ${d.estado}"><div class="top"><h3>${esc(d.shop)}</h3><span class="chip ${d.estado}">${DEMO_ST[d.estado]}</span><span class="note">${ago(d.created_at)}</span></div>
+    <div class="stats"><span><b>${esc(d.name)}</b></span>${d.city?`<span>${esc(d.city)}</span>`:''}${d.chairs?`<span>${esc(d.chairs)} ${d.chairs==='1'?'silla':'sillas'}</span>`:''}<span>WhatsApp ${esc(d.phone)}</span></div>
+    <div class="acts"><a class="btn sm" href="${esc(waLink(d.phone,msg))}" target="_blank" rel="noopener" data-act="demoWa" data-id="${d.id}">Escribir por WhatsApp</a>
+      <button class="btn ghost sm" data-act="demoShop" data-id="${d.id}">Crear su barbería</button>
+      <label class="sr" style="display:inline-grid"><span class="note" style="position:absolute;left:-9999px">Estado</span><select data-demo="${d.id}" aria-label="Estado de la demo">${Object.entries(DEMO_ST).map(([k,v])=>`<option value="${k}" ${k===d.estado?'selected':''}>${v}</option>`).join('')}</select></label></div></div>`}
+function demosHTML(){const open=demos.filter(d=>d.estado==='nueva'||d.estado==='contactada');const list=showAllDemos?demos:open;
+  return `<section class="demos" id="demos"><div class="head"><h2>Demos pedidas</h2><span class="chip nueva">${(n=>n===1?'1 nueva':n+' nuevas')(demos.filter(d=>d.estado==='nueva').length)}</span><span class="sp"></span>${demos.length>open.length?`<button class="btn ghost sm" data-act="demoAll">${showAllDemos?'Ver solo pendientes':'Ver todas ('+demos.length+')'}</button>`:''}</div>
+    ${list.map(demoRow).join('')||'<p class="note">Cuando alguien pida una demo en la página, aparece aquí y te llega un aviso al celular.</p>'}</section>`}
+
 function mainHTML(){const n=st=>shops.filter(s=>s.status===st).length;const citas=shops.reduce((a,s)=>a+s.appts_30d,0);
-  return `<h1>Barberías</h1><p class="lede">Crea barberías, entra a ayudarlas y maneja su estado.</p>
+  return `<h1>Plataforma</h1><p class="lede">Atiende las demos, crea barberías, entra a ayudarlas y maneja su estado.</p>
   <div class="kpis"><div class="kpi"><span>Activas</span><b>${n('activa')}</b></div><div class="kpi"><span>En prueba</span><b>${n('prueba')}</b></div><div class="kpi"><span>Suspendidas</span><b>${n('suspendida')}</b></div><div class="kpi"><span>Citas (30 días)</span><b>${citas}</b></div></div>
-  <div class="layout"><div class="list">${shops.map(shopCard).join('')||'<p class="empty">Todavía no hay barberías.</p>'}</div>
+  ${demosHTML()}
+  <div class="layout"><div class="list"><h2 style="margin-bottom:-4px">Barberías</h2>${shops.map(shopCard).join('')||'<p class="empty">Todavía no hay barberías.</p>'}</div>
   <aside class="side" style="display:grid;gap:16px">${createdHTML()}<section class="box"><h2>Nueva barbería</h2><p class="note" style="margin-top:0">Queda en prueba y el dueño termina de configurarla.</p>
     <form id="newShop" class="form">
       <label>Nombre de la barbería<input id="nName" required maxlength="60" placeholder="Ej. Barbería El Patrón"></label>
@@ -134,14 +154,14 @@ function mainHTML(){const n=st=>shops.filter(s=>s.status===st).length;const cita
       <p class="note" style="margin:-4px 0 0">Copiar trae servicios, productos, horario, reglas y diseño. No copia fotos, clientes, equipo ni pagos.</p>
       <button class="btn" type="submit" id="nBtn">Crear barbería</button><div id="nMsg"></div></form></section></aside></div>`}
 
-async function load(){const{data,error}=await sb.rpc('p_shops');if(error){$('#app').innerHTML=loginHTML(/solo_plataforma/.test(error.message)?'Esta cuenta no tiene acceso a la plataforma.':'No pudimos cargar: '+error.message);return}
+async function load(){const dm=await sb.from('demos').select('*').order('created_at',{ascending:false}).limit(200);demos=dm.data||[];const{data,error}=await sb.rpc('p_shops');if(error){$('#app').innerHTML=loginHTML(/solo_plataforma/.test(error.message)?'Esta cuenta no tiene acceso a la plataforma.':'No pudimos cargar: '+error.message);return}
   shops=data||[];render()}
 function render(){$('#app').innerHTML=mainHTML();$('#who').innerHTML=`<button class="btn ghost sm" data-act="logout">Cerrar sesión</button>`}
 
 async function boot(){const{data:{session}}=await sb.auth.getSession();
   if(!session||session.user.is_anonymous){$('#app').innerHTML=loginHTML();$('#who').innerHTML='';return}
   me=session.user;const{data:ok}=await sb.rpc('is_platform');if(!ok){$('#app').innerHTML=loginHTML('Esta cuenta no tiene acceso a la plataforma. Entra con la cuenta de barbero.io.');return}
-  await load()}
+  await load();if(location.hash==='#demos')setTimeout(()=>$('#demos')&&$('#demos').scrollIntoView(),50)}
 
 function confirmDlg(title,body,okLabel,needText){return new Promise(res=>{const d=$('#dlg');
   d.innerHTML=`<form method="dialog" class="form"><h3>${title}</h3><p class="note" style="margin:0">${body}</p>${needText?`<label>Escribe <b>${esc(needText)}</b> para confirmar<input id="dlgIn" autocomplete="off" autocapitalize="none"></label>`:''}
@@ -156,6 +176,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   switch(b.dataset.act){
     case 'logout':await sb.auth.signOut();location.reload();break;
     case 'closeDone':created=null;render();break;
+    case 'demoAll':showAllDemos=!showAllDemos;render();break;
+    case 'demoWa':{const d=demos.find(x=>x.id==id);if(d&&d.estado==='nueva'){await sb.from('demos').update({estado:'contactada'}).eq('id',d.id);d.estado='contactada';setTimeout(render,300)}break}
+    case 'demoShop':{const d=demos.find(x=>x.id==id);if(!d)return;$('#nName').value=d.shop;$('#nSlug').value=slugify(d.shop);delete $('#nSlug').dataset.touched;$('#nWa').value=d.phone.replace(/^57(?=\d{10}$)/,'');$('#nName').scrollIntoView({behavior:'smooth',block:'center'});$('#nName').focus();break}
     case 'activate':await setShop(id,{status:'activa'});break;
     case 'trial':{const base=s.status==='prueba'&&daysLeft(s.trial_until)>0?new Date(s.trial_until+'T12:00'):new Date();base.setDate(base.getDate()+15);await setShop(id,{status:'prueba',trial_until:base.toISOString().slice(0,10)});break}
     case 'suspend':if(await confirmDlg(`¿Suspender ${esc(s.name)}?`,'Sus clientes verán «Esta agenda está en pausa» y no podrán reservar. El equipo sigue entrando al panel. Puedes reactivarla cuando quieras.','Suspender'))await setShop(id,{status:'suspendida'});break;
@@ -164,6 +187,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
       const{data,error}=await sb.rpc('p_owner_code',{p_shop:id});if(error||!data){alert('No se pudo generar el código.');return}created={id,name:s.name,whatsapp:s.whatsapp,code:data};await load();scrollTo({top:0,behavior:'smooth'});break}
   }});
 
+document.addEventListener('change',async e=>{const id=e.target.dataset&&e.target.dataset.demo;if(!id)return;const{error}=await sb.from('demos').update({estado:e.target.value}).eq('id',id);if(error)alert('No se pudo cambiar.');await load()});
 document.addEventListener('input',e=>{if(e.target.id==='nName'){const sl=$('#nSlug');if(!sl.dataset.touched)sl.value=slugify(e.target.value)}if(e.target.id==='nSlug'){e.target.dataset.touched=1;const p=e.target.selectionStart;e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-');e.target.setSelectionRange(p,p)}});
 
 document.addEventListener('submit',async e=>{if(!['login','newShop'].includes(e.target.id))return;e.preventDefault();

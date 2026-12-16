@@ -16,3 +16,4 @@ select 'thebrothers', col, id, data, owner, updated_at from public.docs;
 update public.sdocs set data = data || jsonb_build_object('reception', coalesce(data->'reception','{}'::jsonb))
  where shop = 'thebrothers' and col = 'team' and id = 'roles';
 alter table public.sdocs enable trigger user;
+update public.shops set live = false where id = 'thebrothers';  -- se pone en true en el paso a producción

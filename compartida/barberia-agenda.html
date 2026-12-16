@@ -573,14 +573,19 @@ const KEY='barberia-v3-local';
 const DEF={shop:'Mi Barbería',slogan:'Tu estilo, a tu hora',about:'',highlights:[],address:'',city:'',maps:'',phone:'',whatsapp:'',instagram:'',facebook:'',tiktok:'',heroPhoto:'',logo:'',
   theme:{preset:'noir',accent:'',font:'barberia',radius:'suave'},sections:{experiencia:true,servicios:true,productos:true,barberos:true,recorrido:true,ubicacion:true},siteUrl:'',
   hours:[{closed:true},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'20:00'},{open:'10:00',close:'21:00'},{open:'09:00',close:'18:00'}]};
-const DEFR={master:'',masterBarber:'',staff:{},admins:{},invites:{},seeAll:true};
+/* plataforma barbero.io: una sola app sirve a muchas barberías; cada una se abre por su enlace (/slug) */
+const PLAT=!!(window.SUPA&&window.SUPA.platform);
+const SHOP=PLAT?String(window.SUPA.shop||(window.SUPA.hosts||{})[location.hostname]||((location.pathname.match(/^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/)||[])[1])||''):'';
+const TBL=PLAT?'sdocs':'docs';
+const DEFR={master:'',masterBarber:'',staff:{},admins:{},reception:{},invites:{},seeAll:true};
 let D={cfg:clone(DEF),barbers:[],services:[],gallery:[],busy:[],appts:[],clients:[],log:[],bookings:{},profiles:{},waits:{},myWait:[],mine:[],profile:null,products:[],finance:[],roles:clone(DEFR)};
 let rolesReady=false;
 let store=null,assets=null,me=null,meInfo={name:'',avatarUrl:''},isAdmin=false,canWrite=true,mode='connecting',pending=false;
 const st={view:'site',tab:'agenda',date:today(),barber:'all',edit:null,q:'',draft:null,menu:false,fin:'mes',finDate:today(),preview:'',barberInit:false};
 const bk={slide:null,open:false,step:0,shown:-1,dir:1,service:null,barber:'any',barberPicked:false,date:null,time:null,slotBarber:null,notes:'',done:null,resched:null,pay:'efectivo',extras:{}};
 const lg={open:false,step:0,name:'',phone:'',barberId:'',prefs:''};
-const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const LSK=k=>PLAT&&SHOP?SHOP+':'+k:k;
+const LS={get(k){try{return localStorage.getItem(LSK(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(LSK(k),v)}catch(e){}},del(k){try{localStorage.removeItem(LSK(k))}catch(e){}}};
 let reminded={};try{reminded=JSON.parse(LS.get('barberia-avisados'))||{}}catch(e){}
 const remKey=a=>a.id+'|'+a.date+'|'+a.time+'|'+a.remind;
 const byId=(list,id)=>D[list].find(x=>x.id===id)||{name:'(eliminado)'};
@@ -591,15 +596,17 @@ const profileOk=()=>!!(D.profile&&D.profile.name&&digits(D.profile.phone).length
 const myName=()=>(D.profile&&D.profile.name)||meInfo.name||'';
 /* roles: cuenta maestra (control total), administrador (el dueño, también barbero) y cuentas de barbero */
 const R=()=>({...DEFR,...(D.roles||{})});
-function realRole(){if(!isAdmin)return 'client';if(!store)return 'master';const r=R();if(r.master&&r.master===me)return 'master';if(r.admins&&r.admins[me])return 'admin';if(r.staff&&r.staff[me])return 'barber';return 'pending'}
+function realRole(){if(!isAdmin)return 'client';if(!store)return 'master';if(PLAT&&D.isPlatform)return 'master';const r=R();if(r.master&&r.master===me)return 'master';if(r.admins&&r.admins[me])return 'admin';if(r.reception&&r.reception[me])return 'recep';if(r.staff&&r.staff[me])return 'barber';return 'pending'}
 function role(){const r=realRole();return (r==='master'||r==='admin')&&st.preview?'barber':r}
 function myBarber(){const r=realRole();if(r==='master')return st.preview||R().masterBarber||'';if(r==='admin')return st.preview||(R().admins||{})[me]||'';if(r==='barber')return (R().staff||{})[me]||'';return ''}
 const isMaster=()=>role()==='master'||role()==='admin';
+/* recepción: agenda de todas las sillas, sin finanzas, precios ni configuración */
+const isDesk=()=>isMaster()||role()==='recep';
 const isRoot=()=>role()==='master';
-const canAct=a=>isMaster()||(!!myBarber()&&a.barberId===myBarber());
-const seeAll=()=>isMaster()||R().seeAll!==false;
+const canAct=a=>isDesk()||(!!myBarber()&&a.barberId===myBarber());
+const seeAll=()=>isDesk()||R().seeAll!==false;
 function visAppts(){const all=allAppts();return seeAll()?all:all.filter(a=>a.barberId===myBarber())}
-const ROLE_N={master:'Cuenta maestra',admin:'Administrador',barber:'Barbero',pending:'Sin vincular',client:'Cliente'};
+const ROLE_N={master:'Cuenta maestra',admin:'Administrador',recep:'Recepción',barber:'Barbero',pending:'Sin vincular',client:'Cliente'};
 async function saveRoles(){if(!store)return saveLocal();try{await store.doc('team/roles').set(D.roles)}catch(e){writeErr(e)}}
 const inviteCode=()=>[...Array(6)].map(()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
 
@@ -616,7 +623,7 @@ const PUSH={on:false,ok:()=>!!(SBC&&window.SUPA&&SUPA.vapid&&'serviceWorker' in 
 let swReg=null;
 const b64u=s=>{const r=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 async function pushInit(){if(!SBC||!('serviceWorker' in navigator))return;try{swReg=await navigator.serviceWorker.register('sw.js');const s=swReg.pushManager&&await swReg.pushManager.getSubscription();PUSH.on=!!s&&Notification.permission==='granted';refresh();if(PUSH.on&&s)SBC.rpc('claim_push',{p_endpoint:s.endpoint,p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)}).then(()=>{},()=>{})}catch(e){}}
-const pushTest=()=>fetch(SUPA.url+'/functions/v1/notificar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'test',uid:me})}).catch(()=>{});
+const pushTest=()=>fetch(SUPA.url+'/functions/v1/notificar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'test',uid:me,shop:SHOP||undefined})}).catch(()=>{});
 async function pushOn(){if(!PUSH.ok()){if(!isAdmin){toast(PUSH.ios()&&!PUSH.standalone()?'Primero instala la app':'Este navegador no recibe avisos',PUSH.ios()&&!PUSH.standalone()?'En Safari toca Compartir › Agregar a pantalla de inicio, abre la app desde el ícono y vuelve a Mis citas.':'Usa Chrome en Android o agrega la cita a tu calendario.');return}st.tab='alertas';if(location.hash!=='#panel')location.hash='panel';else render();return}
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notificaciones bloqueadas','Actívalas en los ajustes del celular para esta app y vuelve a intentarlo.');render();return}
     swReg=swReg||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
@@ -646,7 +653,7 @@ function normSvc(x){const d=fixDur(x.dur),pr=fixPrice(x.price);return Number(x.d
 let svcFixing=false;
 async function autoFixSvc(){if(svcFixing||!isMaster()||!store)return;const l=D.services.filter(x=>x._fix);if(!l.length)return;svcFixing=true;
   try{for(const x of l){const{_fix,...c}=x;await put('services',c)}toast(`Ajustamos ${l.length} ${l.length===1?'servicio':'servicios'}`,l.map(x=>`${x.name}: ${x.dur} min · $${Number(x.price).toLocaleString('es-CO')}`).join(' · ')+'. Revísalos en Servicios.')}catch(e){}svcFixing=false}
-function seoLD(){try{if(!SBC)return;const c=D.cfg,u=siteUrl()||location.origin+'/';const ld={'@context':'https://schema.org','@type':'HairSalon',name:c.shop,description:c.slogan||'',url:u,telephone:c.whatsapp||c.phone||undefined,image:imgSrc(c.heroPhoto)?new URL(imgSrc(c.heroPhoto),location.href).href:undefined,
+function seoLD(){try{if(!SBC)return;const c=D.cfg;if(PLAT&&c.shop)document.title=c.shop+' · Reserva tu cita';const u=siteUrl()||location.origin+'/';const ld={'@context':'https://schema.org','@type':'HairSalon',name:c.shop,description:c.slogan||'',url:u,telephone:c.whatsapp||c.phone||undefined,image:imgSrc(c.heroPhoto)?new URL(imgSrc(c.heroPhoto),location.href).href:undefined,
     address:c.address?{'@type':'PostalAddress',streetAddress:c.address,addressLocality:c.city||'Medellín',addressCountry:'CO'}:undefined,priceRange:'$$',
     openingHoursSpecification:(c.hours||[]).map((h,i)=>h&&!h.closed&&h.open?{'@type':'OpeningHoursSpecification',dayOfWeek:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i],opens:h.open,closes:h.close}:null).filter(Boolean)};
   let el=document.getElementById('ld');if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='ld';document.head.append(el)}el.textContent=JSON.stringify(ld);
@@ -681,15 +688,16 @@ function supaStore(sb){const subs=[],timers={};
   const err=e=>({code:e&&/horario_ocupado/.test(e.message||'')?'taken':e&&(e.code==='42501'||/row-level security|solo_equipo/i.test(e.message||''))?'invalid_argument':'unavailable',message:e&&e.message});
   const snapQ=rows=>({docs:rows.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}});
   const snapD=r=>({exists:!!r,id:r&&r.id,data:()=>r?r.data:undefined,metadata:{fromCache:false}});
-  async function run(x){try{if(x.id){const{data,error}=await sb.from('docs').select('id,data').eq('col',x.col).eq('id',x.id).maybeSingle();if(error)throw error;x.cb(snapD(data))}
-    else{const{data,error}=await sb.from('docs').select('id,data').eq('col',x.col).limit(5000);if(error)throw error;let rows=data||[];if(x.order){const[f,dir]=x.order;rows.sort((a,b)=>String(a.data[f]).localeCompare(String(b.data[f]))*(dir==='desc'?-1:1))}if(x.lim)rows=rows.slice(0,x.lim);x.cb(snapQ(rows))}}
+  const qsel=col=>{let q=sb.from(TBL).select('id,data').eq('col',col);return PLAT?q.eq('shop',SHOP):q};
+  async function run(x){try{if(x.id){const{data,error}=await qsel(x.col).eq('id',x.id).maybeSingle();if(error)throw error;x.cb(snapD(data))}
+    else{const{data,error}=await qsel(x.col).limit(5000);if(error)throw error;let rows=data||[];if(x.order){const[f,dir]=x.order;rows.sort((a,b)=>String(a.data[f]).localeCompare(String(b.data[f]))*(dir==='desc'?-1:1))}if(x.lim)rows=rows.slice(0,x.lim);x.cb(snapQ(rows))}}
     catch(e){x.err&&x.err(err(e))}}
   function touch(col){clearTimeout(timers[col]);timers[col]=setTimeout(()=>subs.filter(x=>x.col===col).forEach(run),120)}
   const sub=x=>{subs.push(x);run(x);return()=>{const i=subs.indexOf(x);if(i>=0)subs.splice(i,1)}};
-  try{sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)touch(c);else[...new Set(subs.map(x=>x.col))].forEach(touch)}).subscribe()}catch(e){}
+  try{sb.channel(TBL+'-'+(SHOP||'all')).on('postgres_changes',{event:'*',schema:'public',table:TBL,...(PLAT?{filter:'shop=eq.'+SHOP}:{})},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)touch(c);else[...new Set(subs.map(x=>x.col))].forEach(touch)}).subscribe()}catch(e){}
   setInterval(()=>{if(!document.hidden)[...new Set(subs.map(x=>x.col))].forEach(touch)},25000);
-  const docRef=(col,id)=>({set:async body=>{const{error}=await sb.from('docs').upsert({col,id,data:body,updated_at:new Date().toISOString()});if(error)throw err(error);touch(col)},
-    delete:async()=>{const{error}=await sb.from('docs').delete().eq('col',col).eq('id',id);if(error)throw err(error);touch(col)},
+  const docRef=(col,id)=>({set:async body=>{const{error}=await sb.from(TBL).upsert({...(PLAT?{shop:SHOP}:{}),col,id,data:body,updated_at:new Date().toISOString()});if(error)throw err(error);touch(col)},
+    delete:async()=>{const{error}=await (PLAT?sb.from(TBL).delete().eq('shop',SHOP):sb.from(TBL).delete()).eq('col',col).eq('id',id);if(error)throw err(error);touch(col)},
     onSnapshot:(cb,e)=>sub({col,id,cb,err:e})});
   const colRef=(col,o={})=>({doc:id=>docRef(col,id),add:b=>docRef(col,Date.now().toString(36)+uid()).set(b),onSnapshot:(cb,e)=>sub({col,cb,err:e,...o}),orderBy:(f,dir)=>colRef(col,{...o,order:[f,dir]}),limit:n=>colRef(col,{...o,lim:n})});
   return{collection:colRef,doc:p=>{const[c,i]=p.split('/');return docRef(c,i)},touch}}
@@ -698,6 +706,8 @@ async function staffAuth(kind,email,pass){const sb=SBC;if(!sb)return 'Sin conexi
   if(r.error){const m=r.error.message||'';return /invalid login/i.test(m)?'Correo o clave incorrectos.':/not confirmed/i.test(m)?'Falta confirmar el correo: abre el enlace que te llegó.':/already registered/i.test(m)?'Ese correo ya tiene cuenta: usa «Entrar».':/password/i.test(m)?'La clave debe tener al menos 6 caracteres.':m}
   if(kind==='signup'&&!r.data.session)return 'Te enviamos un correo: confirma tu cuenta y vuelve a entrar.';
   location.reload();return ''}
+function shopMissing(sh){introEnd&&introEnd();mode='error';const off=sh&&sh.status==='suspendida';document.title=off?'Agenda pausada':'Barbería no encontrada';
+  $('#app').innerHTML=`<section class="band"><div class="in" style="max-width:560px;text-align:center;padding:80px 0"><h2>${off?'Esta agenda está en pausa':'No encontramos esta barbería'}</h2><p class="lede">${off?'La barbería pausó sus reservas en línea por ahora. Escríbeles directamente para agendar.':'Revisa el enlace que te compartieron. Debe verse así: <b>barbero-io.pages.dev/nombre-de-la-barberia</b>.'}</p><p class="note">Agenda hecha con <a href="https://instagram.com/barbero.io" target="_blank" rel="noopener">barbero.io</a></p></div></section>`}
 async function staffLogout(){if(SBC){try{await SBC.auth.signOut()}catch(e){}LS.del('barberia-sesion');location.hash='';location.reload()}}
 
 async function boot(){
@@ -707,9 +717,10 @@ async function boot(){
   let s=null,u=null;try{if(C){[s,u]=await Promise.all([C.use('db'),C.use('user')])}}catch(e){}
   if(!C&&window.SUPA&&window.supabase){SBC=window.supabase.createClient(window.SUPA.url,window.SUPA.key,{auth:{persistSession:true,autoRefreshToken:true}});
     try{let{data:{session}}=await SBC.auth.getSession();if(!session){const r=await SBC.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+      if(PLAT){const{data:sh}=SHOP?await SBC.from('shops').select('id,name,status,trial_until').eq('id',SHOP).maybeSingle():{data:null};if(!sh||(sh.status==='suspendida'&&session.user.is_anonymous)){clearTimeout(timer);shopMissing(sh);return}D.shopInfo=sh}
       me=session.user.id;isAdmin=!session.user.is_anonymous;LS.set('barberia-staff',isAdmin?'1':'0');if(isAdmin&&introEl)introEnd();meInfo={name:'',avatarUrl:'',email:session.user.email||''};canWrite=true}
     catch(e){clearTimeout(timer);mode='error';render();toast('Sin conexión','No pudimos conectar con la agenda. Recarga la página.');return}
-    store=supaStore(SBC);pushInit();payReturn();if(isAdmin)SBC.rpc('has_master').then(r=>{D.hasMaster=!!r.data;refresh()});
+    store=supaStore(SBC);pushInit();payReturn();if(isAdmin){if(PLAT){D.hasMaster=true;SBC.rpc('is_platform').then(r=>{D.isPlatform=!!r.data;refresh()})}else SBC.rpc('has_master').then(r=>{D.hasMaster=!!r.data;refresh()})}
     s=store}
   if(!C&&!SBC){clearTimeout(timer);mode='local';isAdmin=!/^https?:$/.test(location.protocol)||/[?&]admin\b/.test(location.search);me='local';
     try{const l=JSON.parse(LS.get(KEY));if(l&&l.cfg)D={...D,...l,cfg:{...clone(DEF),...l.cfg,theme:{...DEF.theme,...(l.cfg.theme||{})},sections:{...DEF.sections,...(l.cfg.sections||{})}}}}catch(e){}
@@ -919,9 +930,9 @@ const upList=()=>sortBy(D.products,'order').filter(p=>p.upsell!==false&&Number(p
 const shopProds=()=>sortBy(D.products,'order').filter(p=>p.kind!=='bebida');
 function upsellHTML(){const l=upList();if(!l.length)return '';const x=bk.extras||{};
   return `<div class="ups"><div class="ups-h"><b>Agrega a tu cita</b><small>Te lo tenemos listo cuando llegues</small></div><div class="upsg">${l.map(p=>{const q=x[p.id]||0,src=imgSrc(p.photo);return `<div class="upc${q?' on':''}"><span class="upi">${src?`<img src="${esc(src)}" alt="">`:esc(p.emoji||(p.kind==='bebida'?'🥤':'🧴'))}</span><span class="upt"><b>${esc(p.name)}</b><small>${money(p.price)}</small></span>${q?`<span class="upq"><button data-act="bkX" data-id="${esc(p.id)}" data-n="-1" aria-label="Quitar uno">−</button><b>${q}</b><button data-act="bkX" data-id="${esc(p.id)}" data-n="1" aria-label="Agregar otro">+</button></span>`:`<button class="upadd" data-act="bkX" data-id="${esc(p.id)}" data-n="1" aria-label="Agregar ${esc(p.name)}">+</button>`}</div>`}).join('')}</div>${shopProds().length&&sec('productos')?`<a class="linkbtn" href="#productos" data-act="wizShop">Ver toda la tienda →</a>`:''}</div>`}
-async function startPay(id){try{const r=await fetch(SUPA.url+'/functions/v1/pagos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'checkout',uid:me,id})});const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||'error');location.href=j.url;return true}catch(e){toast('No pudimos abrir el pago','Intenta de nuevo desde Mis citas con el botón «Pagar ahora».');return false}}
+async function startPay(id){try{const r=await fetch(SUPA.url+'/functions/v1/pagos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'checkout',uid:me,id,shop:SHOP||undefined})});const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||'error');location.href=j.url;return true}catch(e){toast('No pudimos abrir el pago','Intenta de nuevo desde Mis citas con el botón «Pagar ahora».');return false}}
 async function payReturn(){const q=new URLSearchParams(location.search);if(!q.get('pago'))return;const tx=q.get('id');try{history.replaceState(null,'',location.pathname+'#mis-citas')}catch(e){}if(!tx){toast('Pago sin completar','Puedes intentarlo de nuevo desde Mis citas.');return}
-  try{const r=await fetch(SUPA.url+'/functions/v1/pagos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'verify',txid:tx})});const j=await r.json();
+  try{const r=await fetch(SUPA.url+'/functions/v1/pagos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'verify',txid:tx,shop:SHOP||undefined})});const j=await r.json();
     if(j.status==='APPROVED')toast('¡Pago recibido!','Tu cita quedó confirmada.');else if(j.status==='PENDING')toast('Pago en proceso','Te avisamos apenas se confirme.');else toast('El pago no se completó','Puedes intentarlo de nuevo desde Mis citas.')}catch(e){}}
 function waitBtn(dur){if(!RULES().waitlist||!bk.date||bk.resched)return '';const all=slots(bk.date,bk.barber,dur),free=all.filter(x=>x.b).length;if(free>3&&all.length)return '';
   const on=(D.myWait||[]).some(w=>w.date===bk.date&&w.barberId===bk.barber);
@@ -976,33 +987,33 @@ function conflicts(a,ignore){const s=toMin(a.time),e=s+Number(a.dur);return allA
 function clientStats(c){const mine=allAppts().filter(a=>a.clientId===c.id||(a.phone&&digits(a.phone)===digits(c.phone)));const done=mine.filter(a=>a.status==='completada').sort((a,b)=>when(b)-when(a));
   return{visits:done.length,spent:done.reduce((s,a)=>s+tot(a),0),last:done[0]?.date||null,next:mine.filter(a=>when(a)>new Date()&&ACTIVE.includes(a.status)).sort((a,b)=>when(a)-when(b))[0]}}
 function computeAlerts(){const now=new Date(),out=[];
-  allAppts().filter(a=>isMaster()||a.barberId===myBarber()).forEach(a=>{if(!ACTIVE.includes(a.status))return;const diff=(when(a)-now)/60000,n=apptName(a);
+  allAppts().filter(a=>isDesk()||a.barberId===myBarber()).forEach(a=>{if(!ACTIVE.includes(a.status))return;const diff=(when(a)-now)/60000,n=apptName(a);
     if(a._src==='bk'&&a.status==='pendiente'&&diff>0)out.push({k:'gold',t:`Reserva en línea de ${n}`,s:`${longDate(a.date)}, ${a.time} · confírmala`,id:a.id});
     else if(diff<-15)out.push({k:'red',t:`${n}: cita de las ${a.time} sin cerrar`,s:`${longDate(a.date)} · márcala como completada o no asistió`,id:a.id});
     else if(diff<=60)out.push({k:'warn',t:`${n} llega a las ${a.time}`,s:`${byId('services',a.serviceId).name} con ${byId('barbers',a.barberId).name}`,id:a.id});
     else if(a.status==='pendiente'&&diff<=1440)out.push({k:'blue',t:`Falta confirmar a ${n}`,s:`${longDate(a.date)}, ${a.time}`,id:a.id});
     if(conflicts(a,a.id).length)out.push({k:'red',t:`Choque de horario: ${byId('barbers',a.barberId).name} a las ${a.time}`,s:longDate(a.date),id:a.id})});
-  if(isMaster())D.clients.forEach(c=>{const s=clientStats(c);if(s.last&&!s.next){const d=Math.round((now-new Date(s.last+'T12:00'))/864e5);if(d>=30)out.push({k:'ok',t:`${c.name} no viene hace ${d} días`,s:`Buen momento para invitarlo · ${c.phone}`})}});
+  if(isDesk())D.clients.forEach(c=>{const s=clientStats(c);if(s.last&&!s.next){const d=Math.round((now-new Date(s.last+'T12:00'))/864e5);if(d>=30)out.push({k:'ok',t:`${c.name} no viene hace ${d} días`,s:`Buen momento para invitarlo · ${c.phone}`})}});
   const o={red:0,gold:1,warn:2,blue:3,ok:4};return out.sort((a,b)=>o[a.k]-o[b.k])}
 const endOf=a=>new Date(when(a).getTime()+Number(a.dur||30)*60000);
 function toClose(){const now=new Date();return allAppts().filter(a=>ACTIVE.includes(a.status)&&canAct(a)&&endOf(a)<=now).sort((a,b)=>when(a)-when(b))}
-function closeBox(){const l=toClose();if(!l.length)return '';return `<section class="box" id="attBox" style="border-color:var(--accent);margin-bottom:18px"><h3>¿Atendiste estas citas? <span class="note">(${l.length})</span></h3><p class="note">Marca cada una para que cuente en tu resumen y en finanzas.</p>${l.slice(0,8).map(a=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line);gap:8px"><div style="flex:1;min-width:12em"><b>${esc(apptName(a))}</b><br><span class="note">${esc(cap(DOW[new Date(a.date+'T12:00').getDay()]))} ${shortDate(a.date)} · ${esc(a.time)} · ${esc(byId('services',a.serviceId).name)}${isMaster()?' · '+esc(byId('barbers',a.barberId).name):''}</span></div><button class="btn sm" data-act="st" data-id="${esc(a.id)}" data-s="completada">Sí, la atendí</button><button class="btn ghost sm" data-act="st" data-id="${esc(a.id)}" data-s="no-asistio">No vino</button></div>`).join('')}${l.length>8?`<p class="note">Y ${l.length-8} más.</p>`:''}</section>`}
+function closeBox(){const l=toClose();if(!l.length)return '';return `<section class="box" id="attBox" style="border-color:var(--accent);margin-bottom:18px"><h3>¿Atendiste estas citas? <span class="note">(${l.length})</span></h3><p class="note">Marca cada una para que cuente en tu resumen y en finanzas.</p>${l.slice(0,8).map(a=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line);gap:8px"><div style="flex:1;min-width:12em"><b>${esc(apptName(a))}</b><br><span class="note">${esc(cap(DOW[new Date(a.date+'T12:00').getDay()]))} ${shortDate(a.date)} · ${esc(a.time)} · ${esc(byId('services',a.serviceId).name)}${isDesk()?' · '+esc(byId('barbers',a.barberId).name):''}</span></div><button class="btn sm" data-act="st" data-id="${esc(a.id)}" data-s="completada">Sí, la atendí</button><button class="btn ghost sm" data-act="st" data-id="${esc(a.id)}" data-s="no-asistio">No vino</button></div>`).join('')}${l.length>8?`<p class="note">Y ${l.length-8} más.</p>`:''}</section>`}
 const seen={},known={};let greetedAt=0,greetT=null,hiddenAt=0;
 function fresh(src,arr){const k=known[src];known[src]=new Set(arr.map(a=>a.id));return k?arr.filter(a=>!k.has(a.id)&&!savedHere.has(a.id)):[]}
-const forMe=a=>isMaster()||(!!myBarber()&&a.barberId===myBarber());
-const isStaff=()=>isAdmin&&rolesReady&&['master','admin','barber'].includes(realRole());
+const forMe=a=>isDesk()||(!!myBarber()&&a.barberId===myBarber());
+const isStaff=()=>isAdmin&&rolesReady&&['master','admin','recep','barber'].includes(realRole());
 const hora=t=>{const[h,m]=String(t).split(':').map(Number);const h12=h%12||12;return h12+(m?':'+pad(m):'')+(h<12?' de la mañana':h<19?' de la tarde':' de la noche')};
 const diaTxt=d=>d===today()?'hoy':d===addDays(today(),1)?'mañana':DOWL[new Date(d+'T12:00').getDay()].toLowerCase()+' '+Number(d.slice(8));
 function announce(list,online){if(!isStaff())return;const L=list.filter(a=>ACTIVE.includes(a.status)&&forMe(a));if(L.length>1)setTimeout(()=>alarm(`Tienes ${L.length} citas nuevas.`),50);L.forEach(a=>{const b=byId('barbers',a.barberId).name,s=byId('services',a.serviceId).name;
-  const t=`${apptName(a)} · ${s} · ${cap(diaTxt(a.date))} a las ${a.time}${isMaster()?' con '+b:''}`;toast(online?'Nueva reserva en línea':'Nueva cita en tu agenda',t);sysNote(online?'Nueva reserva':'Nueva cita',t);
-  if(L.length===1)alarm(`Nueva cita. ${apptName(a)}, ${diaTxt(a.date)} a las ${hora(a.time)}${isMaster()?', con '+b:''}.`)})}
+  const t=`${apptName(a)} · ${s} · ${cap(diaTxt(a.date))} a las ${a.time}${isDesk()?' con '+b:''}`;toast(online?'Nueva reserva en línea':'Nueva cita en tu agenda',t);sysNote(online?'Nueva reserva':'Nueva cita',t);
+  if(L.length===1)alarm(`Nueva cita. ${apptName(a)}, ${diaTxt(a.date)} a las ${hora(a.time)}${isDesk()?', con '+b:''}.`)})}
 function myPending(){const now=new Date(),td=today();const mine=allAppts().filter(a=>ACTIVE.includes(a.status)&&forMe(a));
   const hoy=mine.filter(a=>a.date===td&&endOf(a)>now).sort((a,b)=>when(a)-when(b));const conf=mine.filter(a=>a.status==='pendiente'&&when(a)>now&&a.date!==td).sort((a,b)=>when(a)-when(b));const cerrar=toClose();
   return{hoy,conf,cerrar,n:new Set([...hoy,...conf,...cerrar].map(a=>a.id)).size}}
 function maybeGreet(){if(greetedAt||greetT||!isStaff()||!seen.appts||!seen.bookings)return;greetT=setTimeout(()=>{greetT=null;greet()},1200)}
 function greet(force){if(!isStaff())return;if(!force&&(bk.open||lg.open||$('#dlg').open)){greetT=setTimeout(()=>{greetT=null;greet()},4000);return}greetedAt=Date.now();const p=myPending();
   if(!p.n){if(force)toast('Todo al día','No tienes citas pendientes.');return}
-  const row=a=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.time)}</b> · ${esc(apptName(a))}<br><span class="note">${a.date!==today()?esc(cap(diaTxt(a.date)))+' · ':''}${esc(byId('services',a.serviceId).name)}${isMaster()?' · '+esc(byId('barbers',a.barberId).name):''}</span></div>`;
+  const row=a=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.time)}</b> · ${esc(apptName(a))}<br><span class="note">${a.date!==today()?esc(cap(diaTxt(a.date)))+' · ':''}${esc(byId('services',a.serviceId).name)}${isDesk()?' · '+esc(byId('barbers',a.barberId).name):''}</span></div>`;
   const sec=(t,l)=>l.length?`<h4 style="margin:14px 0 4px">${t} <span class="note">(${l.length})</span></h4>${l.slice(0,5).map(row).join('')}${l.length>5?`<p class="note">Y ${l.length-5} más.</p>`:''}`:'';
   const pl=p.n===1?'cita pendiente':'citas pendientes';
   openDialog(`<form method="dialog"><h3 style="margin:0">🔔 Tienes ${p.n} ${pl}</h3>${sec('Hoy',p.hoy)}${sec('Por confirmar',p.conf)}${sec('¿Las atendiste?',p.cerrar)}${SBC&&!PUSH.on?`<p class="note" style="margin-top:14px">¿Quieres que te avise aunque la app esté cerrada? <button class="btn ghost sm" value="push" style="margin-top:6px">Activar notificaciones</button></p>`:''}<div class="row" style="margin-top:18px"><button class="btn" value="agenda">Ver agenda</button><button class="btn ghost" value="cancel">Cerrar</button></div></form>`,
@@ -1012,14 +1023,15 @@ function greet(force){if(!isStaff())return;if(!force&&(bk.open||lg.open||$('#dlg
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60e3&&greetedAt){greetedAt=0;maybeGreet()}});
 function checkReminders(){if(!isAdmin||role()==='pending')return;maybeGreet();autoFixSvc();const now=new Date();let ch=false;
   toClose().forEach(a=>{const k='att|'+a.id;if(reminded[k]||now-endOf(a)>6*3600e3)return;const t=`${apptName(a)} · ${byId('services',a.serviceId).name} de las ${a.time}`;toast('¿Atendiste esta cita?',t);sysNote('¿Atendiste esta cita?',t);if(greetedAt&&Date.now()-greetedAt>5000)alarm(`¿Atendiste la cita de ${apptName(a)}?`);reminded[k]=1;ch=true});
-  allAppts().filter(a=>isMaster()||a.barberId===myBarber()).forEach(a=>{if(reminded[remKey(a)]||!Number(a.remind)||!ACTIVE.includes(a.status))return;const at=when(a)-a.remind*60000;
+  allAppts().filter(a=>isDesk()||a.barberId===myBarber()).forEach(a=>{if(reminded[remKey(a)]||!Number(a.remind)||!ACTIVE.includes(a.status))return;const at=when(a)-a.remind*60000;
     if(now>=at&&now<when(a)){const t=`${apptName(a)} · ${byId('services',a.serviceId).name} a las ${a.time} con ${byId('barbers',a.barberId).name}`;toast('Recordatorio de cita',t);sysNote('Recordatorio de cita',t);alarm(`Recordatorio. ${apptName(a)} a las ${hora(a.time)}.`);reminded[remKey(a)]=1;ch=true}});
   if(ch){LS.set('barberia-avisados',JSON.stringify(reminded));refresh()}}
 const alertRow=x=>`<div class="alert ${x.k}"><div>${esc(x.t)}<small>${esc(x.s)}</small>${x.id?`<button class="btn ghost sm" style="margin-top:6px" data-act="edit" data-id="${esc(x.id)}">Abrir</button>`:''}</div></div>`;
 const TABS=[['agenda','Agenda',ICON.cal],['nueva','Nueva cita',ICON.plus.replace(' width="24" height="24"','')],['resumen','Mi resumen',ICON.chart],['clientes','Clientes',ICON.user],['alertas','Alertas',ICON.bell],['finanzas','Finanzas',ICON.cash],['equipo','Equipo',ICON.team],['reglas','Reglas',ICON.cal],['servicios','Servicios',ICON.list],['barberos','Barberos',ICON.scis],['productos','Productos',ICON.bag],['recorrido','Recorrido',ICON.img],['whatsapp','WhatsApp',ICON.wa],['diseno','Diseño',ICON.brush],['contenido','Contenido',ICON.text],['datos','Datos',ICON.db]];
 const BARBER_TABS=['agenda','nueva','resumen','clientes','alertas'];
 const ROOT_TABS=['diseno','datos'];
-function tabsFor(){const rl=role();return TABS.filter(([k])=>rl==='barber'?BARBER_TABS.includes(k):rl==='admin'&&ROOT_TABS.includes(k)?false:(k!=='resumen'||!!myBarber()))}
+const RECEP_TABS=['agenda','nueva','clientes','alertas'];
+function tabsFor(){const rl=role();return TABS.filter(([k])=>rl==='recep'?RECEP_TABS.includes(k):rl==='barber'?BARBER_TABS.includes(k):rl==='admin'&&ROOT_TABS.includes(k)?false:(k!=='resumen'||!!myBarber()))}
 function panelHTML(){
   if(!isAdmin&&SBC)return `<section class="band"><div class="in" style="max-width:520px"><h2>Acceso del equipo</h2><p class="lede">Para el dueño y los barberos. Los clientes reservan desde la página, sin cuenta.</p>
     ${staffFormHTML()}
@@ -1042,14 +1054,14 @@ const BLK_REASONS=['Almuerzo','Vacaciones','Festivo','Cita personal','Otro'];
 const blkWho=b=>b.barberId==='*'?'Toda la barbería':byId('barbers',b.barberId).name;
 const blkWhen=b=>Number(b.dur)>=1440?'Todo el día':`${b.time} a ${fromMin(Math.min(1440,toMin(b.time)+Number(b.dur)))}`;
 function blockRow(b){return `<div class="free" style="border-style:solid;opacity:1;display:flex;gap:8px;align-items:center">⛔ <span style="flex:1"><b>${esc(b.note||'Bloqueado')}</b> · ${esc(blkWhen(b))} · ${esc(blkWho(b))}</span>${canBlock(b.barberId)?`<button class="btn ghost sm" data-act="blkDel" data-id="${esc(b.id)}">Quitar</button>`:''}</div>`}
-const canBlock=bid=>isMaster()||(bid&&bid===myBarber());
-function waitBox(){const t=today(),mb=myBarber();const rows=[];Object.entries(D.waits||{}).forEach(([u,w])=>(w||[]).forEach(x=>{if(x.date<t)return;if(!isMaster()&&x.barberId&&x.barberId!=='any'&&x.barberId!==mb)return;rows.push({...x,u})}));if(!rows.length)return '';rows.sort((a,b)=>a.date.localeCompare(b.date));
+const canBlock=bid=>isDesk()||(bid&&bid===myBarber());
+function waitBox(){const t=today(),mb=myBarber();const rows=[];Object.entries(D.waits||{}).forEach(([u,w])=>(w||[]).forEach(x=>{if(x.date<t)return;if(!isDesk()&&x.barberId&&x.barberId!=='any'&&x.barberId!==mb)return;rows.push({...x,u})}));if(!rows.length)return '';rows.sort((a,b)=>a.date.localeCompare(b.date));
   return `<section class="box"><h3>Lista de espera</h3>${rows.slice(0,12).map(x=>{const p=D.profiles[x.u]||{};const wa=digits(p.phone).length>=8?'https://wa.me/'+waNum(p.phone)+'?text='+encodeURIComponent(`Hola ${firstName(p.name||'')}, se liberó un cupo el ${longDate(x.date)}. ¿Lo quieres?`):'';return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1"><b>${esc(p.name||'Cliente')}</b><br><small class="note">${esc(cap(longDate(x.date)))} · ${x.barberId&&x.barberId!=='any'?esc(byId('barbers',x.barberId).name):'cualquiera'}</small></span>${wa?`<a class="btn ghost sm" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`}).join('')}<p class="note">Si alguien cancela, les llega un aviso automático.</p></section>`}
-function blocksBox(){const t=today();const mb=myBarber();const up=D.busy.filter(b=>isBlock(b)&&b.date>=t&&(isMaster()||b.barberId===mb||b.barberId==='*')).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+function blocksBox(){const t=today();const mb=myBarber();const up=D.busy.filter(b=>isBlock(b)&&b.date>=t&&(isDesk()||b.barberId===mb||b.barberId==='*')).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const groups=[];up.forEach(b=>{const g=groups.find(x=>x.grp===(b.grp||b.id));if(g)g.items.push(b);else groups.push({grp:b.grp||b.id,items:[b]})});
-  return `<section class="box"><div class="row"><h3 style="margin:0">Bloqueos</h3><span class="sp"></span>${isMaster()||mb?'<button class="btn sm" data-act="blkNew">+ Bloquear</button>':''}</div><p class="note">Almuerzo, vacaciones o festivos: en esas horas nadie puede reservar.</p>
+  return `<section class="box"><div class="row"><h3 style="margin:0">Bloqueos</h3><span class="sp"></span>${isDesk()||mb?'<button class="btn sm" data-act="blkNew">+ Bloquear</button>':''}</div><p class="note">Almuerzo, vacaciones o festivos: en esas horas nadie puede reservar.</p>
   ${groups.slice(0,8).map(g=>{const a=g.items[0],z=g.items[g.items.length-1];return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);gap:8px"><span style="flex:1;min-width:10em"><b>${esc(a.note||'Bloqueado')}</b><br><span class="note">${esc(shortDate(a.date))}${z.date!==a.date?' al '+esc(shortDate(z.date)):''} · ${esc(blkWhen(a))} · ${esc(blkWho(a))}</span></span>${canBlock(a.barberId)?`<button class="btn ghost sm" data-act="blkDelG" data-id="${esc(g.grp)}">Quitar</button>`:''}</div>`}).join('')||'<p class="note">Sin bloqueos próximos.</p>'}</section>`}
-function blkDialog(){const mb=myBarber();const opts=isMaster()?`<option value="*">Toda la barbería</option>${D.barbers.map(b=>`<option value="${esc(b.id)}" ${b.id===mb?'selected':''}>${esc(b.name)}</option>`).join('')}`:`<option value="${esc(mb)}">${esc(byId('barbers',mb).name)}</option>`;
+function blkDialog(){const mb=myBarber();const opts=isDesk()?`<option value="*">Toda la barbería</option>${D.barbers.map(b=>`<option value="${esc(b.id)}" ${b.id===mb?'selected':''}>${esc(b.name)}</option>`).join('')}`:`<option value="${esc(mb)}">${esc(byId('barbers',mb).name)}</option>`;
   openDialog(`<form method="dialog" id="blkForm"><h3>Bloquear horario</h3><label>¿Para quién?<select id="bkWho">${opts}</select></label><label>Motivo<select id="bkWhy">${BLK_REASONS.map(r=>`<option>${r}</option>`).join('')}</select></label>
     <div class="f2"><label>Desde<input type="date" id="bkFrom" value="${today()}" min="${today()}"></label><label>Hasta<input type="date" id="bkTo" value="${today()}" min="${today()}"></label></div>
     <label class="row" style="gap:10px"><input type="checkbox" id="bkAll" style="width:auto"> Todo el día</label>
@@ -1086,7 +1098,7 @@ function pNueva(){const a=st.edit?allAppts().find(x=>x.id===st.edit):null;const 
   if(!D.barbers.length||!D.services.length)return '<p class="msg">Primero agrega al menos un barbero y un servicio.</p>';
   return `<section class="box" style="max-width:780px"><h3>${a?'Editar cita':'Nueva cita'}${a&&a._src==='bk'?' <span class="tag t-web">En línea</span>':''}</h3><form id="fAppt">
   ${a&&a._src==='bk'?`<p class="note">Reservada por ${esc(a.name)} · ${esc(a.phone)}</p>`:`<div class="f2"><label>Cliente<select id="aClient"><option value="">— Cliente nuevo —</option>${opt(sortBy(D.clients,'name'),v.clientId)}</select></label><label id="nw1" ${v.clientId?'hidden':''}>Nombre<input id="aName" value="${esc(v.clientId?'':v.name||'')}"></label><label id="nw2" ${v.clientId?'hidden':''}>Teléfono<input id="aPhone" inputmode="tel" value="${esc(v.clientId?'':v.phone||'')}"></label></div>`}
-  <div class="f2"><label>Servicio<select id="aService">${opt(D.services,v.serviceId,x=>' · '+x.dur+' min · '+money(x.price))}</select></label><label>Barbero<select id="aBarber" ${isMaster()?'':'disabled'}>${opt(isMaster()?D.barbers:D.barbers.filter(b=>b.id===myBarber()),isMaster()?v.barberId:myBarber())}</select></label></div>
+  <div class="f2"><label>Servicio<select id="aService">${opt(D.services,v.serviceId,x=>' · '+x.dur+' min · '+money(x.price))}</select></label><label>Barbero<select id="aBarber" ${isDesk()?'':'disabled'}>${opt(isDesk()?D.barbers:D.barbers.filter(b=>b.id===myBarber()),isDesk()?v.barberId:myBarber())}</select></label></div>
   <div class="f2"><label>Fecha<input type="date" id="aDate" value="${esc(v.date)}" required></label><label>Hora<input type="time" id="aTime" value="${esc(v.time)}" step="300" required></label><label>Recordatorio<select id="aRemind">${Object.entries(REMIND).map(([k,t])=>`<option value="${k}" ${+k===+v.remind?'selected':''}>${t}</option>`).join('')}</select></label>${a?`<label>Estado<select id="aStatus">${Object.entries(STATUS).map(([k,t])=>`<option value="${k}" ${k===v.status?'selected':''}>${t}</option>`).join('')}</select></label>`:''}</div>
   <label>Notas<textarea id="aNotes">${esc(v.notes)}</textarea></label><div id="aMsg"></div>
   <div class="row"><button class="btn" type="submit">${a?'Guardar cambios':'Agendar'}</button><button class="btn ghost" type="button" data-act="tab" data-v="agenda">Cancelar</button><span class="sp"></span>${a?`<button class="btn red sm" type="button" data-act="st" data-id="${esc(a.id)}" data-s="cancelada">Cancelar cita</button>${a._src==='appts'?`<button class="btn red sm" type="button" data-act="delAppt" data-id="${esc(a.id)}">Eliminar</button>`:''}`:''}</div></form></section>`}
@@ -1261,10 +1273,17 @@ function pEquipo(){const r=R(),bs=sortBy(D.barbers,'order'),root=isRoot(),adm=r.
     ${Object.entries(adm).map(([u,bid])=>{const b=byId('barbers',bid);return `<div class="member"><div class="thumb">${portrait(b)}</div><div><h4>${esc(b.name)} ${tag('Administrador','t-completada')}</h4><p class="note">Ve finanzas y maneja el equipo. También atiende su silla.</p>${root?`<div class="row" style="gap:6px"><button class="btn red sm" data-act="unadmin" data-id="${esc(u)}">Quitar administrador</button></div>`:''}</div></div>`}).join('')}
     ${admCodes.map(([c,v])=>{const b=byId('barbers',v.slice(6));return `<div class="member"><div class="thumb">${portrait(b)}</div><div><h4>${esc(b.name)} ${tag('Código enviado','t-pendiente')}</h4><p class="note">Código de administrador: <span class="code">${esc(c)}</span></p>${root?`<div class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(b,c))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn ghost sm" data-act="uninvite" data-id="${esc(c)}">Anular código</button></div>`:''}</div></div>`}).join('')}
     ${root?`${!Object.keys(adm).length&&!admCodes.length?'<p class="note">El dueño de la barbería entra con su propia cuenta. Elige su silla y envíale el código.</p>':''}<div class="row" style="margin-top:12px;align-items:end"><label style="flex:1;min-width:180px">Su silla<select id="admBarber">${bs.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select></label><button class="btn sm" data-act="inviteAdmin">Generar código de administrador</button></div>`:''}</section>`;
+  const rec=r.reception||{},recCodes=Object.entries(r.invites||{}).filter(([,v])=>v==='recep');
+  const recBox=!PLAT?'':`<section class="box"><h3>Recepción <span class="note">(computador o tablet del mostrador)</span></h3>
+    <p class="note">Ve la agenda de todas las sillas, agenda citas, confirma llegadas y maneja clientes. No ve finanzas ni cambia precios, reglas o equipo.</p>
+    ${Object.keys(rec).map(u=>`<div class="member"><div class="thumb">${ICON.team}</div><div><h4>Cuenta de recepción ${tag('Vinculada','t-completada')}</h4><div class="row" style="gap:6px"><button class="btn red sm" data-act="unrecep" data-id="${esc(u)}">Quitar acceso</button></div></div></div>`).join('')}
+    ${recCodes.map(([c])=>`<div class="member"><div class="thumb">${ICON.team}</div><div><h4>Recepción ${tag('Código enviado','t-pendiente')}</h4><p class="note">Código de recepción: <span class="code">${esc(c)}</span></p><div class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(inviteMsg({name:'equipo de recepción'},c))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn ghost sm" data-act="uninvite" data-id="${esc(c)}">Anular código</button></div></div></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-act="inviteRecep">Generar código de recepción</button></div></section>`;
   return `<div class="grid"><div style="display:grid;gap:18px;align-content:start">${mine}
     <label class="row" style="color:var(--ink);gap:10px;margin-top:14px;font-weight:500"><input type="checkbox" id="tmSeeAll" style="width:auto" ${r.seeAll!==false?'checked':''}> Los barberos ven las citas de los demás</label>
     <p class="note">Aunque las vean, cada barbero solo confirma, completa o edita sus propias citas, y no ve teléfonos ajenos.</p></section>
   ${admBox}
+  ${recBox}
   <section class="box"><h3>Cuentas de barbero <span class="note">(${others.filter(b=>linked(b.id)).length} de ${others.length} vinculadas)</span></h3>
     ${others.map(b=>{const u=linked(b.id),c=inv(b.id);return `<div class="member"><div class="thumb">${portrait(b)}</div><div><h4>${esc(b.name)} ${tag(u?'Vinculada':c?'Código enviado':'Sin cuenta',u?'t-completada':c?'t-pendiente':'t-cancelada')}</h4>
       ${u?`<p class="note">Entra con su propia cuenta y ve su agenda.</p><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button><button class="btn red sm" data-act="unlink" data-id="${esc(u)}">Desvincular</button></div>`
@@ -1272,11 +1291,11 @@ function pEquipo(){const r=R(),bs=sortBy(D.barbers,'order'),root=isRoot(),adm=r.
       :`<div class="row" style="gap:6px"><button class="btn sm" data-act="invite" data-id="${esc(b.id)}">Generar código de acceso</button><button class="btn ghost sm" data-act="preview" data-id="${esc(b.id)}">Ver su panel</button></div>`}</div></div>`}).join('')||'<p class="empty">Agrega barberos en la sección Barberos.</p>'}
     <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="goTab" data-v="barberos">+ Agregar barbero</button></div></section></div>
   <aside style="display:grid;gap:18px;align-content:start"><section class="box"><h3>Cómo dar acceso</h3><ol class="wa-steps"><li>Agrégalo en <b>Barberos</b> con su foto y su % de comisión.</li><li>${SBC?'Pídele que abra <b>'+esc(siteUrl()||'la app')+'#panel</b> y toque «Crear mi cuenta» con su correo y una clave.':store?'Comparte esta página con su correo y acceso de <b>Editor</b> (botón Compartir de Claude).':'Pásale el enlace de la app con <b>?admin#panel</b> al final.'}</li><li>Toca <b>Generar código</b> y envíaselo por WhatsApp.</li><li>Abre el Panel, escribe el código y queda vinculado a su silla.</li></ol></section>
-  <section class="box"><h3>Qué ve cada cuenta</h3><div class="scroll"><table class="t"><thead><tr><th></th><th>Maestra</th><th>Admin.</th><th>Barbero</th></tr></thead><tbody>${[['Su agenda y sus clientes','✓','✓','✓'],['Agenda de los demás','✓','✓',r.seeAll!==false?'Solo lectura':'—'],['Finanzas','✓','✓','—'],['Barberos, servicios y precios','✓','✓','—'],['Reglas, equipo y WhatsApp','✓','✓','—'],['Diseño y datos','✓','—','—']].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}</tbody></table></div>
+  <section class="box"><h3>Qué ve cada cuenta</h3><div class="scroll"><table class="t"><thead><tr><th></th><th>Maestra</th><th>Admin.</th>${PLAT?'<th>Recepción</th>':''}<th>Barbero</th></tr></thead><tbody>${[['Su agenda y sus clientes','✓','✓','✓','✓'],['Agenda de los demás','✓','✓','✓',r.seeAll!==false?'Solo lectura':'—'],['Finanzas','✓','✓','—','—'],['Barberos, servicios y precios','✓','✓','—','—'],['Reglas, equipo y WhatsApp','✓','✓','—','—'],['Diseño y datos','✓','—','—','—']].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td>${PLAT?`<td>${x[3]}</td>`:''}<td>${x[4]}</td></tr>`).join('')}</tbody></table></div>
   <p class="note">${SBC?'El servidor aplica los permisos: un barbero no puede leer finanzas ni cambiar servicios o precios, y solo la cuenta maestra nombra administradores, aunque lo intenten por fuera de la app.':'Modo local: hay una sola cuenta. Usa «Ver su panel» para revisar lo que verá cada barbero.'}</p></section></aside></div>`}
 function pendingHTML(){const r=R();
   if(!r.master&&!(SBC&&D.hasMaster))return `<section class="band"><div class="in" style="max-width:640px"><h2>Configura la cuenta maestra</h2><p class="lede">Es la cuenta del dueño: ve ingresos y egresos, administra a los barberos y personaliza todo. Se configura una sola vez.</p><p><button class="btn" data-act="claimMaster">Soy el dueño: usar esta cuenta como maestra</button></p><p class="note">Si eres barbero, espera a que el dueño configure su cuenta y te dé un código.</p></div></section>`;
-  return `<section class="band"><div class="in" style="max-width:640px"><h2>Vincula tu cuenta de barbero</h2><p class="lede">Escribe el código de 6 letras que te envió el administrador.</p><form id="joinForm" class="row" style="gap:10px;align-items:stretch"><input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Ej. K7MQ2P" style="max-width:220px;text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="btn" type="submit">Vincular mi cuenta</button></form><div id="joinMsg" style="margin-top:12px"></div><p class="row"><a class="btn ghost" href="#inicio">Volver al sitio</a>${SBC?'<button class="btn ghost" data-act="logout">Cerrar sesión</button>':''}</p></div></section>`}
+  return `<section class="band"><div class="in" style="max-width:640px"><h2>Vincula tu cuenta${PLAT?'':' de barbero'}</h2><p class="lede">Escribe el código de 6 letras que te envió ${PLAT?'el dueño de la barbería':'el administrador'}.</p><form id="joinForm" class="row" style="gap:10px;align-items:stretch"><input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Ej. K7MQ2P" style="max-width:220px;text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="btn" type="submit">Vincular mi cuenta</button></form><div id="joinMsg" style="margin-top:12px"></div><p class="row"><a class="btn ghost" href="#inicio">Volver al sitio</a>${SBC?'<button class="btn ghost" data-act="logout">Cerrar sesión</button>':''}</p></div></section>`}
 
 /* render y rutas */
 function render(){renderChrome();const y=scrollY;const tx=$('#tour')?$('#tour').scrollLeft:0;
@@ -1404,6 +1423,8 @@ document.addEventListener('click',async e=>{
   case 'invite':{const r=R(),inv={...(r.invites||{})};Object.keys(inv).forEach(c=>{if(inv[c]===id)delete inv[c]});inv[inviteCode()]=id;D.roles={...r,invites:inv};await saveRoles();render();break}
   case 'inviteAdmin':{const bid=$('#admBarber').value;if(!bid)return;const r=R(),inv={...(r.invites||{})};Object.keys(inv).forEach(c=>{if(inv[c]===bid||inv[c]==='admin:'+bid)delete inv[c]});inv[inviteCode()]='admin:'+bid;D.roles={...r,invites:inv};await saveRoles();render();break}
   case 'unadmin':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Quitar? Pulsa otra vez';return}const r=R(),ad={...(r.admins||{})};delete ad[id];D.roles={...r,admins:ad};await saveRoles();toast('Listo','Ahora es una cuenta de barbero.');render();break}
+  case 'inviteRecep':{const r=R(),inv={...(r.invites||{})};inv[inviteCode()]='recep';D.roles={...r,invites:inv};await saveRoles();render();break}
+  case 'unrecep':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Quitar? Pulsa otra vez';return}const r=R(),rc={...(r.reception||{})};delete rc[id];D.roles={...r,reception:rc};await saveRoles();toast('Listo','Esa cuenta ya no entra como recepción.');render();break}
   case 'uninvite':{const r=R(),inv={...(r.invites||{})};delete inv[id];D.roles={...r,invites:inv};await saveRoles();render();break}
   case 'unlink':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Desvincular? Pulsa otra vez';return}const r=R(),sf={...(r.staff||{})};delete sf[id];D.roles={...r,staff:sf};await saveRoles();toast('Cuenta desvinculada','Ya no puede entrar al panel como barbero.');render();break}
   case 'preview':st.preview=id;st.barberInit=false;st.tab='agenda';render();scrollTo(0,0);break;
@@ -1468,7 +1489,7 @@ document.addEventListener('submit',async e=>{
   if(e.target.id==='staffForm'){e.preventDefault();const up=st.sfMode==='signup',em=$('#sfEmail').value.trim(),pw=$('#sfPass').value,msg=h=>$('#sfMsg').innerHTML='<p class="msg err">'+esc(h)+'</p>';
     if(pw.length<6)return msg('La clave debe tener al menos 6 caracteres.');if(up&&pw!==$('#sfPass2').value)return msg('Las claves no coinciden. Escríbelas otra vez.');
     $('#sfMsg').innerHTML='<p class="note">Un momento…</p>';const m=await staffAuth(up?'signup':'login',em,pw);if(m)msg(m);return}
-  if(e.target.id==='joinForm'&&SBC){e.preventDefault();const code=$('#joinCode').value.trim().toUpperCase();const{data,error}=await SBC.rpc('redeem_invite',{code});
+  if(e.target.id==='joinForm'&&SBC){e.preventDefault();const code=$('#joinCode').value.trim().toUpperCase();const{data,error}=await (PLAT?SBC.rpc('s_redeem_invite',{p_shop:SHOP,code}):SBC.rpc('redeem_invite',{code}));
     if(error||!data){$('#joinMsg').innerHTML='<p class="msg err">Ese código no existe o ya se usó. Pídele uno nuevo al administrador.</p>';return}toast('¡Cuenta vinculada!','Cargando tu agenda…');setTimeout(()=>location.reload(),500);return}
   if(e.target.id==='joinForm'){e.preventDefault();const code=$('#joinCode').value.trim().toUpperCase(),r=R(),bid=(r.invites||{})[code];
     if(!bid){$('#joinMsg').innerHTML='<p class="msg err">Ese código no existe o ya se usó. Pídele uno nuevo al administrador.</p>';return}

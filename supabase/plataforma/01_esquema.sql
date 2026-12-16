@@ -229,6 +229,10 @@ begin
   select data into r from sdocs where shop = p_shop and col = 'team' and id = 'roles' for update;
   v := r->'invites'->>c;
   if v is null then return null; end if;
+  -- quien ya tiene cuenta en el equipo (y por eso puede leer los códigos) no puede tomar uno de dueño,
+  -- ni uno de administrador de otra silla
+  if v = 'owner' and (coalesce(r->'reception' ? me, false) or coalesce(r->'staff' ? me, false)) then return null; end if;
+  if v like 'admin:%' and (coalesce(r->'reception' ? me, false) or coalesce(r->'staff'->>me <> substr(v, 7), false)) then return null; end if;
   d := jsonb_set(r, '{invites}', (r->'invites') - c);
   if v = 'owner' then
     d := jsonb_set(d, '{master}', to_jsonb(me));
@@ -285,3 +289,29 @@ begin
   return code;
 end $$;
 grant execute on function public.s_new_invite(text, text) to authenticated;
+
+-- 9. Barbería "en vivo" en la plataforma: el cron de avisos solo la recorre cuando live = true.
+--    The Brothers queda en false hasta el paso a producción (sigue con la tabla antigua) para no duplicar avisos.
+alter table public.shops add column if not exists live boolean not null default true;
+
+-- 10. Aviso al equipo/cliente cuando cambia una cita en la plataforma
+create or replace function public.s_push_notify() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.col in ('bookings','appts') and exists (select 1 from shops where id = new.shop and live) then
+    perform net.http_post(
+      url := 'https://fhbsqeekowrmkefaxsuw.supabase.co/functions/v1/notificar',
+      body := jsonb_build_object('shop', new.shop, 'col', new.col, 'id', new.id),
+      headers := '{"Content-Type":"application/json"}'::jsonb);
+  end if;
+  return new;
+end $$;
+drop trigger if exists sdocs_push on public.sdocs;
+create trigger sdocs_push after insert or update on public.sdocs for each row execute function public.s_push_notify();
+
+-- 11. Cambios en vivo para la app (realtime)
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'sdocs') then
+    alter publication supabase_realtime add table public.sdocs;
+  end if;
+end $$;

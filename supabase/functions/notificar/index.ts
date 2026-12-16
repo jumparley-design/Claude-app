@@ -16,11 +16,11 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 // Datos de una barbería: shop = null usa la tabla antigua (docs); con shop usa sdocs filtrado por esa barbería.
 // deno-lint-ignore no-explicit-any
 type Db = { shop: string | null; sel: (c: string) => any; upd: (d: unknown) => any; del: () => any; key: (k: string) => string; base: string };
-const mkDb = (shop: string | null): Db => {
+const mkDb = (shop: string | null, home = false): Db => {
   const T = shop ? "sdocs" : "docs";
   // deno-lint-ignore no-explicit-any
   const f = (q: any) => (shop ? q.eq("shop", shop) : q);
-  return { shop, sel: (c) => f(sb.from(T).select(c)), upd: (d) => f(sb.from(T).update(d)), del: () => f(sb.from(T).delete()), key: (k) => (shop ? shop + "|" + k : k), base: shop ? "/" + shop : "" };
+  return { shop, sel: (c) => f(sb.from(T).select(c)), upd: (d) => f(sb.from(T).update(d)), del: () => f(sb.from(T).delete()), key: (k) => (shop ? shop + "|" + k : k), base: shop && !home ? "/" + shop : "" };
 };
 webpush.setVapidDetails("mailto:avisos@barberia.app", Deno.env.get("VAPID_PUBLIC")!, Deno.env.get("VAPID_PRIVATE")!);
 
@@ -200,13 +200,18 @@ async function tickShop(db: Db) {
   return n;
 }
 
-// cron: la tabla antigua (mientras exista) y cada barbería activa o en prueba
+// Una barbería con dominio propio (host) abre su app en "/", las demás en barbero-io.pages.dev/<barbería>
+async function dbFor(shop: string | null): Promise<Db> {
+  if (!shop) return mkDb(null);
+  const { data } = await sb.from("shops").select("host").eq("id", shop).maybeSingle();
+  return mkDb(shop, !!data?.host);
+}
+
+// cron: cada barbería activa o en prueba (la tabla antigua ya no se recorre)
 async function tick() {
   let n = 0;
-  const { data: legacy } = await sb.from("docs").select("id").limit(1);
-  if (legacy?.length) n += await tickShop(mkDb(null));
-  const { data: shops } = await sb.from("shops").select("id").neq("status", "suspendida").eq("live", true);
-  for (const s of shops || []) { try { n += await tickShop(mkDb(s.id)); } catch (e) { console.error("tick", s.id, e); } }
+  const { data: shops } = await sb.from("shops").select("id,host").neq("status", "suspendida").eq("live", true);
+  for (const s of shops || []) { try { n += await tickShop(mkDb(s.id, !!s.host)); } catch (e) { console.error("tick", s.id, e); } }
   return n;
 }
 
@@ -224,7 +229,7 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
     let sent = 0;
     const shop = typeof b.shop === "string" && /^[a-z0-9-]{3,40}$/.test(b.shop) ? b.shop : null;
-    const db = mkDb(shop);
+    const db = await dbFor(shop);
     if (b.task === "tick") sent = await tick();
     else if (b.task === "seed") sent = await seed(db);
     else if (b.task === "test" && b.uid && await claim(db, `test|${b.uid}|${Math.floor(Date.now() / 60000)}`)) sent = await send(db, [String(b.uid)], { title: "Notificaciones activadas", body: "Así te avisaremos de tus citas.", tag: "test" });

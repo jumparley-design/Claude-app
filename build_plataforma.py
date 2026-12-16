@@ -13,7 +13,7 @@ open('plataforma/app.html','w',encoding='utf-8').write(out)
 sw=open('publicar/sw.js',encoding='utf-8').read().replace("'The Brothers hub barber'","'Tu barbería'").replace("'img/icon-192.png'","'media/av.png'")
 open('plataforma/sw.js','w',encoding='utf-8').write(sw)
 open('plataforma/_worker.js','w',encoding='utf-8').write(r"""// barbero.io: /<barberia> abre la app de esa barbería; todo lo demás son archivos normales
-const RESERVED = new Set(['app', 'media', 'img', 'inicio', 'assets', 'index', 'favicon', 'sw', 'supabase', 'robots', 'sitemap']);
+const RESERVED = new Set(['app', 'media', 'img', 'inicio', 'assets', 'index', 'favicon', 'sw', 'supabase', 'robots', 'sitemap', 'plataforma', 'admin']);
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

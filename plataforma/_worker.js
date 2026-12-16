@@ -1,5 +1,5 @@
 // barbero.io: /<barberia> abre la app de esa barbería; todo lo demás son archivos normales
-const RESERVED = new Set(['app', 'media', 'img', 'inicio', 'assets', 'index', 'favicon', 'sw', 'supabase', 'robots', 'sitemap']);
+const RESERVED = new Set(['app', 'media', 'img', 'inicio', 'assets', 'index', 'favicon', 'sw', 'supabase', 'robots', 'sitemap', 'plataforma', 'admin']);
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

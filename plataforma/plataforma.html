@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plataforma · barbero.io</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/media/av.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
+<script src="/supabase.js"></script>
+<style>
+:root{--bg:#141414;--bg2:#1d1c1a;--bg3:#24221f;--line:#2e2c28;--ink:#F5EFE3;--soft:#bdb4a5;--gold:#E3A33B;--gold2:#f0b955;--ok:#5cc58a;--warn:#E3A33B;--bad:#e46a5a;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+a{color:var(--gold2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(20,20,20,.94);backdrop-filter:blur(8px);z-index:5}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em}
+.brand img{width:34px;height:34px;border-radius:50%}
+.brand small{font-weight:500;color:var(--soft);font-size:14px;margin-left:4px}
+.sp{flex:1}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:32px 0 6px;font-stretch:85%;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 4px;font-stretch:90%}
+h3{font-size:19px;margin:0;font-stretch:90%}
+.lede{color:var(--soft);margin:0 0 24px}
+.note{color:var(--soft);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;background:var(--gold);color:#1a1307;font:600 15px Archivo,sans-serif;padding:11px 18px;cursor:pointer;text-decoration:none;min-height:42px}
+.btn:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{background:var(--bg3)}
+.btn.red{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1px #5a2c26}
+.btn.sm{padding:7px 13px;font-size:14px;min-height:36px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft);font-weight:500}
+input,select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+.form{display:grid;gap:14px}
+.grid2{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.prefix{display:flex;align-items:stretch}
+.prefix span{display:flex;align-items:center;padding:0 10px;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;color:var(--soft);font-size:14px;background:var(--bg3);white-space:nowrap}
+.prefix input{border-radius:0 10px 10px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi span{display:block;color:var(--soft);font-size:14px}
+.kpi b{font-size:28px;font-stretch:85%}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start;padding-bottom:60px}
+.list{display:grid;gap:14px}
+.shop{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:grid;gap:12px}
+.shop .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.shop .url{font-size:14px;color:var(--soft);word-break:break-all}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg3);color:var(--soft)}
+.chip.activa{background:rgba(92,197,138,.14);color:var(--ok)}
+.chip.prueba{background:rgba(227,163,59,.14);color:var(--gold2)}
+.chip.suspendida{background:rgba(228,106,90,.14);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft)}
+.stats b{color:var(--ink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.warn{color:var(--bad)}
+.code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--gold2)}
+.msg{padding:10px 12px;border-radius:10px;background:var(--bg3);font-size:14px}
+.msg.err{background:rgba(228,106,90,.12);color:#f0a093}
+.done{border-color:var(--gold);display:grid;gap:10px}
+.center{max-width:420px;margin:12vh auto 0}
+.empty{color:var(--soft);text-align:center;padding:30px}
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:22px;max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{order:-1}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}.brand small{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><img src="/media/av.png" alt="">barbero.io<small>Plataforma</small></div><span class="sp"></span><span id="who"></span></div></header>
+<main class="wrap" id="app"><p class="empty">Cargando…</p></main>
+<dialog id="dlg"></dialog>
+<script>
+const SUPA={url:"https://fhbsqeekowrmkefaxsuw.supabase.co",key:"sb_publishable_8P5CBeLpOQtrQ3C9C3iQTg_ERLCzP7Z"};
+const sb=window.supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORIGIN=location.origin;
+const shopUrl=id=>ORIGIN+'/'+id;
+const slugify=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,'y').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+const digits=s=>String(s||'').replace(/\D/g,'');
+const fmtDate=d=>d?new Date(String(d).length===10?d+'T12:00':d).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}):'—';
+const daysLeft=d=>d?Math.round((new Date(d+'T12:00')-new Date(new Date().toDateString()+' 12:00'))/864e5):null;
+const ago=t=>{if(!t)return 'sin uso';const m=(Date.now()-new Date(t))/6e4;return m<60?'hace '+Math.max(1,m|0)+' min':m<1440?'hace '+(m/60|0)+' h':'hace '+(m/1440|0)+' días'};
+const STATUS={activa:'Activa',prueba:'En prueba',suspendida:'Suspendida'};
+let shops=[],created=null,me=null;
+
+function ownerMsg(name,id,code){return `💈 ¡Hola! La agenda de *${name}* ya está lista en barbero.io\n\n1️⃣ Abre ${shopUrl(id)}#panel\n2️⃣ Toca *Crear mi cuenta* con tu correo y una clave\n3️⃣ Escribe este código: *${code}*\n\nDesde ahí agregas barberos, servicios y precios. Cualquier duda me escribes 🙌`}
+const waLink=(phone,text)=>'https://wa.me/'+digits(phone)+'?text='+encodeURIComponent(text);
+
+function loginHTML(msg){return `<div class="center box"><h2>Entrar a la plataforma</h2><p class="note" style="margin-top:0">Solo para el equipo de barbero.io.</p>
+  <form id="login" class="form"><label>Correo<input id="em" type="email" autocomplete="email" required></label><label>Clave<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button class="btn" type="submit">Entrar</button><div id="lmsg">${msg?`<p class="msg err">${esc(msg)}</p>`:''}</div></form></div>`}
+
+function shopCard(s){const dl=daysLeft(s.trial_until);const url=shopUrl(s.id);
+  const trial=s.status==='prueba'?(dl===null?'':dl<0?`<span class="warn">Prueba vencida hace ${-dl} días</span>`:`Prueba hasta ${fmtDate(s.trial_until)} (${dl} días)`):'';
+  const owner=s.owner_linked?'Dueño vinculado':s.owner_code?`Dueño sin entrar · código <b class="code" style="font-size:15px">${esc(s.owner_code)}</b>`:'<span class="warn">Sin dueño ni código</span>';
+  return `<article class="shop"><div class="top"><h3>${esc(s.name)}</h3><span class="chip ${s.status}">${STATUS[s.status]||s.status}</span>${s.live?'':'<span class="chip" title="Todavía usa la app antigua: los avisos salen desde allá">App antigua</span>'}</div>
+    <a class="url" href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//,''))}</a>
+    <div class="stats"><span><b>${s.barbers}</b> barberos</span><span><b>${s.team}</b> cuentas del equipo</span><span><b>${s.appts_30d}</b> citas (30 días)</span><span>Último movimiento ${ago(s.last_activity)}</span></div>
+    <div class="stats"><span>${owner}</span>${trial?`<span>${trial}</span>`:''}${s.whatsapp?`<span>WhatsApp ${esc(s.whatsapp)}</span>`:''}</div>
+    <div class="acts">
+      <a class="btn sm" href="${esc(url)}#panel" target="_blank" rel="noopener">Entrar como soporte</a>
+      <button class="btn ghost sm" data-act="owner" data-id="${esc(s.id)}">${s.owner_linked?'Cambiar dueño':'Nuevo código de dueño'}</button>
+      ${s.status!=='activa'?`<button class="btn ghost sm" data-act="activate" data-id="${esc(s.id)}">Activar (ya pagó)</button>`:''}
+      ${s.status!=='suspendida'?`<button class="btn ghost sm" data-act="trial" data-id="${esc(s.id)}">${s.status==='prueba'?'+15 días de prueba':'Pasar a prueba'}</button>`:''}
+      ${s.status!=='suspendida'?`<button class="btn red sm" data-act="suspend" data-id="${esc(s.id)}">Suspender</button>`:`<button class="btn ghost sm" data-act="trial" data-id="${esc(s.id)}">Reactivar en prueba</button>`}
+      ${s.status!=='activa'?`<button class="btn red sm" data-act="delete" data-id="${esc(s.id)}">Eliminar</button>`:''}
+    </div></article>`}
+
+function createdHTML(){if(!created)return '';const c=created;
+  return `<section class="box done" aria-live="polite"><h3>✓ ${esc(c.name)} creada</h3>
+    <p class="note" style="margin:0">Envíale esto al dueño. Con el código entra como dueño de su barbería.</p>
+    <a class="url" href="${esc(shopUrl(c.id))}" target="_blank" rel="noopener">${esc(shopUrl(c.id).replace(/^https?:\/\//,''))}</a>
+    <div>Código de dueño: <span class="code">${esc(c.code)}</span></div>
+    <div class="acts">${c.whatsapp?`<a class="btn sm" href="${esc(waLink(c.whatsapp,ownerMsg(c.name,c.id,c.code)))}" target="_blank" rel="noopener">Enviar al dueño por WhatsApp</a>`:`<a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(ownerMsg(c.name,c.id,c.code))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`}<button class="btn ghost sm" data-act="closeDone">Listo</button></div></section>`}
+
+function mainHTML(){const n=st=>shops.filter(s=>s.status===st).length;const citas=shops.reduce((a,s)=>a+s.appts_30d,0);
+  return `<h1>Barberías</h1><p class="lede">Crea barberías, entra a ayudarlas y maneja su estado.</p>
+  <div class="kpis"><div class="kpi"><span>Activas</span><b>${n('activa')}</b></div><div class="kpi"><span>En prueba</span><b>${n('prueba')}</b></div><div class="kpi"><span>Suspendidas</span><b>${n('suspendida')}</b></div><div class="kpi"><span>Citas (30 días)</span><b>${citas}</b></div></div>
+  <div class="layout"><div class="list">${shops.map(shopCard).join('')||'<p class="empty">Todavía no hay barberías.</p>'}</div>
+  <aside class="side" style="display:grid;gap:16px">${createdHTML()}<section class="box"><h2>Nueva barbería</h2><p class="note" style="margin-top:0">Queda en prueba y el dueño termina de configurarla.</p>
+    <form id="newShop" class="form">
+      <label>Nombre de la barbería<input id="nName" required maxlength="60" placeholder="Ej. Barbería El Patrón"></label>
+      <label>Enlace<div class="prefix"><span>${esc(ORIGIN.replace(/^https?:\/\//,''))}/</span><input id="nSlug" required pattern="[a-z0-9][a-z0-9\\-]{1,38}[a-z0-9]" maxlength="40" placeholder="el-patron" autocapitalize="none" spellcheck="false"></div></label>
+      <label>WhatsApp del dueño<input id="nWa" inputmode="tel" placeholder="300 123 4567"></label>
+      <div class="grid2"><label>Días de prueba<input id="nDays" type="number" min="0" max="90" value="15"></label>
+      <label>Plantilla<select id="nFrom"><option value="">Básica (4 servicios)</option>${shops.map(s=>`<option value="${esc(s.id)}">Copiar de ${esc(s.name)}</option>`).join('')}</select></label></div>
+      <p class="note" style="margin:-4px 0 0">Copiar trae servicios, productos, horario, reglas y diseño. No copia fotos, clientes, equipo ni pagos.</p>
+      <button class="btn" type="submit" id="nBtn">Crear barbería</button><div id="nMsg"></div></form></section></aside></div>`}
+
+async function load(){const{data,error}=await sb.rpc('p_shops');if(error){$('#app').innerHTML=loginHTML(/solo_plataforma/.test(error.message)?'Esta cuenta no tiene acceso a la plataforma.':'No pudimos cargar: '+error.message);return}
+  shops=data||[];render()}
+function render(){$('#app').innerHTML=mainHTML();$('#who').innerHTML=`<button class="btn ghost sm" data-act="logout">Cerrar sesión</button>`}
+
+async function boot(){const{data:{session}}=await sb.auth.getSession();
+  if(!session||session.user.is_anonymous){$('#app').innerHTML=loginHTML();$('#who').innerHTML='';return}
+  me=session.user;const{data:ok}=await sb.rpc('is_platform');if(!ok){$('#app').innerHTML=loginHTML('Esta cuenta no tiene acceso a la plataforma. Entra con la cuenta de barbero.io.');return}
+  await load()}
+
+function confirmDlg(title,body,okLabel,needText){return new Promise(res=>{const d=$('#dlg');
+  d.innerHTML=`<form method="dialog" class="form"><h3>${title}</h3><p class="note" style="margin:0">${body}</p>${needText?`<label>Escribe <b>${esc(needText)}</b> para confirmar<input id="dlgIn" autocomplete="off" autocapitalize="none"></label>`:''}
+    <div class="acts" style="justify-content:flex-end"><button class="btn ghost sm" value="no">Volver</button><button class="btn red sm" value="si" id="dlgOk" ${needText?'disabled':''}>${okLabel}</button></div></form>`;
+  if(needText)$('#dlgIn').oninput=e=>$('#dlgOk').disabled=e.target.value.trim()!==needText;
+  d.onclose=()=>res(d.returnValue==='si');d.showModal()})}
+
+async function setShop(id,patch){const{error}=await sb.from('shops').update(patch).eq('id',id);if(error){alert('No se pudo: '+error.message);return}await load()}
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id;const s=shops.find(x=>x.id===id);
+  switch(b.dataset.act){
+    case 'logout':await sb.auth.signOut();location.reload();break;
+    case 'closeDone':created=null;render();break;
+    case 'activate':await setShop(id,{status:'activa'});break;
+    case 'trial':{const base=s.status==='prueba'&&daysLeft(s.trial_until)>0?new Date(s.trial_until+'T12:00'):new Date();base.setDate(base.getDate()+15);await setShop(id,{status:'prueba',trial_until:base.toISOString().slice(0,10)});break}
+    case 'suspend':if(await confirmDlg(`¿Suspender ${esc(s.name)}?`,'Sus clientes verán «Esta agenda está en pausa» y no podrán reservar. El equipo sigue entrando al panel. Puedes reactivarla cuando quieras.','Suspender'))await setShop(id,{status:'suspendida'});break;
+    case 'delete':if(await confirmDlg(`¿Eliminar ${esc(s.name)}?`,'Se borran para siempre su agenda, clientes, equipo y configuración. Esto no se puede deshacer.','Eliminar para siempre',s.id)){const{error}=await sb.from('shops').delete().eq('id',id);if(error)alert('No se pudo: '+error.message);await load()}break;
+    case 'owner':{if(s.owner_linked&&!await confirmDlg(`¿Cambiar el dueño de ${esc(s.name)}?`,'Quien use el nuevo código queda como dueño y el dueño actual pierde el control total. Úsalo solo si el dueño cambió de cuenta o la perdió.','Generar código'))return;
+      const{data,error}=await sb.rpc('p_owner_code',{p_shop:id});if(error||!data){alert('No se pudo generar el código.');return}created={id,name:s.name,whatsapp:s.whatsapp,code:data};await load();scrollTo({top:0,behavior:'smooth'});break}
+  }});
+
+document.addEventListener('input',e=>{if(e.target.id==='nName'){const sl=$('#nSlug');if(!sl.dataset.touched)sl.value=slugify(e.target.value)}if(e.target.id==='nSlug'){e.target.dataset.touched=1;const p=e.target.selectionStart;e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-');e.target.setSelectionRange(p,p)}});
+
+document.addEventListener('submit',async e=>{if(!['login','newShop'].includes(e.target.id))return;e.preventDefault();
+  if(e.target.id==='login'){$('#lmsg').innerHTML='<p class="note">Un momento…</p>';const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+    if(error){$('#lmsg').innerHTML=`<p class="msg err">${/invalid login/i.test(error.message)?'Correo o clave incorrectos.':esc(error.message)}</p>`;return}boot();return}
+  if(e.target.id==='newShop'){const name=$('#nName').value.trim(),id=$('#nSlug').value.trim().replace(/^-+|-+$/g,''),wa=digits($('#nWa').value),days=+$('#nDays').value||0,from=$('#nFrom').value||null;
+    const msg=h=>$('#nMsg').innerHTML=`<p class="msg err">${h}</p>`;
+    if(!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(id))return msg('El enlace debe tener de 3 a 40 letras minúsculas, números o guiones.');
+    const phone=wa.length===10?'57'+wa:wa;$('#nBtn').disabled=true;
+    const{data,error}=await sb.rpc('s_create_shop',{p_id:id,p_name:name,p_whatsapp:phone,p_trial_days:days,p_from:from});$('#nBtn').disabled=false;
+    if(error)return msg(/enlace_usado/.test(error.message)?'Ese enlace ya lo usa otra barbería. Prueba con otro.':/enlace_invalido/.test(error.message)?'Ese enlace no se puede usar. Prueba con otro.':'No se pudo crear: '+esc(error.message));
+    created={id,name,whatsapp:phone,code:data};await load();scrollTo({top:0,behavior:'smooth'})}});
+boot();
+</script>
+</body>
+</html>

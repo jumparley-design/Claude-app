@@ -1,6 +1,6 @@
-# Pruebas de aislamiento entre barberías. Uso: P=<uid de la plataforma> python3 pruebas_aislamiento.py (necesita ./q.sh que ejecuta SQL en el proyecto)
+# Pruebas de aislamiento entre barberías (38). Uso: python3 pruebas_aislamiento.py, con ./q.sh que ejecuta SQL en el proyecto y una tabla public._t(k,v) temporal.
 import json,subprocess,os,re
-P=os.environ['P'];A1="00000000-0000-4000-a000-0000000000a1";A2="00000000-0000-4000-a000-0000000000a2";R="00000000-0000-4000-a000-0000000000c1";B="00000000-0000-4000-a000-0000000000b1";C="00000000-0000-4000-a000-0000000000d1";X="00000000-0000-4000-a000-0000000000e1"
+P=None;A1="00000000-0000-4000-a000-0000000000a1";A2="00000000-0000-4000-a000-0000000000a2";R="00000000-0000-4000-a000-0000000000c1";B="00000000-0000-4000-a000-0000000000b1";C="00000000-0000-4000-a000-0000000000d1";X="00000000-0000-4000-a000-0000000000e1"
 def run(sql):
     import time
     for k in range(6):
@@ -19,6 +19,7 @@ def do(uid,sql):
     v=run("select v from public._t where k='r'");run("delete from public._t");
     j=json.loads(v);return j[0]['v'] if j else None
 res=[]
+P=json.loads(run("select uid from platform_admins limit 1"))[0]["uid"]
 def t(name,got,ok):res.append(ok);print(("OK  " if ok else "FAIL"),name,"→",str(got)[:150])
 n=lambda o:(json.loads(o)[0].get('n') if o.startswith('[') and o!='[]' else ('ERR' if 'message' in o else o))
 err=lambda o:'message' in o

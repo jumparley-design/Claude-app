@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380">
+<defs>
+<radialGradient id="glo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3d8bff" stop-opacity=".55"/><stop offset="1" stop-color="#3d8bff" stop-opacity="0"/></radialGradient>
+<linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5fc4"/><stop offset="1" stop-color="#123a7c"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d79a6c"/><stop offset="1" stop-color="#b97a50"/></linearGradient>
+<clipPath id="cut"><path d="M0 0H320V380H0Z"/></clipPath>
+</defs>
+<circle cx="160" cy="190" r="165" fill="url(#glo)"/>
+<circle cx="160" cy="200" r="128" fill="#0f2a52" stroke="#7cc4ff" stroke-opacity=".5" stroke-width="3"/>
+<g clip-path="url(#cut)">
+<!-- torso -->
+<path d="M40 380 C44 312 84 286 160 284 C236 286 276 312 280 380Z" fill="url(#shirt)"/>
+<path d="M132 284 L160 318 L188 284 Z" fill="#0b2450"/>
+<path d="M126 282 L160 316 L146 330 L118 292Z M194 282 L160 316 L174 330 L202 292Z" fill="#2c74e0"/>
+<path d="M160 318 V380" stroke="#0b2450" stroke-width="3"/>
+<circle cx="160" cy="338" r="3.5" fill="#cfe3ff"/><circle cx="160" cy="362" r="3.5" fill="#cfe3ff"/>
+<!-- logo patch -->
+<circle cx="112" cy="336" r="20" fill="#0b1626" stroke="#7cc4ff" stroke-width="2"/>
+<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlZvcnRpY2UgRSZhbXA7QyI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InZib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzdjYzRmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZjZmZTAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InZzd2lybCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzZDhiZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWMzZjc4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPG1hc2sgaWQ9InZnZWFyIj4KICAgICAgPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNmZmYiLz4KICAgICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMjAiIGZpbGw9IiMwMDAiLz4KICAgIDwvbWFzaz4KICA8L2RlZnM+CiAgPCEtLSBWw7NydGljZSAtLT4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9InVybCgjdnN3aXJsKSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik02MCA2IEE1NCA1NCAwIDAgMSAxMTIgNTIiIHN0cm9rZS13aWR0aD0iNSIvPgogICAgPHBhdGggZD0iTTYwIDExNCBBNTQgNTQgMCAwIDEgOCA2OCIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgICA8cGF0aCBkPSJNOTcgMjIgQTUwIDUwIDAgMCAxIDEwNCA4NiIgc3Ryb2tlLXdpZHRoPSIzLjIiIG9wYWNpdHk9Ii44NSIvPgogICAgPHBhdGggZD0iTTIzIDk4IEE1MCA1MCAwIDAgMSAxNiAzNCIgc3Ryb2tlLXdpZHRoPSIzLjIiIG9wYWNpdHk9Ii44NSIvPgogICAgPHBhdGggZD0iTTg2IDEyIEE1MiA1MiAwIDAgMSAxMTMgNjYiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjYiLz4KICAgIDxwYXRoIGQ9Ik0zNCAxMDggQTUyIDUyIDAgMCAxIDcgNTQiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjYiLz4KICA8L2c+CiAgPCEtLSBFbmdyYW5hamUgLS0+CiAgPGcgbWFzaz0idXJsKCN2Z2VhcikiIGZpbGw9IiM4YjkyOWMiPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzQiLz4KICAgIDxnIGlkPSJ2dCI+PHJlY3QgeD0iNTMiIHk9IjE3IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIHJ4PSIyIi8+PC9nPgogICAgPHVzZSBocmVmPSIjdnQiIHRyYW5zZm9ybT0icm90YXRlKDQ1IDYwIDYwKSIvPgogICAgPHVzZSBocmVmPSIjdnQiIHRyYW5zZm9ybT0icm90YXRlKDkwIDYwIDYwKSIvPgogICAgPHVzZSBocmVmPSIjdnQiIHRyYW5zZm9ybT0icm90YXRlKDEzNSA2MCA2MCkiLz4KICAgIDx1c2UgaHJlZj0iI3Z0IiB0cmFuc2Zvcm09InJvdGF0ZSgxODAgNjAgNjApIi8+CiAgICA8dXNlIGhyZWY9IiN2dCIgdHJhbnNmb3JtPSJyb3RhdGUoMjI1IDYwIDYwKSIvPgogICAgPHVzZSBocmVmPSIjdnQiIHRyYW5zZm9ybT0icm90YXRlKDI3MCA2MCA2MCkiLz4KICAgIDx1c2UgaHJlZj0iI3Z0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMTUgNjAgNjApIi8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjM2M4Y2YiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPCEtLSBSYXlvIC0tPgogIDxwYXRoIGQ9Ik03NCA4IEw0NCA2MyBMNTkgNjMgTDQ2IDExMiBMODAgNTIgTDY0IDUyIEw4NCA4IFoiIGZpbGw9InVybCgjdmJvbHQpIiBzdHJva2U9IiNlOWYzZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" x="96" y="320" width="32" height="32"/>
+<!-- neck -->
+<path d="M138 236 H182 V292 C170 302 150 302 138 292Z" fill="#b06f46"/>
+<!-- ears -->
+<ellipse cx="103" cy="176" rx="12" ry="17" fill="#c4865a"/><ellipse cx="217" cy="176" rx="12" ry="17" fill="#c4865a"/>
+<!-- head -->
+<rect x="104" y="96" width="112" height="150" rx="54" fill="url(#skin)"/>
+<!-- stubble beard -->
+<path d="M106 178 C108 232 136 252 160 252 C184 252 212 232 214 178 C206 206 194 214 180 210 C170 204 150 204 140 210 C126 214 114 206 106 178Z" fill="#2a1d16" opacity=".85"/>
+<!-- mouth -->
+<path d="M138 214 Q160 236 182 214 Q160 222 138 214Z" fill="#fff"/>
+<path d="M138 214 Q160 236 182 214" fill="none" stroke="#5a2c1c" stroke-width="3" stroke-linecap="round"/>
+<!-- nose -->
+<path d="M160 168 C156 182 152 190 156 194 C159 196 163 196 166 194" fill="none" stroke="#9a5f3a" stroke-width="3.5" stroke-linecap="round"/>
+<!-- eyes -->
+<ellipse cx="136" cy="171" rx="7" ry="8" fill="#1a120e"/><ellipse cx="184" cy="171" rx="7" ry="8" fill="#1a120e"/>
+<circle cx="138.5" cy="168" r="2.2" fill="#fff"/><circle cx="186.5" cy="168" r="2.2" fill="#fff"/>
+<path d="M124 156 Q136 150 150 155" fill="none" stroke="#1d1410" stroke-width="6" stroke-linecap="round"/>
+<path d="M170 155 Q184 150 196 156" fill="none" stroke="#1d1410" stroke-width="6" stroke-linecap="round"/>
+<!-- cap -->
+<path d="M100 132 C100 84 128 66 160 66 C192 66 220 84 220 132 C200 120 120 120 100 132Z" fill="#1f5fc4"/>
+<path d="M100 132 C120 120 200 120 220 132 C222 140 218 144 212 142 C190 134 130 134 108 142 C102 144 98 140 100 132Z" fill="#123a7c"/>
+<path d="M150 70 C155 66 165 66 170 70" stroke="#2c74e0" stroke-width="6" stroke-linecap="round"/>
+<path d="M108 136 C130 128 190 128 212 136 C232 140 250 146 256 152 C232 156 190 146 160 146 C134 146 116 146 108 136Z" fill="#0b2450"/>
+<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlZvcnRpY2UgRSZhbXA7QyI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InZib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzdjYzRmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZjZmZTAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InZzd2lybCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzZDhiZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWMzZjc4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPG1hc2sgaWQ9InZnZWFyIj4KICAgICAgPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNmZmYiLz4KICAgICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMjAiIGZpbGw9IiMwMDAiLz4KICAgIDwvbWFzaz4KICA8L2RlZnM+CiAgPCEtLSBWw7NydGljZSAtLT4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9InVybCgjdnN3aXJsKSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik02MCA2IEE1NCA1NCAwIDAgMSAxMTIgNTIiIHN0cm9rZS13aWR0aD0iNSIvPgogICAgPHBhdGggZD0iTTYwIDExNCBBNTQgNTQgMCAwIDEgOCA2OCIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgICA8cGF0aCBkPSJNOTcgMjIgQTUwIDUwIDAgMCAxIDEwNCA4NiIgc3Ryb2tlLXdpZHRoPSIzLjIiIG9wYWNpdHk9Ii44NSIvPgogICAgPHBhdGggZD0iTTIzIDk4IEE1MCA1MCAwIDAgMSAxNiAzNCIgc3Ryb2tlLXdpZHRoPSIzLjIiIG9wYWNpdHk9Ii44NSIvPgogICAgPHBhdGggZD0iTTg2IDEyIEE1MiA1MiAwIDAgMSAxMTMgNjYiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjYiLz4KICAgIDxwYXRoIGQ9Ik0zNCAxMDggQTUyIDUyIDAgMCAxIDcgNTQiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjYiLz4KICA8L2c+CiAgPCEtLSBFbmdyYW5hamUgLS0+CiAgPGcgbWFzaz0idXJsKCN2Z2VhcikiIGZpbGw9IiM4YjkyOWMiPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzQiLz4KICAgIDxnIGlkPSJ2dCI+PHJlY3QgeD0iNTMiIHk9IjE3IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIHJ4PSIyIi8+PC9nPgogICAgPHVzZSBocmVmPSIjdnQiIHRyYW5zZm9ybT0icm90YXRlKDQ1IDYwIDYwKSIvPgogICAgPHVzZSBocmVmPSIjdnQiIHRyYW5zZm9ybT0icm90YXRlKDkwIDYwIDYwKSIvPgogICAgPHVzZSBocmVmPSIjdnQiIHRyYW5zZm9ybT0icm90YXRlKDEzNSA2MCA2MCkiLz4KICAgIDx1c2UgaHJlZj0iI3Z0IiB0cmFuc2Zvcm09InJvdGF0ZSgxODAgNjAgNjApIi8+CiAgICA8dXNlIGhyZWY9IiN2dCIgdHJhbnNmb3JtPSJyb3RhdGUoMjI1IDYwIDYwKSIvPgogICAgPHVzZSBocmVmPSIjdnQiIHRyYW5zZm9ybT0icm90YXRlKDI3MCA2MCA2MCkiLz4KICAgIDx1c2UgaHJlZj0iI3Z0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMTUgNjAgNjApIi8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjM2M4Y2YiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPCEtLSBSYXlvIC0tPgogIDxwYXRoIGQ9Ik03NCA4IEw0NCA2MyBMNTkgNjMgTDQ2IDExMiBMODAgNTIgTDY0IDUyIEw4NCA4IFoiIGZpbGw9InVybCgjdmJvbHQpIiBzdHJva2U9IiNlOWYzZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" x="144" y="84" width="32" height="32"/>
+<!-- thumbs up -->
+<path d="M262 380 C262 340 252 318 236 304 L268 290 C286 310 296 340 296 380Z" fill="url(#shirt)"/>
+<g transform="translate(234,232)">
+<rect x="0" y="22" width="52" height="50" rx="14" fill="url(#skin)"/>
+<rect x="6" y="-10" width="20" height="46" rx="10" fill="url(#skin)"/><rect x="9" y="-7" width="12" height="9" rx="4" fill="#efc3a0" opacity=".8"/>
+<path d="M4 38 H44 M4 50 H46 M6 61 H44" stroke="#9a5f3a" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+</g>
+</g>
+</svg>

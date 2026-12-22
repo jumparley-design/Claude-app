@@ -1,6 +1,6 @@
 ---
 name: models
-description: Vórtice Models (modelos de IA para redes sociales, producidos en RunPod). Úsala para crear fotos, videos o publicaciones de los personajes de IA, mantener su consistencia y gestionar el flujo de RunPod. Ej. "/models video Vera 12 s", "/models nuevo personaje".
+description: Vórtice Models (influencer virtual Vera Vórtice, no explícita, que enseña herramientas de IA en español; imágenes y videos producidos en RunPod con ComfyUI). Úsala para crear fotos, videos o publicaciones de los personajes de IA, mantener su consistencia y gestionar el flujo de RunPod. Ej. "/models video Vera 12 s", "/models nuevo personaje".
 ---
 # /models — Vórtice Models
 

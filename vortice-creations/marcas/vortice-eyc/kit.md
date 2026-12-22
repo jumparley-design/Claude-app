@@ -44,3 +44,8 @@ Degradado del titular: #E6F4FF → #8FCAFF → #4F9BFF.
 ## Piezas aprobadas
 - Afiche 1200×1920 (PDF/PNG) con QR — «Perfecto».
 - IG cuadrado e historia «AIRE ACONDICIONADO» con split ilustrado.
+
+## Variantes ya usadas (ver memoria/vortice-eyc.md)
+- Sitio web vortice-ec.netlify.app: fondo #0A0E13, superficie #131B24, azul #2F8CFF, azul 2 #6DB6FF, acero #8B929C, ámbar #FFB020, WhatsApp #1FBF6F. Misma familia: Montserrat + Inter.
+- Informes para empresas: navy #0F2233, azul #1F6FD1, cielo #E8F1FC, verde logros #16A05C.
+- Pendiente: el sitio, /gracias, Vortice Docs y la cotización aún muestran el número viejo 314 615 3559 → cambiar a 311 667 6799.

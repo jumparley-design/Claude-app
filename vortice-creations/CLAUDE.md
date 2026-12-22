@@ -51,7 +51,7 @@ Si una petición no dice la unidad, dedúcela por el tema. Si toca dos, di cuál
 
 ## 7. Flujo estándar de una instrucción
 1. Identifica la unidad y lee su memoria y su kit de marca.
-2. Revisa `memoria/lecciones.md`.
+2. Revisa `memoria/lecciones.md` y `memoria/preferencias.md`.
 3. Produce con la mejor herramienta disponible.
 4. Revisa: ¿se entiende en un segundo?, ¿respeta la marca?, ¿hay errores de texto, cortes o solapes?
 5. Entrega corto: los archivos + 2 o 3 líneas.

@@ -1,4 +1,4 @@
-# The Brothers hub barber · Informe de entrega (24 dic 2026)
+# The Brothers hub barber · Informe de entrega (24 dic 2026 · prueba de 7 días, hasta el 31 dic)
 
 ## Funciones frente a lo que haría una persona
 | Función | Lo normal sin app | Qué hace la app | Probado |
